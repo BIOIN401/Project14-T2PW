@@ -11,15 +11,24 @@ from .sources_more import uniprot_search
 
 
 def taxon_backs(pw: Pathway, f: Any, ecs: list[str]) -> tuple[bool, str]:
-    """Job 117: KEGG has no genome for the species, so a module step is solid only when UniProt has an entry, reviewed or not, of the
-    taxon (its strains and subspecies included) with one of the step's EC numbers. (solid, what the step's ``why`` adds)."""
-    lead, full = "; KEGG has no genome for the species", [x for x in ecs if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", x)]
+    """Job 117: KEGG lists no organism of that name, so a module step is solid only when UniProt has an entry, reviewed or not, of the
+    taxon (its strains and subspecies included) with one of the step's EC numbers. (solid, what the step's ``why`` adds).
+    After the first failed request UniProt is not asked again in the run: the fetcher, which both frame passes share, remembers."""
+    lead, full = f'; KEGG lists no organism named "{pw.organism}"', [x for x in ecs if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", x)]
     if not pw.taxon:
         return False, lead + " and it has no taxon id, so it is only possible"
-    try:
-        hit = uniprot_search(f, f"({' OR '.join('ec:' + x for x in full)}) AND taxonomy_id:{pw.taxon}", 1) if full else []
-    except FetchError as e:
-        pw.note("pathway", "warn", f"UniProt could not be reached ({e}), so the species' enzyme for a KEGG step was not looked up and the step is only possible.")
+    if not full:
+        return False, lead + " and the step has no full EC number to ask UniProt for, so it is only possible"
+    down = getattr(f, "uniprot_down", "")
+    if not down:
+        try:
+            hit = uniprot_search(f, f"({' OR '.join('ec:' + x for x in full)}) AND taxonomy_id:{pw.taxon}", 1)
+        except FetchError as e:
+            down = f.uniprot_down = str(e)
+    if down:
+        if not pw.run.get("uniprot_down"):
+            pw.run["uniprot_down"] = down
+            pw.note("pathway", "warn", f"UniProt could not be reached ({down}), so it was not asked again for the species' enzymes and those KEGG steps are only possible.")
         return False, lead + " and UniProt could not be asked, so it is only possible"
     if hit:
         return True, f"{lead}; UniProt entry {hit[0]['accession']} ({hit[0]['organism']}) has its EC number"

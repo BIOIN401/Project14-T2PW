@@ -251,7 +251,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
             gl = ", ".join(f"{code}:{g}" for g in [g for x in s["ecs"] for g in s["genes"].get(x, [])] + s["ko"])
             why = (f"KEGG {s['rid']} (EC {' '.join(s['ecs']) or 'none'}) is one of {len(pl['steps'])} reactions that KEGG lists for "
                    f"{chain}, which the pathway gives as the one step {pl['broad']}; "
-                   + (f"{code} genes: {gl}" if sure else (f"{code} has no gene for it" if code else "KEGG has no genome for the species") + ", so it is only possible" if not (s["genes"] or s["ko"])
+                   + (f"{code} genes: {gl}" if sure else (f"{code} has no gene for it" if code else f'KEGG lists no organism named "{pw.organism}"') + ", so it is only possible" if not (s["genes"] or s["ko"])
                       else f"{code} genes: {gl}; but another part of the chain has no gene, so it is only possible")
                    + ("" if named else "; the middle compound is named by neither the pathway nor a paper"))
             ev = Evidence(kind="db", db="KEGG", accession=s["rid"], note=why)
