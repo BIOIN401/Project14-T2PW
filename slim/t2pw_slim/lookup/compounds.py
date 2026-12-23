@@ -28,7 +28,7 @@ HMDB_SEARCH = "https://hmdb.ca/unearth/q"
 HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
 DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
-FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\d*[+-])?")
+FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\(\d*[+-]\)|\d*[+-])?")  # "SO4(2-)" too
 
 
 def guarded(name: str) -> bool:
@@ -118,7 +118,8 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
             if long not in c.synonyms:
                 c.synonyms.insert(0, long)
             pw.note(c.id, "info", f'The paper defines "{c.name}" as "{long}"; the long name is looked up first.')
-        for name in list(dict.fromkeys(([long] if long else []) + [c.name] + c.synonyms)):
+        names = ([long] if long else []) + [c.name] + c.synonyms
+        for name in dict.fromkeys(names + [S.respelled(x) for x in names]):  # job 137: ChEBI's spelling only after all as written
             hits = S.chebi_by_name(f, name)
             if hits and guarded(name):
                 labels = [h for h in hits if h["match_type"] == "exact_label"]

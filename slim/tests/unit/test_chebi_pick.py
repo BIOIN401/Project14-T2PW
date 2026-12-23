@@ -131,3 +131,13 @@ def test_fallback_takes_the_one_hit_whose_label_is_the_name():  # job 137
     records = {"1": own, "2": reduced}.get
     assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing III", "exact_label")], records)[0]["id"] == "1"
     assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing 3")], records)[0]["id"] == "2"
+
+
+def test_respelled_is_chebis_spelling_and_keeps_every_mark():  # job 137
+    from t2pw_slim.lookup.sources import respelled
+    for name, want in (("N₂", "N2"), ("γ-butyrobetaine", "gamma-butyrobetaine"), ("Δ12-x", "delta12-x"),
+                       ("D-arabinose-5-phosphate", "D-arabinose 5-phosphate"), ("para-amino benzoic acid", "para-aminobenzoic acid"),
+                       ("4-hydroxy-phenylpyruvate", "4-hydroxyphenylpyruvate"), ("D-amino acid", "D-amino acid"),
+                       ("glucose 6-phosphate", "glucose 6-phosphate")):
+        assert respelled(name) == want, name
+    assert not compounds.guarded("SO4(2-)") and compounds.guarded("Pi(x)")
