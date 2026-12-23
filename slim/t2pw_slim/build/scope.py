@@ -87,7 +87,7 @@ def mark(pw: Pathway) -> list[str]:
     for r in pw.reactions:  # job 121: out/sbml.py never shows such a step
         if r.status != "possible" and r.inputs and {p.ref for p in r.inputs} == {p.ref for p in r.outputs}:
             r.scoped, r.status = r.status, "possible"
-            pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible (dashed).")
+            pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible, not drawn and not in the SBML.")
     goal, said = _goal(pw), _said(pw)
     claims = {r.id: said.get(r.id, []) for r in pw.reactions  # the steps the link rule covers
               if _listed_only(r) and (r.id in said or any(LINE in (e.note or "") for e in r.evidence))}
