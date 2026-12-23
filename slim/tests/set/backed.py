@@ -16,14 +16,14 @@ Each part is pass, fail or cannot (never counted as backed). The run's solid/pos
   c  the pathway: a main input and a main output are reference compounds of the named subject (a side that is all currency
      is not asked). Reference: the row's gold steps; KEGG maps and modules whose title is about the subject (no such map:
      the combined maps that name it); Reactome, Plant Reactome or AraCyc pathways about it. A compound outside it counts
-     when steps that pass a join it to a second reference compound (a skipped intermediate). No reference is cannot.
-     This is not the pipeline's scope rule: no scope label, no hub count, no connected part of the run's own graph.
+     when the run's own steps that pass a join it to a second reference compound (a skipped intermediate). A compound
+     outside it with no KEGG or ChEBI id is cannot. No reference is cannot. Not the pipeline's scope rule: no scope label,
+     no hub count; the run's graph is used for that one join only.
 COVERED = gold steps the solid reactions find (score.match) / gold steps; "dashed" counts possible ones too. Hold rows: --hold only, totals only.
 """
 from __future__ import annotations
 
 import argparse
-import contextlib
 import csv
 import json
 import os
@@ -36,25 +36,19 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 SLIM = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(SLIM)]
-from score import CURRENCY, CURRENCY_IDS, GREEK, loose_name, match, norm  # noqa: E402
+from backed_records import FULL_EC, Records, keys_of  # noqa: E402
+from score import CURRENCY, CURRENCY_IDS, GREEK, match  # noqa: E402
 
 from t2pw_slim.inputs.target import target_of  # noqa: E402
-from t2pw_slim.lookup import plantcyc, reactome, sources  # noqa: E402
+from t2pw_slim.lookup import plantcyc, reactome  # noqa: E402
 from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher  # noqa: E402
 from t2pw_slim.lookup.kegg import genes, organism_code  # noqa: E402
 from t2pw_slim.lookup.kegg_link import links  # noqa: E402
-from t2pw_slim.lookup.kegg_parse import BASE, entries, equation, ko_genes  # noqa: E402
 from t2pw_slim.lookup.net import fetcher  # noqa: E402
 from t2pw_slim.lookup.quote_judge import ABBREV, EPITHETS, target_terms  # noqa: E402
 from t2pw_slim.vendor.currency import is_currency  # noqa: E402
 
-FULL_EC = re.compile(r"\d+\.\d+\.\d+\.\d+")
 GENERIC = set("biosynthesis synthesis metabolism degradation catabolism pathway cycle and of the d l acid from to".split())
-
-
-def keys_of(names, ids=()) -> set[str]:
-    out = {k for n in names if n for k in (norm(n), loose_name(n)) if len(k) > 2}
-    return out | {str(i).upper() for i in ids if i}
 
 
 def compound_keys(c: dict) -> set[str]:
@@ -103,67 +97,6 @@ def mentions(quote: str, names: dict[str, list[str]], enzymes: list[str]) -> set
     return hit
 
 
-class Records:
-    """The records a step cites, read once: {(db, accession): (left, right, ecs, spontaneous)} or None (unreadable)."""
-
-    def __init__(self, f):
-        self.f, self.memo, self._cpd, self._ids = f, {}, None, {}
-
-    def text(self, path: str) -> str:
-        return self.f.get_text(BASE + path) or ""
-
-    def cpd(self, cid: str) -> set[str]:
-        if self._cpd is None:
-            rows = (ln.partition("\t") for ln in self.text("list/compound").splitlines())
-            self._cpd = {a.split(":")[-1]: b.split("; ") for a, _, b in rows}
-        return keys_of(self._cpd.get(cid, []), [cid])
-
-    def ids(self, keys: set[str]) -> set[str]:
-        """KEGG compounds under any of these names or ids."""
-        if not self._ids:
-            self.cpd("")
-            for cid, names in self._cpd.items():
-                for k in keys_of(names, [cid]):
-                    self._ids.setdefault(k, set()).add(cid)
-        return {c for k in keys for c in self._ids.get(k, ())}
-
-    def load(self, want: set[tuple[str, str]]) -> None:
-        kegg = sorted(a for d, a in want - set(self.memo) if d == "KEGG" and re.fullmatch(r"R\d{5}", a))
-        for rid, e in entries(self.f, "rn", kegg).items():
-            left, right = ([self.cpd(c) for c, _ in s] for s in equation(" ".join(e.get("EQUATION", []))))
-            ecs = [x for ln in e.get("ENZYME", []) for x in ln.split()]
-            spont = bool(re.search(r"(?i)spontaneous|non-?enzymatic", " ".join(e.get("COMMENT", []))))
-            self.memo["KEGG", rid] = (left, right, ecs, spont)
-        rhea = sorted(a for d, a in want - set(self.memo) if d == "Rhea")
-        for i in range(0, len(rhea), 40):
-            tsv = self.f.get_text(sources.RHEA, {"query": " OR ".join(a.lower() for a in rhea[i:i + 40]), "format": "tsv",
-                                                 "columns": "rhea-id,equation,chebi-id,ec", "limit": 100}) or ""
-            for row in csv.DictReader(tsv.splitlines(), delimiter="\t"):
-                if len(eq := row["Equation"].split(" = ")) != 2:
-                    continue
-                sides = [[re.sub(r"^(\d+|n|\d*n[+-]\d+) ", "", p) for p in s.split(" + ")] for s in eq]
-                chebi, n = (row["ChEBI identifier"] or "").split(";"), len(sides[0]) + len(sides[1])
-                it = iter(chebi if len(chebi) == n else [""] * n)
-                left, right = ([keys_of([n], [next(it)]) for n in s] for s in sides)
-                self.memo["Rhea", row["Reaction identifier"]] = (left, right, FULL_EC.findall(row.get("EC number") or ""), False)
-
-    def get(self, ev: dict):
-        db, acc = ev.get("db"), ev.get("accession") or ""
-        if db == "PlantCyc":
-            eq = re.sub(r"^.*?data dump[^)]*\): ", "", ev.get("note") or "")
-            if len(sides := plantcyc.ARROW.split(eq, maxsplit=1)) != 2:
-                return None
-            left, right = ([keys_of([n]) for n, _ in plantcyc._side(s)] for s in sides)
-            return left, right, FULL_EC.findall(acc), False
-        if db in reactome.SITES and (db, acc) not in self.memo:
-            base = reactome.SITES[db]
-            r = self.f.get_json(base + f"data/query/enhanced/{acc}") or {}
-            left, right = ([keys_of(e["syns"] + [e["name"]], [e["chebi"]]) for x in r.get(k) or []
-                            for e in [reactome._entity(self.f, base, x)]] for k in ("input", "output"))
-            self.memo[db, acc] = (left, right, [], False) if left and right else None
-        return self.memo.get((db, acc))
-
-
 def names_species(organism: str, quote: str, title: str) -> bool:
     pat = target_terms(organism)
     if pat is None or pat.search(quote or ""):
@@ -202,7 +135,9 @@ def curated_reference(rec: Records, pw: dict) -> set[str]:
             for keys in (got[0] + got[1]) if got else []:
                 out |= keys
     if plantcyc.site_for(at):
-        for steps in plantcyc.parse(rec.f.get_text(plantcyc.URL) or "", name).values():
+        if not (dump := rec.f.get_text(plantcyc.URL) or "").startswith(plantcyc.HEAD):
+            raise FetchError("the AraCyc dump did not arrive")
+        for steps in plantcyc.parse(dump, name).values():
             out |= keys_of(n for ins, outs, _ in steps for n, _ in ins + outs if not is_currency(n))
     return out
 
@@ -239,6 +174,17 @@ def belongs(ins: list[str], outs: list[str], known: set[str], links: list[tuple[
     return ok(ins) and (ok(outs) or any(map(bridge, outs))) or ok(outs) and any(map(bridge, ins))
 
 
+def has_id(c: dict) -> bool:
+    return bool(c.get("kegg") or c.get("chebi"))
+
+
+def part_c(ins: list[str], outs: list[str], known: set[str], links: list, unnamed: set[str]) -> str:
+    """A step that does not belong, but has an outside compound no database id names (``unnamed``), cannot be judged."""
+    if not ins + outs:
+        return "cannot"
+    return "pass" if belongs(ins, outs, known, links) else "cannot" if unnamed & (set(ins + outs) - known) else "fail"
+
+
 def judge(pw: dict, rec: Records, gold: dict | None) -> list[dict]:
     comp = {c["id"]: {**c, "name": re.sub(r"^\d+ ", "", c.get("name") or "")} for c in pw.get("compounds", [])}
     prot = {p["id"]: p for p in pw.get("proteins", [])}
@@ -262,10 +208,7 @@ def judge(pw: dict, rec: Records, gold: dict | None) -> list[dict]:
                 if sides == 2 and names_species(pw.get("organism") or "", e["quote"], titles.get(e.get("paper"), "")):
                     of_sp = of_sp or f"paper {e.get('paper')}"
             elif e.get("db") in ("KEGG", "Rhea", "PlantCyc", *reactome.SITES):
-                got = None
-                with contextlib.suppress(FetchError):
-                    got = rec.get(e)
-                if got is None:
+                if (got := rec.get(e)) is None:
                     verdicts.append("cannot")
                     continue
                 left, right, rec_ecs, sp = got
@@ -277,11 +220,10 @@ def judge(pw: dict, rec: Records, gold: dict | None) -> list[dict]:
                     if of_species(pw.get("organism") or "", e["db"], e["accession"]):
                         of_sp = of_sp or f"record {e['accession']}"
                 else:  # a compound the run never identified may only go by another name
-                    verdicts.append("fail" if all(comp[i].get("kegg") or comp[i].get("chebi") for i in ins + outs) else "cannot")
+                    verdicts.append("fail" if all(has_id(comp[i]) for i in ins + outs) else "cannot")
         a = next((v for v in ("pass", "cannot") if v in verdicts), "fail")
         b, why = species_part(rec, pw, code, of_sp, spont, ecs or r.get("ec", []) + [x for p in enz for x in p.get("ec", [])], bool(ecs),
-                              [u.split()[1] for u in used if u.startswith("KEGG")], enz,
-                              [keys[i] for i in ins], [keys[i] for i in outs])
+                              enz, [keys[i] for i in ins], [keys[i] for i in outs])
         out.append({"id": r["id"], "ins": ins, "outs": outs, "a": a, "b": b, "b_why": why, "a_by": used,
                     "text": " + ".join(comp[i]["name"] for i in ins) + " -> " + " + ".join(comp[i]["name"] for i in outs),
                     "enzymes": [p["name"] for p in enz],
@@ -291,7 +233,7 @@ def judge(pw: dict, rec: Records, gold: dict | None) -> list[dict]:
     joined = [(set(s["ins"]), set(s["outs"])) for s in out if s["a"] == "pass"]
     for s in out:
         ins, outs = ([i for i in s.pop(side) if not currency(comp[i])] for side in ("ins", "outs"))
-        s["c"] = "cannot" if not known_keys or not ins + outs else "pass" if belongs(ins, outs, known, joined) else "fail"
+        s["c"] = part_c(ins, outs, known, joined, {i for i, c in comp.items() if not has_id(c)}) if known_keys else "cannot"
     return out
 
 
@@ -306,7 +248,7 @@ def by_compounds(rec: Records, ins: list, outs: list) -> list[str]:
             and same_reaction(ins, outs, got[0], got[1]) for x in got[2]]
 
 
-def species_part(rec: Records, pw: dict, code, of_sp, spont, ecs, recorded, rids, enz, ins, outs) -> tuple[str, str]:
+def species_part(rec: Records, pw: dict, code, of_sp, spont, ecs, recorded, enz, ins, outs) -> tuple[str, str]:
     def gene(found: list) -> str:
         got = {k: v for k, v in genes(rec.f, code, found).items() if v} if found else {}
         return next((f"{code} gene {v[0]} for EC {k}" for k, v in got.items()), "")
@@ -316,23 +258,15 @@ def species_part(rec: Records, pw: dict, code, of_sp, spont, ecs, recorded, rids
         return "pass", "spontaneous (KEGG)"
     full = sorted({x for x in ecs if FULL_EC.fullmatch(x)})
     of_compounds = lambda: gene(sorted({x for x in by_compounds(rec, ins, outs) if FULL_EC.fullmatch(x)}))  # noqa: E731
-    try:
-        if code and full:
-            if hit := gene(full) or ("" if recorded else of_compounds()):
-                return "pass", hit
-            return "fail", f"{code} has no gene for EC {', '.join(full)}"
-        if code and rids:
-            ko, has = ko_genes(rec.f, code, sorted(rids))
-            got = [g for k in ko.values() for x in k for g in has.get(x, [])]
-            if got:
-                return "pass", f"{code} gene {got[0]} by KEGG ortholog"
-        # no EC on the step: a gene proves it, no gene proves nothing (another reaction of these compounds may be meant)
-        if code and (hit := of_compounds()):
-            return "pass", f"{hit} of the KEGG reaction of these compounds"
-    except FetchError:
-        return "cannot", "KEGG could not be reached"
+    if code and full:
+        if hit := gene(full) or ("" if recorded else of_compounds()):
+            return "pass", hit
+        return "fail", f"{code} has no gene for EC {', '.join(full)}"
+    # no EC on the step: a gene proves it, no gene proves nothing (another reaction of these compounds may be meant)
+    if code and (hit := of_compounds()):
+        return "pass", f"{hit} of the KEGG reaction of these compounds"
     own = next((p for p in enz if p.get("uniprot") and p.get("taxon") == pw.get("taxon")), None)
-    return ("pass", f"UniProt {own['uniprot']} of the species") if own else ("cannot", "no EC, ortholog or species enzyme to test")
+    return ("pass", f"UniProt {own['uniprot']} of the species") if own else ("cannot", "no EC or species enzyme to test")
 
 
 def covered(pw: dict, gold: dict) -> tuple[int, int, int]:  # gold steps found: by solid, with dashed; all
@@ -357,29 +291,41 @@ def line(t: Counter) -> str:
             f" | COVERED {pct(t['held'], t['known'])}, dashed counted {pct(t['dashed'], t['known'])}")
 
 
+def row_number(folder: str) -> str:
+    """The map row a run folder is, however it is written: "19", "p_19", "019", "19_rerun"."""
+    m = re.match(r"(?:p_)?0*(\d+)", folder)
+    return m[1] if m else ""
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("batch", nargs="+")
     ap.add_argument("--map", action="append", help="n,pw,set CSV (default: pb36, fresh24, dev24 in C:/t/fast)")
-    ap.add_argument("--golds", default="C:/t/fast/pbgold", help="PathBank golds of the map rows")
     ap.add_argument("--hold", action="store_true", help="score only the held-out rows, totals only")
     ap.add_argument("--detail", help="write every step's verdicts to this JSON file (not with --hold)")
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
-    maps = a.map or [f"C:/t/fast/{m}_map.csv" for m in ("pb36", "fresh24", "dev24")]
-    pb = {r["n"]: r for m in maps for r in csv.DictReader(open(m, encoding="utf-8"))}
+    maps = a.map or [f"C:/t/fast/{m}_map.csv" for m in ("fresh24", "dev24")]
+    listed = [r for m in [*maps, "C:/t/fast/pb36_map.csv"] for r in csv.DictReader(open(m, encoding="utf-8"))]
+    pb = {r["n"]: r for r in listed}  # pb36 is always read, and last: its hold rows stay hold whatever --map says
+    held = {r["n"] for r in listed if r["set"] == "hold"}
     sets = {r["key"]: r for r in csv.DictReader((HERE / "set.csv").open(encoding="utf-8"))}
     rec = Records(fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache", UrllibFetcher(Throttle(), timeout=90)))  # Rhea can take 40 s
     detail = []
     for batch in map(Path, a.batch):
         total, rows = Counter(), 0
         for d in sorted((batch / "runs").iterdir(), key=lambda p: (len(p.name), p.name)):
-            row = pb.get(d.name, {})
-            if (row.get("set") == "hold") != a.hold or not (d / "pathway.json").exists():
+            n = row_number(d.name)
+            if (n in held) != a.hold or not (d / "pathway.json").exists():
+                continue
+            if (d / "agent.jsonl").exists() and not (d / "summary.json").exists():  # the rule of fastscore.py
+                print("a held row: no finished run" if a.hold else f"{d.name}: no finished run")
                 continue
             mine = sets.get(d.name[2:], {}).get("pathbank") if d.name.startswith("s_") else None
-            gf = HERE.parent / "gold" / f"{mine}.json" if mine else Path(a.golds) / f"{row.get('pw')}.json"
-            gold = json.loads(gf.read_text(encoding="utf-8")) if gf.exists() else None
+            gf = HERE.parent / "gold" / f"{mine}.json" if mine else None
+            if pb.get(n, {}).get("pw"):
+                gf = Path("C:/t/fast/pbgold") / f"{pb[n]['pw']}.json"
+            gold = json.loads(gf.read_text(encoding="utf-8")) if gf else None  # a missing gold stops the run
             pw = json.loads((d / "pathway.json").read_text(encoding="utf-8"))
             steps = judge(pw, rec, gold)
             t = tally(steps)
@@ -397,4 +343,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except FetchError as err:  # the URL names a row's records, so a hold run prints only what failed
+        sys.exit(f"stopped, no score: {str(err).split(' for ')[0] if '--hold' in sys.argv else err}")

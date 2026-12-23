@@ -73,3 +73,17 @@ def test_covered_counts_dashed_apart_and_tally_keeps_cannot_tell_out_of_backed()
     t = B.tally([{"a": "pass", "b": "pass", "c": "pass"}, {"a": "cannot", "b": "pass", "c": "pass"},
                  {"a": "fail", "b": "cannot", "c": "fail"}])
     assert (t["solid"], t["backed"], t["cannot"], t["fail a"], t["fail b"], t["fail c"]) == (3, 1, 1, 1, 0, 1)
+
+
+def test_an_outside_compound_with_no_id_cannot_be_judged_not_failed():
+    known = {"a", "b"}
+    assert B.part_c(["a"], ["b"], known, [], {"b"}) == "pass"
+    assert B.part_c(["a"], ["x"], known, [], {"x"}) == "cannot"
+    assert B.part_c(["a"], ["x"], known, [], set()) == "fail"
+    assert B.part_c(["a"], ["x"], known, [], {"a"}) == "fail"
+    assert B.part_c([], [], known, [], set()) == "cannot"
+
+
+def test_a_run_folder_names_its_map_row_however_it_is_written():
+    assert [B.row_number(n) for n in ("19", "p_19", "019", "19_rerun", "p_019")] == ["19"] * 5
+    assert B.row_number("s_urea") == B.row_number("g_19") == ""
