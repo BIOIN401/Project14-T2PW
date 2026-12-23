@@ -32,11 +32,32 @@ Rows 1 and 2 were named by Angad. Rows 3 to 10 are the next eight of all other f
 The solid steps of both runs of a pathway go into one shuffled list with no word on which run, or how many runs, they came from. One reader marks
 each step right or wrong for the species and the pathway from database records, and each search as on or off the pathway. A script then gives the
 marks back to the two runs. Known steps are PathBank's, counted by the usual script, for comparison only.
-## Results, marked pairs only
+## Results
+
+### Answer
+Gemma is a weak part, mainly in finding steps, but not the only one. On the seven marked pairs Sonnet covers 47 of 83 known steps (57%) and Gemma 32 of 83 (39%).
+Sonnet has 84 of 107 solid steps backed (79%) and Gemma 54 of 88 (61%). Sonnet covered more known steps on six of the seven pathways and the same number on one.
+
+- The coverage lead is steady. Without pathway 112, where a filter stopped a Sonnet reply, it is 54% against 35%.
+- The backed lead is less sure. Without 112 it is 78% against 72%, because 18 of Gemma's 32 wrong steps are on 112.
+- Gemma searched less (59 searches against 76) and 12 of its searches were off the pathway, against none of Sonnet's. No run reached the loop's 20 minute limit.
+- Even Sonnet misses 43% of the known steps, so changing the model alone does not close the gap.
+- 33 of the 45 wrong entries on the marked sheets are real steps of another pathway. Both models add them, so the scope check is a second weak part.
+
+### Limits
+- One run per model and pathway, and one reader, on seven marked pairs. The reader was a Sonnet subagent. It was not told which model a step came from, but it is the same model as one of the two sides.
+- A safety filter stopped five Sonnet replies, on four of the ten pathways, and no Gemma reply. It ended the runs on 120 and 114 at the first turn. On 112 and 121 it ended the search loop early, so Sonnet may be scored low there.
+- The filter also stopped the marking of 114 and 121. Pathways 114, 120 and 121 are therefore unmarked and in no total. On 121 Sonnet covers 6 of 6 known steps and Gemma 4 of 6.
+- Two script changes were made during the runs, both outside the frozen code: logs are read as text, and the wrapper's time limit went from 1500 to 2400 seconds.
+
+### Cost
+All ten Gemma runs cost $0.11 on OpenRouter. The Sonnet runs used the subscription, with a new subagent per reply. Each reply cost roughly 90,000 subagent tokens, most of it Claude Code's own instructions and not the prompt.
+
+### Every run
 Backed is Right out of Solid. Covered is Known steps found, with dashed steps in brackets. A run a safety filter stopped was not retried and is counted in its own column.
 Gemma's cost is what OpenRouter billed. Sonnet ran as subagents on the subscription, so it has no dollar figure: its text volume is given instead.
-Marking stopped by a safety filter, not retried, left unmarked: dev24_114.
-Not sent for marking, because a filter had already stopped the Sonnet run on the same pathway: dev24_120.
+Marking stopped by a safety filter, not retried, left unmarked: dev24_114, dev24_121.
+Not sent for marking, because a filter had already ended the Sonnet run on the same pathway: dev24_120.
 
 | Pathway | Model | Known steps found (with dashed) | Solid | Right | Wrong | Unclear | Repeats | Turns | Searches | Off pathway | Unusable replies | Stopped by filter | Prompts | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -58,7 +79,9 @@ Not sent for marking, because a filter had already stopped the Sonnet run on the
 | dev24/104 | Gemma | 1/9 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 10 | 0 | 0 | 0 | 13 | $0.0063 |
 | dev24/124 (abstract_only) | Sonnet | 14/16 (15) | 23 | 23 | 0 | 0 | 2 | 12 | 11 | 0 | 0 | 0 | 48 | 273k characters in, 30k out |
 | dev24/124 (abstract_only) | Gemma | 13/16 (14) | 21 | 19 | 2 | 0 | 2 | 10 | 7 | 2 | 1 | 0 | 46 | $0.0169 |
-| All, without pairs where a filter ended a run | Sonnet | 47/83 (53) | 107 | 84 | 14 | 9 | 5 | 83 | 76 | 0 | 0 | 1 | 233 | 1528k characters in, 114k out |
-| All, without pairs where a filter ended a run | Gemma | 32/83 (39) | 88 | 54 | 32 | 2 | 3 | 76 | 59 | 12 | 1 | 0 | 233 | $0.0751 |
-| All, without pairs where a filter stopped any reply | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
-| All, without pairs where a filter stopped any reply | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
+| dev24/121 | Sonnet | 6/6 (6) | 31 | not marked | | |  | 11 | 10 | 0 | 0 | 2 | 74 | 460k characters in, 55k out |
+| dev24/121 | Gemma | 4/6 (6) | 43 | not marked | | |  | 4 | 3 | 0 | 1 | 0 | 60 | $0.0226 |
+| All marked pairs | Sonnet | 47/83 (53) | 107 | 84 | 14 | 9 | 5 | 83 | 76 | 0 | 0 | 1 | 233 | 1528k characters in, 114k out |
+| All marked pairs | Gemma | 32/83 (39) | 88 | 54 | 32 | 2 | 3 | 76 | 59 | 12 | 1 | 0 | 233 | $0.0751 |
+| Marked pairs where no filter stopped any reply | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
+| Marked pairs where no filter stopped any reply | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
