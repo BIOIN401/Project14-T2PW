@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, "C:/t/fast")
-from pbscore import SLIM, gold_for  # noqa: E402
+from pbscore import SLIM, gold_for, incomplete  # noqa: E402
 from score import score  # noqa: E402  (pbscore puts slim/tests/set on the path)
 
 SET = {r["key"]: r for r in csv.DictReader((SLIM / "tests/set/set.csv").open(encoding="utf-8"))}
@@ -31,6 +31,8 @@ def row(d: Path, q_box: list) -> tuple[str, dict]:
         return "no pathway.json", {}
     if (d / "agent.jsonl").exists() and not (d / "summary.json").exists():  # died after the search loop wrote pathway.json
         return "no finished run", {}
+    if incomplete(d):
+        return "incomplete run, not scored", {}
     pw = json.loads(pj.read_text(encoding="utf-8"))
     st = steps(pw)
     solid = sum(1 for s in st.values() if s != "possible")
@@ -52,15 +54,20 @@ def main() -> None:
     w = Path(sys.argv[1])
     base = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     q_box: list = []
+    apart = []
     for d in sorted(p for p in (w / "runs").iterdir() if p.is_dir()):
         txt, st = row(d, q_box)
         line = f"{d.name}: {txt}"
-        if base is not None and (base / "runs" / d.name).exists():
+        if incomplete(d):
+            apart.append(d.name)
+        elif base is not None and (base / "runs" / d.name).exists():
             btxt, bst = row(base / "runs" / d.name, q_box)
             ch = [f"    {k}: {bst.get(k, 'absent')} -> {st.get(k, 'absent')}" for k in sorted(set(st) | set(bst))
-                  if bst.get(k) != st.get(k)]
+                  if bst.get(k) != st.get(k) and not incomplete(base / "runs" / d.name)]
             line += f"\n    was: {btxt}" + ("\n" + "\n".join(ch) if ch else "\n    no step changed")
         print(line)
+    if apart:
+        print(f"incomplete runs, listed apart: {', '.join(apart)}")
 
 
 if __name__ == "__main__":
