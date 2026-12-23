@@ -11,6 +11,9 @@ Job 92: a step of the search loop (``run["links"]``) whose id its go tool listed
 with no paper quote and no record but Rhea's (which has no pathway), is held to more, ids or not: it must share a main compound, by element or KEGG id, with a solid step that belongs (the step the model named is tried first), or
 be a first step of an empty file. When the file has nothing to join, or the step has no main compound, the rule above judges.
 Every other step is judged as above. The model's reason is shown for every step of the loop.
+
+Job 116: a step the model called a neighbour, with no record but the paper's or Rhea's, is not tied by a shared compound unless
+it supplies one: a main product of it is used by a step that belongs and is not itself called a neighbour.
 """
 from __future__ import annotations
 
@@ -48,6 +51,11 @@ def _said(pw: Pathway) -> dict[str, list[dict]]:
     """{step id: the model's joins} for the steps of the search loop."""
     loop = {r.id for r in pw.reactions if any(LOOP in (e.note or "") for e in r.evidence)}  # an id can be used again
     return {i: ls for i, ls in (pw.run.get("links") or {}).items() if i in loop}
+
+
+def _borrowed(r: Reaction) -> bool:
+    """The model called it a neighbour, and no record with a pathway says otherwise (off_route's test, job 94)."""
+    return r.scope == "neighbour" and all(e.kind == "paper" or e.db == "Rhea" for e in r.evidence)
 
 
 def _shared(pw: Pathway, a: set[str], b: set[str]):
@@ -111,6 +119,9 @@ def mark(pw: Pathway) -> list[str]:
         return ""
     if not any(map(ties, solid)) and not any(x.get("first") for i, ls in claims.items() if i in steps for x in ls):
         claims = {}  # nothing in the file to hang on: judged as in job 88, so this rule never empties a pathway
+    def supplies(r: Reaction) -> bool:
+        out = mains[r.id] & {p.ref for p in r.outputs}
+        return any(t.why and t.scope != "neighbour" and out & {p.ref for p in t.inputs} for t in solid)
     found = True
     while found:  # walk out from what belongs, through solid steps only
         found = False
@@ -119,7 +130,7 @@ def mark(pw: Pathway) -> list[str]:
                 continue
             if r.id in claims:
                 r.why = joined(r)
-            elif shared := sorted(mains[r.id] & set(link)):
+            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(r) or supplies(r)):
                 r.why = f"it shares {pw.compound(shared[0]).name} with {link[shared[0]]}"
             if r.why:
                 if r.id in steps:
@@ -139,6 +150,8 @@ def mark(pw: Pathway) -> list[str]:
         elif unresolved(pw, r.inputs + r.outputs):
             r.why = "not judged: a main compound has no KEGG id"
             continue
+        elif _borrowed(r) and mains[r.id] & set(link):
+            r.why = "no link: marked as another pathway's, and it supplies no step of this one"
         else:
             r.why = "no link: no chain of its main compounds reaches the subject or a step that belongs"
         if r in solid and r.id not in summed:
