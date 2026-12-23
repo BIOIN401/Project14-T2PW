@@ -44,19 +44,17 @@ def _symbol(name: str) -> bool:
 
 
 def unguessed(name: str, hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The hits `name` may take without proof that they are one molecule. A short symbol is not a full name: a currency
-    symbol ("Pi", "CDP") takes only its own molecule, another one ("T4") only a single hit. A longer name: all hits."""
+    """The hits `name` may take unproven: a currency symbol its own molecule or exact label, another short one a single hit."""
     if not _symbol(name):
         return hits
     fam = family(name)
     if fam:
-        return [h for h in hits if family(None, h["id"]) == fam]
+        return [h for h in hits if family(None, h["id"]) == fam] or [h for h in hits if h.get("match_type") == "exact_label"]
     return hits if len(hits) == 1 else []
 
 
 def stranger(name: str, suggestions: list[str], chebis: list[str]) -> bool:
-    """PubChem's answer for a short symbol whose ChEBI entries were refused: never for a currency symbol ("CL" is not
-    dichlorine), else only when it is one of those entries."""
+    """A refused short symbol: no PubChem id for a currency ("CL" is not dichlorine), else only one of ChEBI's entries."""
     mine = {s for s in suggestions if s.startswith("CHEBI:")}
     return bool(mine) and _symbol(name) and (is_currency(name) or not mine & set(chebis))
 

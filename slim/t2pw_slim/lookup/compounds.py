@@ -171,8 +171,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; {c.chebi} '
                                           f"({h['label']}) was chosen because: {why}; the others are suggestions.")
                 else:
-                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly, ' + ("none with a structure and a single-compound formula" if mine
-                                          else "a short symbol that is not guessed") + "; they are kept as suggestions and no id was set.")
+                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly, none safe to take; kept as suggestions, no id was set.')
                 c.suggestions = list(dict.fromkeys(c.suggestions + others))
                 if mine:
                     break  # else a short symbol: another name of the compound may say which molecule
@@ -227,8 +226,7 @@ def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) ->
     rows = M.pubchem_by_name(f, name)
     chebis = M.pubchem_chebi_ids(f, rows[0]["cid"]) if len(rows) == 1 else []
     if len(rows) != 1 or chebi_pick.stranger(name, c.suggestions, chebis):
-        if len(rows) > 1:
-            c.suggestions = list(dict.fromkeys(c.suggestions + ["PUBCHEM:" + r["cid"] for r in rows[:5]]))
+        c.suggestions = list(dict.fromkeys(c.suggestions + ["PUBCHEM:" + r["cid"] for r in rows[:5]]))
         return
     r = rows[0]
     c.pubchem = r["cid"]

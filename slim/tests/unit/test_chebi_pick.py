@@ -116,6 +116,7 @@ def test_a_short_symbol_is_not_guessed():
     assert ids("Pi", "53806", "35780") == [] and ids("pi", "53806", "35780") == []  # five molecules, none the currency one
     assert ids("CL", "23116") == []  # a single hit that only looks like chloride
     assert ids("CDP", "3611", "17239") == ["17239"] and ids("ADP", "16761", "1") == ["16761"]
+    assert chebi_pick.unguessed("NAD(P)H", [{"id": "13392", "match_type": "exact_label"}])  # a family with no ids
     assert ids("T4", "75602", "18332") == [] and ids("GM4", "27499") == ["27499"]
     assert chebi_pick.stranger("CL", ["CHEBI:23116"], ["CHEBI:29310"]) and chebi_pick.stranger("T2", ["CHEBI:29298"], [])
     assert chebi_pick.stranger("CL", ["CHEBI:23116"], ["CHEBI:29310", "CHEBI:23116"])
