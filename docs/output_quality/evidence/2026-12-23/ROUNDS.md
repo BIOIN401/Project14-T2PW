@@ -115,3 +115,70 @@ The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the fir
 - The map listing differs from the rest: it does not add steps, it hides them from the model, which then picks. All 45 were cut before the model saw them.
 - A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. A safety filter stopped that job, so it stays parked until the
   product owner decides. It was not tried again under another name.
+
+## What dashing paper-only steps costs (the seven audited Sonnet runs, `SONNET_AUDIT.md`)
+
+The rules of jobs 126 and 129 were run on the 107 marked solid steps, 90 right and 17 wrong (code `e988a64c`, no missed lookup).
+
+| | Solid | Right | Wrong |
+|---|---|---|---|
+| Before | 107 | 90 (84%) | 17 |
+| Job 126 alone | 82 | 75 (91%) | 7 |
+| With job 129 | 84 | 77 (92%) | 7 |
+
+- Job 126 dashes 10 of the 17 wrong steps and 15 right ones. Job 129 brings back 2 of the 15 (dev24/124 r7 and r11) and none of the wrong ones.
+- 13 right steps stay dashed: 6 transports, which job 129 cannot confirm because it reads KEGG reactions, and 7 reactions.
+- This applies two rules to finished files. A new run could differ. On our own 103 rows job 129 kept 24 steps, 23 right and 1 wrong.
+
+## Job 141: one more turn after the first "done", tried live and dropped
+
+The model is told once which compounds are loose, and asked to search or to say done again. Paired test: the saved replies up to "done", then live requests.
+The two rows were chosen by a rule set before looking at their missing steps (a known list, many calls left, most loose ends).
+
+| Row | Loose ends | Calls left | Live requests | New searches | Backed | Covered |
+|---|---|---|---|---|---|---|
+| pb36/17 | 40 | 35 | 1 | 0 | 63/64, no change | 24/29, no change |
+| dev24/122 | 27 | 37 | 1 | 0 | 20/22, no change | 7/26, no change |
+
+Both times the model said done again at once. Cost $0.005. It is two replies, so it shows that this wording did not help here, not that the loop cannot do more.
+Not tried, for a later round: a turn that must make a search, or code that searches for the loose ends itself. dev24/122 still misses 19 of 26 known steps.
+
+## Job 146: the search loop's gene check reads EC numbers only, measured and not built
+
+103 open rows (`r3`), 289 search loop steps held by the check.
+
+| Rule | Steps let in | Right | Wrong | Unclear | Known steps gained |
+|---|---|---|---|---|---|
+| (a) KEGG's KO link gives a gene of the organism | 12 | 7 | 4 | 1 | 5 by the scorer, 3 of them on right steps |
+| (b) KEGG calls the reaction spontaneous | 5, all in one row | 3 | 1 | 1 | 0 |
+
+(a) lets in more than one wrong step for every two right ones, and (b) finds no known step. 45 held steps with a Rhea id could not be judged by either rule.
+
+## Round 4: job 139, `39387032`
+
+A step runs the way KEGG draws it when only its side molecules can tell, "[name]" is "name", and a summary step gives way only to a chain that uses all of it.
+
+| Set | Backed before (`r3`) | Backed after (`j139b`) | Covered before | Covered after |
+|---|---|---|---|---|
+| set32 | 315/357 | 315/357 (88%) | 198/280 | 198/280 (71%) |
+| fresh24 | 134/181 | 134/181 (74%) | 90/277 | 91/277 (33%) |
+| dev24 | 252/292 | 252/292 (86%) | 122/300 | 122/300 (41%) |
+| pb36 | 605/678 | 603/677 (89%) | 393/593 | 390/593 (66%) |
+| **Open sets** | **1306/1508 (87%)** | **1304/1507 (87%)** | **803/1450 (55%)** | **801/1450 (55%)** |
+| hold, totals only | 80/95 | 80/95 (84%) | 47/135 | 47/135 (35%) |
+
+- 5 steps written backwards now run the right way, 4 copies are gone, and 3 right reactions that were hidden or lost show in the SBML and the drawing.
+- Covered falls by 3 in pb36 because the known list has those three steps backwards, or matched them on thioredoxin only. The review checked each against
+  KEGG's arrows and UniProt (P23921, P31350). They are not lost steps.
+- Price: pb36/3 r15 loses a right place (ERRORS A139).
+- 113 rows, no crash. pathway.json, SBML and drawing agree in all 103 open rows.
+
+## Job 144: a module shortcut counts only when its product comes from that input, `5ced4ae5`
+
+A step with two main inputs was read as a short form of a KEGG module although its product comes from the other input. KEGG's own pair data now decides.
+
+- Audited run dev24/113: the four wrong steps are gone and no right step was lost (9 of 11 solid before, 5 of 6 after).
+- Our 113 saved rows: no step and no score changes, hold included. So the scores under round 4 still stand.
+- The review scanned 1,040 possible shortcuts in saved KEGG records: 81 are refused, nearly all rightly. It also found two small faults, fixed in `54ef7ab7`.
+  The full replay was run before those two fixes; after them, only dev24/113 and the unit tests.
+- Still open: a shortcut with one main input is not checked. KEGG's pair data leaves out some real sources, so a refusal is strong evidence and not proof.

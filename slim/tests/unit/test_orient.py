@@ -157,3 +157,14 @@ def test_the_chemistry_guard_yields_to_a_module_only_for_a_one_product_hydrolysi
     assert not _blocked(pw, r, _cites(r), module)
     r.outputs.append(Participant("c4"))
     assert _blocked(pw, r, _cites(r), module)  # it splits the molecule in two
+
+
+def test_the_whole_side_is_read_only_when_the_main_compounds_match_no_arrow():
+    cs = [Compound(id="c1", name="oxidised carrier", kegg="C00343"), Compound(id="c2", name="dADP", kegg="C00206"),
+          Compound(id="c3", name="reduced carrier", kegg="C00342"), Compound(id="c4", name="ADP", kegg="C00008")]
+    r = Reaction(id="r1", inputs=[Participant("c1"), Participant("c2")], outputs=[Participant("c3"), Participant("c4")])
+    pw = Pathway(name="x", organism="o", compounds=cs, reactions=[r])
+    ecs, drawn = {"R02017": set()}, {"R02017": [("irreversible", {"C00008"}, {"C00206"})]}  # KEGG draws ADP -> dADP, both currency here
+    assert _verdict(pw, r, drawn, ecs, {})[0] == "opposite"
+    both = {"R02017": drawn["R02017"] + [("irreversible", {"C00343"}, {"C00342"})]}  # a main-compound match is enough: ADP is not read
+    assert _verdict(pw, r, both, ecs, {})[0] == "same"
