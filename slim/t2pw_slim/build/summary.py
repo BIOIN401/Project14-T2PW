@@ -5,7 +5,8 @@ model copies that sentence as a step of its own, next to the chain's own steps. 
 with summary_of set to the chain, and left out of the SBML, the drawing and PWML, so the fleshed-out chain is what
 is shown. A step stays when any of these holds, because then it says something the chain does not:
 - it names an enzyme no chain step names (a real bypass);
-- one of its main inputs is not used, or one of its main outputs not made, by the chain (A + B -> C + D);
+- one of its inputs is not used, or one of its outputs not made, by the chain (A + B -> C + D), water and H+ aside
+  (job 139: UDP is a side molecule, and thioredoxin alone led a chain to dUDP);
 - the chain runs in another place (a missing place on either side matches any place).
 Main compounds only: side molecules (ATP, water, NAD(P)H ...) never link a chain. Possible steps never form one.
 """
@@ -15,6 +16,7 @@ from collections import deque
 from typing import Optional
 
 from ..model import Pathway, Reaction
+from ..vendor.currency import family
 
 MAX_CHAIN = 10  # longer routes are not read as the same statement
 
@@ -23,9 +25,13 @@ def _main(pw: Pathway, parts) -> set[str]:
     return {p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side}
 
 
+def _all(pw: Pathway, parts) -> set[str]:
+    return {p.ref for p in parts if (c := pw.compound(p.ref)) is not None and family(c.name, c.chebi, c.kegg) not in ("h+", "h2o")}
+
+
 def _chain(pw: Pathway, r: Reaction, steps: list[Reaction]) -> Optional[list[str]]:
     """The shortest run of two or more other steps, in r's place, from a main input of r to a main output of r
-    that also uses every main input of r and makes every main output of r. Returns step ids, or None."""
+    that also uses every input of r and makes every output of r (``_all``). Returns step ids, or None."""
     ins, outs = _main(pw, r.inputs), _main(pw, r.outputs)
     if not ins or not outs:
         return None
@@ -46,9 +52,9 @@ def _chain(pw: Pathway, r: Reaction, steps: list[Reaction]) -> Optional[list[str
         for sid, b in nxt.get(c, []):
             if b in outs and path:
                 chain = path + [sid]
-                used = set().union(*(_main(pw, by[x].inputs) for x in chain))
-                made = set().union(*(_main(pw, by[x].outputs) for x in chain))
-                return chain if ins <= used and outs <= made else None
+                used = set().union(*(_all(pw, by[x].inputs) for x in chain))
+                made = set().union(*(_all(pw, by[x].outputs) for x in chain))
+                return chain if _all(pw, r.inputs) <= used and _all(pw, r.outputs) <= made else None
             if b not in seen and b not in outs:
                 seen.add(b)
                 todo.append((b, path + [sid]))
