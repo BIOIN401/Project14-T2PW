@@ -22,18 +22,30 @@ when the part or the step supplies one; with no reason it is dashed, ids or not.
 Job 121: a reaction with the same compounds in and out changes nothing: it is `possible` and ties no other step.
 
 Job 126: dash_unconfirmed() is a separate rule, run after this one: a solid step no database confirms is `possible`.
+
+Job 148 (product owner, 2026-12-24): join_neighbours() runs once, after both. A dashed step of a neighbouring KEGG map, with a gene
+of the organism, is solid when it makes or uses a main compound of a step that has the subject or this pathway's own record. One
+round: a raised step ties no other, and the search loop never sees one. Not raised: against KEGG's arrow or the enzyme class, a
+compound or a protein's residue on both sides, or a copy of a solid step.
 """
 from __future__ import annotations
 
+import re
+from typing import Any
+
 from ..checks.off_route import _goal, main_compounds
+from ..lookup.kegg_hold import unchemical
+from ..lookup.kegg_parse import _get
 from ..lookup.kegg_solid import MAP, own_map, unresolved
 from ..lookup.quote_org import step_missed
 from ..lookup.uniprot_path import NOTE as LINE
 from ..model import Pathway, Reaction
+from .orient import MAPNOTE, _cites, _verdict, module_lines, parse_kgml
 
 
 LOOP = "the search loop"  # in the note of every source the loop added
 GO = "the search loop (go list)"  # and of a source whose id the loop's go tool listed (llm/agent.py)
+RESIDUE = re.compile(r"(?i)^(protein|enzyme)\b")  # an amino acid of an enzyme on both sides: half a reaction
 
 
 def _curated(pw: Pathway, r: Reaction, asked: bool) -> str:
@@ -206,3 +218,50 @@ def dash_unconfirmed(pw: Pathway) -> list[str]:
             pw.note(r.id, "info", f"This summary step carries a database record and there is none on {', '.join(gone)}, which it sums up, "
                                   "so it is shown as a step of its own again.")
     return dashed
+
+
+def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
+    """Job 148, the rule of the header, with KEGG's arrows and module lines as inputs. The map record is the step's first source
+    (a step a paper called unclear starts with the paper) and no source says "only possible". Returns the raised ids."""
+    goal, uses = _goal(pw), {}
+    solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
+    for p in (p for r in solid for p in r.inputs + r.outputs):
+        uses[p.ref] = uses.get(p.ref, 0) + 1
+    main = lambda r: main_compounds(pw, r, goal, uses)  # noqa: E731
+    sides = lambda r: [main(r) & {p.ref for p in part} for part in (r.inputs, r.outputs)]  # noqa: E731
+    bare = {c.inchikey[:14]: c.id for c in pw.compounds if c.inchikey and not c.kegg}  # "L,L-x" without a KEGG id is "x"
+    key = lambda c: bare.get((pw.compound(c).inchikey or "")[:14]) or pw.compound(c).kegg or c  # noqa: E731
+    shape = lambda r: {frozenset(map(key, side)) for side in sides(r)}  # noqa: E731  either direction
+    belongs = [t for t in solid if not _borrowed(t) and (main(t) & goal or _curated(pw, t, _listed_only(t)))]
+    cand = [(r, m[1]) for r in pw.reactions if r.status == "possible" and not r.summary_of and not r.scoped and r.evidence
+            and r.evidence[0].db == "KEGG" and " genes for EC " in (note := r.evidence[0].note or "") and (m := MAP.search(note))
+            and not own_map(pw, m[1]) and not any("only possible" in (e.note or "") for e in r.evidence)]
+    have, raised = [shape(t) for t in solid], []
+    for r, title in cand:
+        ins, outs = sides(r)
+        if (not ins or not outs or set(map(key, ins)) & set(map(key, outs)) or shape(r) in have  # nothing changes, or a copy
+                or all(any(RESIDUE.match(pw.compound(c).name) for c in side) for side in (ins, outs))
+                or unchemical({pw.compound(p.ref).kegg for p in r.outputs}, set(r.ec))
+                or _verdict(pw, r, arrow, _cites(r), lines)[0] == "opposite"):  # against KEGG's arrow
+            continue
+        for t in belongs:
+            t_ins, t_outs = sides(t)
+            fed = _shared(pw, outs, t_ins)
+            if c := fed or _shared(pw, ins, t_outs):
+                r.why = f"connected step of the neighbouring map {title}: it {'makes' if fed else 'uses'} {c.name}, which step {t.id} {'uses' if fed else 'makes'}"
+                r.status, r.reversible = "filled", None
+                pw.run.setdefault("weak_direction", []).append(r.id)
+                pw.note(r.id, "info", f"Solid as a {r.why}; the organism has a gene for it.")
+                have.append(shape(r))
+                raised.append(r.id)
+                break
+    return raised
+
+
+def join_neighbours(pw: Pathway, f: Any) -> list[str]:
+    """raise_joined() after the last stage, with what KEGG draws. An outage raises before any step is changed."""
+    maps = {n for r in pw.reactions if r.status == "possible" for e in r.evidence for n in MAPNOTE.findall(e.note or "")}
+    arrow: dict = {}
+    for n in sorted(maps):
+        parse_kgml(_get(f, f"get/rn{n}/kgml"), arrow)
+    return raise_joined(pw, arrow, module_lines(f, maps, pw))
