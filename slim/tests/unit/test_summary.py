@@ -96,6 +96,15 @@ def test_every_main_input_and_output_must_be_in_the_chain():
     assert mark(pw) == ["r1"]
 
 
+def test_a_side_molecule_of_the_step_must_be_in_the_chain_too():
+    # a carrier alone leads from r1's input to its output; no chain step uses UDP
+    r1 = step(["thioredoxin", "UDP"], ["dUDP", "H2O"])
+    chain = [step(["thioredoxin", "CDP"], ["dCDP"], "E1"), step(["dCDP"], ["dUDP"], "E2")]
+    assert mark(build([r1, *chain])) == []
+    assert mark(build([r1, *chain, step(["UDP"], ["X"], "E3")])) == []  # used, but not by the chain
+    assert mark(build([r1, step(["thioredoxin", "UDP"], ["dCDP"], "E1"), chain[1]])) == ["r1"]  # water is not asked
+
+
 def test_a_chain_in_another_place_hides_nothing():
     steps = [step(["glutamate"], ["proline"]), step(["glutamate"], ["P5C"], "P5CS"), step(["P5C"], ["proline"], "P5CR")]
     steps[0]["place"] = "plastid"
