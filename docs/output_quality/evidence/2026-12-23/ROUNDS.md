@@ -237,3 +237,8 @@ So code does not add steps by itself. Job 152 builds the last form and tests it 
 
 Job 150 (only reactions that share a compound with the file) offers fewer known steps than today, 48 against 80 on 48 rows, and its join rule loses a right step.
 Job 151 (every reaction with a gene) was stopped by a safety filter before any edit. It is not tried again.
+
+## Job 152: code searches, the model picks. Not built
+
+A safety filter stopped the coder while it was reading saved runs, before any edit. It is not known what it objected to. Not tried again, so the idea of job 147 is still untested.
+One thing it settled: the six loops that end by a failed model call do so only in the replay, where no reply was saved. No real run logs a failed call, so there is no retry fault. One of the six (fresh24/208) really ended at the 600 s time limit.
