@@ -213,4 +213,5 @@ def test_a_cofactor_the_pathway_is_named_for_is_a_main_compound_except_where_it_
     assert "names none" in ground(step(["Ethanol", "NAD+"], ["Acetaldehyde", "NADH"]), {"id": "RHEA:4"}, s).reasons[0]
     assert "names none" in ground(step(["NAD+", "H2O"], ["nicotinamide riboside", "phosphate"]), {"id": "RHEA:4"}, s).reasons[0]  # another main compound
     assert ground(step(["NADP+", "H2O"], ["NAD+", "phosphate"]), {"id": "RHEA:4"}, s).status == "possible"  # the kinase is not its phosphatase
+    assert ground(step(["NADP+"], ["NAD+"]), {"id": "RHEA:4"}, s).status == "possible"  # nor with the phosphate left out
 

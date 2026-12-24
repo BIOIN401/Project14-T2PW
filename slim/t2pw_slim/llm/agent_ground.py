@@ -149,12 +149,14 @@ def subject_groups(pathway: str) -> frozenset:
 
 def _names_step(st: Step, parts: list[str], subject: frozenset) -> bool:
     """The equation names a compound of the step that is not currency. A step of currency alone must have the subject on one side
-    only, and the equation must hold all of the step, water and protons aside."""
+    only, and the step and the equation must hold the same compounds, water and protons aside: with one left out, a phosphatase reads
+    as its kinase run backwards."""
     if named := [p.name for p in st.inputs + st.outputs if not is_currency(p.name)]:
         equation = _norm(" + ".join(parts).translate(GREEK))
         return any(_bare(n) and f" {_bare(n)} " in f" {equation} " for n in named)
     left, right = ({_group(p.name) for p in side} for side in (st.inputs, st.outputs))
-    return bool(subject & (left ^ right)) and {family(p.name) for p in st.inputs + st.outputs} <= {"h2o", "h+", *map(family, parts)}
+    held = lambda names: {family(n) for n in names} - {"h2o", "h+"}  # noqa: E731
+    return bool(subject & (left ^ right)) and held(p.name for p in st.inputs + st.outputs) == held(parts)
 
 
 def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
