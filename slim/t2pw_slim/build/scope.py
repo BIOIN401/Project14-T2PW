@@ -20,6 +20,7 @@ Job 120: a part marked neighbour of such a step (its ``summary_of``) is judged a
 when the part or the step supplies one; with no reason it is dashed, ids or not. A part with a reason of its own keeps it.
 
 Job 121: a reaction with the same compounds in and out changes nothing: it is `possible` and ties no other step.
+Job 164: so is one that keeps a molecule on both sides and does not turn another into another (``unchanged``).
 
 Job 126: dash_unconfirmed() is a separate rule, run after this one: a solid step no database confirms is `possible`.
 
@@ -39,6 +40,7 @@ from ..lookup.kegg_solid import MAP, own_map, unresolved
 from ..lookup.quote_org import step_missed
 from ..lookup.uniprot_path import NOTE as LINE
 from ..model import Pathway, Reaction
+from ..vendor.currency import is_currency
 from .orient import MAPNOTE, _cites, _verdict, module_lines, parse_kgml
 
 
@@ -84,6 +86,19 @@ def _shared(pw: Pathway, a: set[str], b: set[str]):
     return next((x for x in map(pw.compound, sorted(b)) if x.id in a or x.kegg in ids), None)
 
 
+GENERIC = re.compile(r"\)n|R(?![a-z])")  # a formula with a repeat unit or an R group: a polymer or a carrier
+
+
+def unchanged(pw: Pathway, r: Reaction) -> bool:
+    """Job 121 and 164: the step changes nothing. Its sides hold the same compounds, or a molecule stands on both and no other
+    molecule turns into another. A molecule here has an id and is no side, currency, class, polymer or R-group compound, so a
+    carrier, a growing chain or a catalyst beside a real conversion does not count."""
+    ins, outs = ({p.ref for p in side} for side in (r.inputs, r.outputs))
+    mols = {c.id for c in map(pw.compound, ins | outs) if c and (c.kegg or c.chebi or c.pubchem or c.inchikey)
+            and not (c.side or c.is_class or is_currency(c.name, kegg=c.kegg) or GENERIC.search(c.formula or ""))}
+    return ins == outs or bool(ins & outs & mols) and not ((ins - outs) & mols and (outs - ins) & mols)
+
+
 def restore(pw: Pathway) -> None:
     """Take back everything mark() wrote."""
     for r in pw.reactions:
@@ -98,10 +113,10 @@ def restore(pw: Pathway) -> None:
 def mark(pw: Pathway) -> list[str]:
     """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
-    for r in pw.reactions:  # job 121: out/sbml.py never shows such a step
-        if r.status != "possible" and r.inputs and {p.ref for p in r.inputs} == {p.ref for p in r.outputs}:
+    for r in pw.reactions:  # job 121: out/sbml.py never shows a step with the same compounds in and out
+        if r.status != "possible" and r.inputs and unchanged(pw, r):
             r.scoped, r.status = r.status, "possible"
-            pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible, not drawn and not in the SBML.")
+            pw.note(r.id, "info", "Scope: a molecule stands on both sides and no other molecule turns into another, so the step is possible and not in the SBML.")
     goal, said = _goal(pw), _said(pw)
     claims = {r.id: said.get(r.id, []) for r in pw.reactions  # the steps the link rule covers
               if _listed_only(r) and (r.id in said or any(LINE in (e.note or "") for e in r.evidence))}
