@@ -182,3 +182,35 @@ A step with two main inputs was read as a short form of a KEGG module although i
 - The review scanned 1,040 possible shortcuts in saved KEGG records: 81 are refused, nearly all rightly. It also found two small faults, fixed in `54ef7ab7`.
   The full replay was run before those two fixes; after them, only dev24/113 and the unit tests.
 - Still open: a shortcut with one main input is not checked. KEGG's pair data leaves out some real sources, so a refusal is strong evidence and not proof.
+
+## Job 143: Reactome steps, `b11da089`
+
+Black box events and steps with a set of small molecules are no longer dropped in silence. A Reactome step that names an enzyme is solid only when that enzyme has a gene of the organism. A black box step that names none is dashed.
+
+- Known steps +1 (R-HSA-2408544). Wrong solid steps -2 (R-HSA-2408530, R-HSA-2408548). Wrong added 0.
+- One right step went from solid to dashed: R-HSA-2408536, because Reactome names only a placeholder enzyme. About 7% of human metabolic records that name an enzyme are like this.
+- One dashed step the audit calls right is gone, KEGG R09365: a new step closes the chain it joined.
+- Of the 10 new solid steps, 1 is a new known step, 6 are real but written as classes of molecules, and 3 repeat steps already in the file. So most of the rise in backed is not progress.
+- The first version asked UniProt for a reviewed entry. It dashed 31 of 35 plant steps that name a gene in maize, tomato, soybean and rice. The review caught it; our rows hold only Arabidopsis and could not.
+- Open: ERRORS A140, three rice steps with an unknown enzyme stay solid.
+
+## Job 145: a cofactor that is the pathway's own subject, `7c257031`
+
+In a pathway named for a cofactor, a step made of cofactors alone can now pass the search loop's id check. The step and the cited equation must hold the same compounds, water and protons aside.
+
+- Audited run dev24/124: NAD kinase and NADH kinase go from dashed to solid (19 to 21), both right (RHEA:18629, RHEA:12260). Nothing else changes.
+- Our 113 saved rows: no step changes, as saved searches are replayed as they were. The effect on a live run is not tested.
+- Open: a step written backwards, or with a compound on the wrong side, still passes. None of 958 such proposals in the saved logs does this.
+
+## Final scores of the six jobs, `7c257031` (label `fin2`)
+
+| Set | Backed before (`j139b`) | Backed now | Covered before | Covered now |
+|---|---|---|---|---|
+| set32 | 315/357 | 317/359 (88%) | 198/280 | 198/280 (71%) |
+| fresh24 | 134/181 | 134/181 (74%) | 91/277 | 91/277 (33%) |
+| dev24 | 252/292 | 250/290 (86%) | 122/300 | 123/300 (41%) |
+| pb36 | 603/677 | 610/684 (89%) | 390/593 | 390/593 (66%) |
+| **Open sets** | **1304/1507 (87%)** | **1311/1514 (87%)** | **801/1450 (55%)** | **802/1450 (55%)** |
+| hold, totals only | 80/95 | 80/95 (84%) | 47/135 | 47/135 (35%) |
+
+113 rows, no crash, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows. 601 unit tests pass.
