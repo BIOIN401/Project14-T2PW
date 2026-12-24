@@ -150,7 +150,7 @@ def test_connect_sees_a_chain_of_our_steps_as_already_joining_two_compounds():
 
 
 def test_stereo_is_found_anywhere_in_a_name():
-    from t2pw_slim.lookup.compounds import STEREO_NAME
+    from t2pw_slim.lookup.chebi_pick import STEREO_NAME
     for n in ("UDP-D-glucose", "alpha-D-glucose", "(2S)-2-methylbutanoate", "(2R,3S)-isocitrate", "ent-kaurene", "L-alanine", "cis-zeatin"):
         assert STEREO_NAME.search(n), n
     for n in ("lactic acid", "glucose", "Dopamine", "taurine", "1-methylxanthine"):

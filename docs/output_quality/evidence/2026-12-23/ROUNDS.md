@@ -40,3 +40,78 @@ One section per round. Every score is from the same scorer (`e988a64c`), on repl
 
 - Job 132 (KEGG ids from PathBank rows): 53 lines and a PathBank login for 5 more solid steps, none of them known, scores unchanged.
 - Job 128 (KEGG map tool): stopped by a safety filter before any edit. Nothing was built.
+
+### Hand check of round 1
+
+60 random solid steps on `e988a64c`, each read against its database record: 51 right, 8 wrong, 1 unclear (85%, 95% range 74% to 92%).
+The check before gave 72% (58% to 83%). The ranges overlap, so a gain is likely but not proved. Details in `HAND_CHECK_3.md`.
+
+## Round 2: job 137, `8593f46e`
+
+A compound's name finds the right ChEBI entry, and an outage in the join check is reported.
+
+| | Before (`e988a64c`) | After |
+|---|---|---|
+| Backed, open sets | 1308/1506 (87%) | 1306/1508 (87%) |
+| Covered, open sets | 803/1450 (55%) | 803/1450 (55%) |
+| Hold, totals only | 80/95 backed, 47/135 covered | the same |
+
+- The scores do not show the gain. Checked by hand: 18 compounds gain an id, all right, and none changes to a wrong one.
+- Solid steps: 2 wrong heme steps replaced by the right ones, 4 real steps added, 2 duplicates folded. The scorer counts 3 of the 4 as outside
+  the row's pathway (the two fucose steps in dev24/108, the glutamate step in set32 ketone) and cannot tell on the fourth (pb36/26).
+  Fucose to GDP-fucose does fit dev24/108, Nucleotide Sugars Metabolism, so the scorer looks too strict there. Not checked further.
+- The replay ran before the review's last fix. The one saved row that fix can touch (fresh24/214) was replayed again on the final code.
+- 113 rows, no crash, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows.
+
+## Why known steps are missed (measured on `e988a64c`, no code change)
+
+803 of 1450 known steps are solid, 143 are only dashed and 504 are absent.
+
+| Dashed because | Steps | | Absent because | Steps |
+|---|---|---|---|---|
+| the KEGG map is not the pathway's own, gene present | 53 | | only one side's compounds are in the file | 172 |
+| own map, no gene or no EC | 31 | | nothing in the run touched it | 137 |
+| no database record (job 126) | 14 | | record fetched, then dropped | 91 |
+| a KEGG join between two steps | 12 | | in the file, reversed or another identity | 75 |
+| all other reasons | 33 | | both compounds there, never proposed | 29 |
+
+- Adding every reaction with a gene on the maps we read finds 57 known steps and 1814 others. Completing modules finds 10 and adds 281. Both rejected.
+- Closed, not built: make an other-map step solid when both main compounds are already in solid steps. 23 known steps gained, 10 others added
+  (3 fail the scorer). 15 of the 23 come from one KEGG map, and it loosens the ruling of 2026-12-20. See ERRORS A133.
+- What is left mostly needs the model to search better.
+
+## Round 3: job 140, measured and not built
+
+UniProt's direction for solid steps: it agrees with 317 of 1302, opposes 10, and is silent, two-way or unmatched for the rest. Turning the 10 would be 5 right,
+2 wrong and 3 unclear, with no change in covered. UniProt's direction field is itself reversed in at least 3 entries.
+
+Of the 48 known steps we hold solid the other way round, UniProt settles 16: 14 are faults of the known list and 2 are ours. So covered is a little understated.
+
+## Why the search loop ends (103 open rows, saved replies, `8593f46e`)
+
+| End | Loops | Calls left of 40, median | Loops with loose ends in the finished file |
+|---|---|---|---|
+| the model says done | 72 | 34 | 70 |
+| 6 searches in a row add nothing | 13 | 32 | 11 |
+| 4 repeated calls in a row | 11 | 36 | 11 |
+| no saved reply left (replay only, the same 6 rows in every replay) | 6 | 40 | 6 |
+| bad replies | 1 | 32 | 1 |
+
+The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the first "done" when loose ends and calls are left.
+
+## Job 142: which check drops the 91 known steps whose record was fetched (measured on `e988a64c`, no code change)
+
+| Check | Known steps dropped | If lifted, steps with a gene: known / others (others backed) |
+|---|---|---|
+| The search loop's KEGG map listing shows 20 reactions, in R number order (`agent_tools.py:182`) | 45 | 46 / 1295 (207) |
+| Pick-up needs compounds on both sides (`agent_pick.py:52`) | 19 | 12 / 605 (116) |
+| Frame map cap (`kegg.py:223`) | 11 | none |
+| Connect: the main pair is not ours | 8 | 10 / 838 (382) |
+| Connect: no gene | 4 | none |
+| Module between check | 3 | 2 / 24 (3) |
+| Already joined | 1 | not measured |
+
+- These are upper bounds: every step let through counts as solid. No check can simply be removed.
+- The map listing differs from the rest: it does not add steps, it hides them from the model, which then picks. All 45 were cut before the model saw them.
+- A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. A safety filter stopped that job, so it stays parked until the
+  product owner decides. It was not tried again under another name.
