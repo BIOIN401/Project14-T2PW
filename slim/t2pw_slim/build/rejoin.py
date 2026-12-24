@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 
+from ..lookup.abbrev import COMMON, expand
 from ..lookup.compounds import _rewrite_refs, long_short
 from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
@@ -243,8 +244,27 @@ def join_unmarked(pw: Pathway) -> None:
         _one_compound(pw, a, b)
 
 
+def join_defined(pw: Pathway) -> None:
+    """A146: a short compound name whose long form (the paper's own, or abbrev.COMMON) is another compound's NAME is that
+    compound ("MCFAs" and "medium-chain fatty acid"; a class entry or a missing id kept them apart). Not when their ChEBI
+    KEGG, HMDB, PubChem, PathBank or InChIKey ids differ, a step holds both, or two compounds carry the long name. A synonym is not enough."""
+    plain = lambda n: name_key(n).removesuffix("s")  # noqa: E731
+    for a in list(pw.compounds):
+        long = expand(a.name, pw.run.get("short_names") or {}) or COMMON.get(a.name)
+        hits = [b for b in pw.compounds if b is not a and long and plain(b.name) == plain(long)]
+        if len(hits) != 1 or any({a.id, hits[0].id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
+            continue
+        b, ids = hits[0], ("chebi", "kegg", "hmdb", "pubchem", "pathbank", "inchikey")
+        if any(getattr(a, k) and getattr(b, k) and getattr(a, k) != getattr(b, k) for k in ids):
+            continue
+        for k in (*ids, "cas", "drugbank", "formula", "charge", "smiles"):
+            setattr(b, k, getattr(a, k) if getattr(b, k) is None else getattr(b, k))
+        _one_compound(pw, a, b)
+
+
 def rejoin(pw: Pathway) -> list[dict]:
     """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
+    join_defined(pw)
     join_unmarked(pw)
     pw.run["rejoined"] = done = merge_steps(pw)
     return done

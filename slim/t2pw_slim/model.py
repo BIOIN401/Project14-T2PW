@@ -228,6 +228,14 @@ class Pathway:
     def protein(self, pid: str) -> Optional[Protein]:
         return next((p for p in self.proteins if p.id == pid), None)
 
+    def protein_named(self, c: Compound) -> Optional[Protein]:
+        """A compound with no chemical id under a protein's name or gene: a protein a paper moves or converts, so it is
+        drawn as one (A145). Both elements stay; a molecule with any id is left a molecule."""
+        if any((c.chebi, c.pubchem, c.hmdb, c.kegg, c.pathbank, c.drugbank, c.inchikey, c.smiles, c.formula, c.nucleic)):
+            return None
+        k = c.name.casefold()
+        return next((p for p in self.proteins if k in (p.name.casefold(), (p.gene or "").casefold())), None)
+
     def place(self, key: Optional[str]) -> Optional[Place]:
         return next((p for p in self.places if p.key == key), None)
 

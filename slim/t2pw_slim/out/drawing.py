@@ -62,6 +62,11 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     ents: dict[str, list[dict]] = {"compounds": [], "proteins": [], "protein_complexes": [], "nucleic_acids": []}
     etype: dict[str, str] = {}
     for c in pw.compounds:
+        if moved := pw.protein_named(c):
+            etype[c.id] = "protein"
+            ents["proteins"].append({"key": c.id, "name": _clean(c.name), "uniprot_id": moved.uniprot, "info": {},
+                                     "no_database_id": not (moved.uniprot or moved.pathbank)})
+            continue
         t = "nucleic_acid" if c.nucleic else "compound"
         etype[c.id] = t
         rec = {"key": c.id, "name": _clean(c.name), "chebi_id": c.chebi, "no_database_id": not any(
