@@ -263,3 +263,11 @@ Product owner, 2026-12-24: a neighbouring pathway's step is fine when it is conn
 - Of 24 older steps called wrong only for their pathway, the ruling clears 3.
 - Open: a step KEGG draws both ways can be raised in the wrong direction (set32_s_cysteine r20). 9 raised steps still join no older step in the SBML.
 - 113 rows, no crash. pathway.json, SBML and drawing agree in all 103 open rows. 604 unit tests pass. No live run.
+
+## Round of 2026-12-24, second part (code `3b8e7248`)
+
+| Job | Question | Result |
+|---|---|---|
+| Plant rerun | does job 148 help on 100 names we never tuned on? | solid 640 to 674, thin rows 38 to 38, rows with no solid step 18 to 19, 3 rows failed with no paper. 35 steps went solid through job 148 in 9 rows. Independent review: 31 right, 2 wrong, 2 unclear; 27 (77%) right and connected; 6 random, all in 2 rows. Kept. A limit on very common joining compounds would drop 4 random and 2 good steps in one row: not added |
+| 155 | records the loop cites that no search returned | 410 steps, 0 of 90 KEGG and Rhea ids fit: made up. Not built (A148) |
+| 156 | solid loop steps resting on another reaction's record | 459 steps, 432 hold every main compound, 2 are solid only because of a wrong record. Not built (A149) |

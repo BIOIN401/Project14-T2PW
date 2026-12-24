@@ -1,6 +1,6 @@
 # Handoff, 2026-12-23
 
-Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TESTS.md` (every job, round and test) and `HAND_CHECK_3.md`.
+Read `NOW.md` first (the goal, the count, the next job), then this, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TESTS.md` (every job, round and test) and `HAND_CHECK_3.md`.
 
 ## State
 

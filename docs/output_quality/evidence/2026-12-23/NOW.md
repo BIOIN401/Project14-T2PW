@@ -1,0 +1,42 @@
+# Now: the one question
+
+Product owner, 2026-12-24: why are reactions not extracted, or why do extracted reactions not reach the pathway? Every job sits under one of these two.
+Read this first. Update it after each job. Detail: `ROUNDS.md`. State and commands: `HANDOFF.md`.
+
+## Where the 1,450 known steps are (code `3b8e7248`, 100 rows with a known list)
+
+827 are solid. 623 are not:
+
+| Why | Steps | What we know |
+|---|---|---|
+| **A. Never extracted** | **338** | 136 have a KEGG reaction, 121 of those with a gene of the organism. 202 have none in KEGG as matched |
+| only one side's compounds are in the file | 172 | 62 with a KEGG reaction and a gene |
+| nothing in the run touched it | 137 | 54 with a KEGG reaction and a gene |
+| both compounds in the file, never proposed | 29 | 5 with a KEGG reaction and a gene |
+| **B. Extracted, not in the pathway** | **285** | |
+| dashed: no gene found, or no EC to check | 59 | own map 30, search loop 16, other KEGG 13. Making them solid adds far more wrong than right, so the gene lookup itself is the lever |
+| dashed: other KEGG map, gene present | 28 | job 148 took 25 of 53. The rest do not join |
+| dashed: paper only, joins, other | 29 | |
+| record fetched, then dropped | 91 | 44 on a map the loop opened (stopped by a safety filter, jobs 128, 150, 151) |
+| in the file, written the other way round | 61 | mostly faults of the known list: 14 of 16 checked in job 140 |
+| in the file under another compound identity | 17 | |
+
+Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
+
+## Jobs, in the order the product owner approved
+
+| # | Job | Question | State |
+|---|---|---|---|
+| 1 | 153: repeated ketone step, enzyme drawn as a molecule | B, identity | built, scores unchanged, in review |
+| 2 | First 100 plant rows on `3b8e7248`, out `C:/t/slimfetch/plant/p3` | does job 148 help on unused names? | done, job 148 stays. Solid 640 to 674, thin rows 38 to 38. Of 35 new steps 27 are right and connected (77%), 6 random (2 of them wrong), 2 unclear. `PLANT_RAISED35_VERDICT.md` |
+| 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | measuring (job 154) |
+| 4 | 155: records cited that no search returned: how many are real? | B | do not build: 0 of 90 ids fit, the model makes them up (A148) |
+| 5 | 157: where papers get lost | A | measuring |
+| 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | do not build: 432 of 459 hold every main compound; only 2 steps are solid because of a wrong record (A149) |
+
+After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
+
+## Rules in short
+
+Keep a change only if known steps rise or wrong ones fall, and no right step is lost without a reason. General code only. Sonnet codes, a fresh Opus reviews.
+Jobs a safety filter stopped stay stopped: 128, 151, 152, and the check of why thin plant rows are thin.
