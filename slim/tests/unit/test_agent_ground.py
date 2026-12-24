@@ -1,5 +1,5 @@
 """The grounding check of the search loop: pure functions on literal strings (no network, no model, no fakes)."""
-from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts, term_ids
+from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts, subject_groups, term_ids
 from t2pw_slim.llm.schema import step_from
 
 QUOTE = "Hypotaurine is oxidised to taurine by flavin-containing monooxygenase 1 in the liver."
@@ -134,6 +134,17 @@ def test_same_main_compounds_make_a_copy_even_with_another_accession():
     assert "same main compounds" in copy_of_solid(pw, pw.reactions[1])
 
 
+def test_steps_of_cofactors_alone_are_copies_only_when_they_hold_the_same():
+    from t2pw_slim.llm.agent_ground import copy_of_solid
+    from t2pw_slim.model import Compound, Participant, Pathway, Reaction
+    names = ["NAD+", "ATP", "NADP+", "ADP", "NADH", "NADPH", "NAD(+)", "H+"]
+    pw = Pathway(name="NAD metabolism", organism="x", compounds=[Compound(id=n, name=n, side=True) for n in names])
+    of = lambda i, a, b: Reaction(id=i, status="filled", inputs=[Participant(x) for x in a], outputs=[Participant(x) for x in b])  # noqa: E731
+    pw.reactions = [of("r1", ["NAD+", "ATP"], ["NADP+", "ADP"]), of("r2", ["NADH", "ATP"], ["NADPH", "ADP"]),
+                    of("r3", ["NAD(+)", "ATP"], ["NADP+", "ADP", "H+"])]
+    assert copy_of_solid(pw, pw.reactions[1]) == "" and "r1 has the same" in copy_of_solid(pw, pw.reactions[2])
+
+
 def test_a_new_step_is_no_copy_and_a_possible_step_is_no_copy_target():
     from t2pw_slim.llm.agent_ground import copy_of_solid
     pw = _pw(second_acc="R00001", second_outs=("c4",))
@@ -187,3 +198,20 @@ def test_two_molecules_written_as_one_name_are_two_participants():
     split_amounts(s, ["R1 | x | A <=> H+ + 2 H2O"])
     assert [p.name for p in s.inputs] == ["Fe2+", "O2", "NAD+", "(+)-limonene"]
     assert [(p.name, p.coef) for p in s.outputs] == [("H+", None), ("H2O", 2.0)]
+
+
+def test_a_cofactor_the_pathway_is_named_for_is_a_main_compound_except_where_it_is_cycled():
+    assert subject_groups("NAD Metabolism") == {"nad"} and subject_groups("Pantothenate and CoA biosynthesis") == {"coa"}
+    assert not subject_groups("Pentose phosphate pathway") and not subject_groups("Glycerol metabolism")
+    parts = {"RHEA:4": ["NAD(+)", "ATP", "ADP", "NADP(+)", "H(+)"], "RHEA:5": ["NADH", "ATP", "ADP", "NADPH"],
+             "RHEA:6": ["NADH", "H2O2", "NAD+", "H2O"]}
+    s = Seen(lines={k: k for k in parts}, parts=parts, subject=subject_groups("NAD Metabolism"))
+    kinase = step(["NAD+", "ATP"], ["NADP+", "ADP"])
+    assert ground(kinase, {"id": "RHEA:4"}, s).status == ground(step(["NADH", "ATP"], ["NADPH", "ADP"]), {"id": "RHEA:5"}, s).status == "filled"
+    assert ground(kinase, {"id": "RHEA:4"}, Seen(lines=s.lines, parts=parts)).status == "possible"  # no such subject
+    assert ground(step(["NADH", "O2"], ["NAD+", "H2O"]), {"id": "RHEA:6"}, s).status == "possible"  # only cycled
+    assert "names none" in ground(step(["Ethanol", "NAD+"], ["Acetaldehyde", "NADH"]), {"id": "RHEA:4"}, s).reasons[0]
+    assert "names none" in ground(step(["NAD+", "H2O"], ["nicotinamide riboside", "phosphate"]), {"id": "RHEA:4"}, s).reasons[0]  # another main compound
+    assert ground(step(["NADP+", "H2O"], ["NAD+", "phosphate"]), {"id": "RHEA:4"}, s).status == "possible"  # the kinase is not its phosphatase
+    assert ground(step(["NADP+"], ["NAD+"]), {"id": "RHEA:4"}, s).status == "possible"  # nor with the phosphate left out
+
