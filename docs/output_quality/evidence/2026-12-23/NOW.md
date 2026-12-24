@@ -38,7 +38,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 9 | 160: molecules with a short name get no id | B | not built: best safe rule gives 112 ids, 38 of 40 checked right, but 0 known steps, at most 15 right others and 16 repeats removed (A153) |
 | 10 | 161: do the papers we hold state the never extracted steps? | A, 338 known steps | **No. Only 10 of 338 are stated in a paper the run held.** 146 sit in 33 rows where no paper reached extraction. The lever is finding papers, not reading them better (A154) |
 | 11 | 162: the whole pathway name is searched as one exact phrase, so many names find nothing | A, part of the 146 | measuring, then build and live test, on top of job 159 |
-| 12 | 163: does a paper push out the steps we find without one? Run rows with papers as if they had none | A, 192 known steps in rows with papers | measuring |
+| 12 | 163: does a paper push out the steps we find without one? | A, 192 known steps in rows with papers | no, not where the database already gives steps: 12 rows, 0 known steps gained. It does happen in rows with no database steps (job 159) |
+| 14 | 165: job 159 made safe: with no database steps, the paper adds to the no-paper pathway | A | building |
 | 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | building |
 
 After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
