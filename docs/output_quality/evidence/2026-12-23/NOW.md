@@ -32,7 +32,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | measuring (job 154) |
 | 4 | 155: records cited that no search returned: how many are real? | B | do not build: 0 of 90 ids fit, the model makes them up (A148) |
 | 5 | 157: where papers get lost | A | measuring |
-| 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | measuring |
+| 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | do not build: 432 of 459 hold every main compound; only 2 steps are solid because of a wrong record (A149) |
 
 After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
 
