@@ -64,6 +64,11 @@ def search_names(target: str, names: list[str], cap: int) -> list[str]:
     return out[:cap]
 
 
+def adds_search(name: str, names: list[str]) -> bool:
+    """The target names are worth their own query unless they are the whole name again: the name "x biosynthesis" never searches "x"."""
+    return bool(names) and names != [" ".join(name.split()).casefold()]
+
+
 def names_in(text: str, names: list[str]) -> list[str]:
     """The names that appear in the text as whole words, case-folded."""
     t = f" {_norm(text)} "
