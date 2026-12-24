@@ -147,7 +147,7 @@ def curated_reference(rec: Records, pw: dict) -> set[str]:
     return out
 
 
-def reference(rec: Records, pw: dict, gold: dict | None) -> set[str]:  # the subject's compounds; empty: cannot judge
+def reference(rec: Records, pw: dict, gold: dict | None, curated: bool = True) -> set[str]:  # the subject's compounds; empty: cannot judge
     out: set[str] = set()
     for g in (gold or {}).get("steps", []):
         for side, ids in (("inputs", "input_chebi"), ("outputs", "output_chebi")):
@@ -164,7 +164,8 @@ def reference(rec: Records, pw: dict, gold: dict | None) -> set[str]:  # the sub
                 cid = ln.split(":")[-1]
                 if not is_currency("", kegg=cid):
                     out |= rec.cpd(cid)
-    out |= curated_reference(rec, pw)
+    if curated:
+        out |= curated_reference(rec, pw)
     if out:
         out |= keys_of(target_of(pw.get("name") or "").split(" and "))
     return out
