@@ -4,7 +4,7 @@ Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TEST
 
 ## State
 
-- `slim/loop` is pushed after every merge: pull it to be current. Last code commit: `39387032` (job 139). 593 unit tests pass.
+- `slim/loop` is pushed after every merge: pull it to be current. Last code commit: `5ced4ae5` (job 144). 596 unit tests pass.
 - Newest replay label: `j139b`, all 113 saved runs, 0 crashes, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows.
 - KEGG refusals have stopped for code from `e988a64c` on. Older trees are outside the machine's limit (`ROUNDS.md`, KEGG).
 - OpenRouter credit was topped up on 2026-12-23 ($49.79 before the model comparison, as reported by that session). Paid runs: one or two pathways at a time, gemma-4-31b-it.
@@ -30,9 +30,9 @@ By hand: 51 of 60 random solid steps right on `e988a64c` (85%, 95% range 74% to 
 |---|---|---|
 | 139 | Steps run the way KEGG draws them; "[name]" is "name" | merged, `39387032` |
 | 141 | The first "done" with loose ends gets one more turn | dropped: live on two rows the model said done again, 0 gained (ERRORS A134) |
-| 143 | Reactome records dropped in silence, or solid without an enzyme | replaying |
-| 144 | A module shortcut counts only when the product comes from that input | replaying |
-| 145 | A cofactor that is the pathway's own subject | replaying |
+| 143 | Reactome records dropped in silence, or solid without an enzyme | in review |
+| 144 | A module shortcut counts only when the product comes from that input | merged, `5ced4ae5` |
+| 145 | A cofactor that is the pathway's own subject | replayed, being written up |
 | 146 | The search loop's gene check reads EC only: measure first | measured, not built: 7 right against 4 wrong (ERRORS A138) |
 
 Parked until Angad answers: job 128, the KEGG map listing (`ROUNDS.md`, job 142). A safety filter stopped it; do not retry it under another name.

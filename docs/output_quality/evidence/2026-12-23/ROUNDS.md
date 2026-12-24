@@ -172,3 +172,13 @@ A step runs the way KEGG draws it when only its side molecules can tell, "[name]
   KEGG's arrows and UniProt (P23921, P31350). They are not lost steps.
 - Price: pb36/3 r15 loses a right place (ERRORS A139).
 - 113 rows, no crash. pathway.json, SBML and drawing agree in all 103 open rows.
+
+## Job 144: a module shortcut counts only when its product comes from that input, `5ced4ae5`
+
+A step with two main inputs was read as a short form of a KEGG module although its product comes from the other input. KEGG's own pair data now decides.
+
+- Audited run dev24/113: the four wrong steps are gone and no right step was lost (9 of 11 solid before, 5 of 6 after).
+- Our 113 saved rows: no step and no score changes, hold included. So the scores under round 4 still stand.
+- The review scanned 1,040 possible shortcuts in saved KEGG records: 81 are refused, nearly all rightly. It also found two small faults, fixed in `54ef7ab7`.
+  The full replay was run before those two fixes; after them, only dev24/113 and the unit tests.
+- Still open: a shortcut with one main input is not checked. KEGG's pair data leaves out some real sources, so a refusal is strong evidence and not proof.
