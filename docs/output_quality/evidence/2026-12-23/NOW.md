@@ -9,7 +9,7 @@ Read this first. Update it after each job. Detail: `ROUNDS.md`. State and comman
 
 | Why | Steps | What we know |
 |---|---|---|
-| **A. Never extracted** | **338** | 131 have a KEGG reaction, 121 of those with a gene of the organism. 207 have none in KEGG as matched |
+| **A. Never extracted** | **338** | 136 have a KEGG reaction, 121 of those with a gene of the organism. 202 have none in KEGG as matched |
 | only one side's compounds are in the file | 172 | 62 with a KEGG reaction and a gene |
 | nothing in the run touched it | 137 | 54 with a KEGG reaction and a gene |
 | both compounds in the file, never proposed | 29 | 5 with a KEGG reaction and a gene |
@@ -29,7 +29,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 |---|---|---|---|
 | 1 | 153: repeated ketone step, enzyme drawn as a molecule | B, identity | in work |
 | 2 | First 100 plant rows on `3b8e7248`, out `C:/t/slimfetch/plant/p3` | does job 148 help on unused names? | running |
-| 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | next |
+| 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | measuring (job 154) |
 | 4 | Records cited that no search returned: how many are real? | B | after 3 |
 | 5 | Where papers get lost | A | last |
 
