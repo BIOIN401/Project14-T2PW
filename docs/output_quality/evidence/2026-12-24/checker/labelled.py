@@ -6,6 +6,7 @@ labelled_steps.csv: 108 UniProt reactions of 19 pathway names, each read by hand
 branch research/rag-agent-techniques). All come from UniProt, so UniProt finding them proves only that the names are read
 right. What this does test: whether KEGG finds the same step from its names alone, and whether the checker's
 supported / neighbour / unrelated agrees with on / off. Rhea's written order is no direction, so none is judged.
+labelled_ids.csv (ids.py beside it) gives the compounds their ids, which a run's compounds have and these names do not.
 """
 import csv
 import re
@@ -21,7 +22,7 @@ TAXA = {"Homo sapiens": 9606, "Escherichia coli": 562, "Saccharomyces cerevisiae
 COEF = re.compile(r"^(?:\d+|n|\(n[+-]\d+\)) ")
 
 
-def pathway(rows: list[dict]) -> dict:
+def pathway(rows: list[dict], known: dict) -> dict:
     ids: dict[str, str] = {}
     part = lambda side: [{"ref": ids.setdefault(COEF.sub("", x.strip()), f"c{len(ids)}")} for x in side.split(" + ")]  # noqa: E731
     steps = []
@@ -30,7 +31,7 @@ def pathway(rows: list[dict]) -> dict:
         steps.append({"id": f"r{i}", "inputs": part(left), "outputs": part(right), "status": "filled", "reversible": True,
                       "evidence": [{"db": "Rhea", "accession": r["rhea"]}]})
     return {"name": rows[0]["pathway"], "organism": rows[0]["organism"], "taxon": TAXA[rows[0]["organism"]],
-            "compounds": [{"id": i, "name": n} for n, i in ids.items()], "reactions": steps}
+            "compounds": [{**known.get(n, {}), "id": i, "name": n} for n, i in ids.items()], "reactions": steps}
 
 
 def main() -> None:
@@ -38,9 +39,11 @@ def main() -> None:
     groups = defaultdict(list)
     for r in csv.DictReader((HERE / "labelled_steps.csv").open(encoding="utf-8")):
         groups[r["row"]].append(r)
+    with (HERE / "labelled_ids.csv").open(encoding="utf-8") as fh:
+        known = {r["name"]: {k: r[k] for k in ("chebi", "kegg") if r[k]} for r in csv.DictReader(fh)}
     checker, out = D.Checker(), []
     for row, rows in groups.items():
-        pw = pathway(rows)
+        pw = pathway(rows, known)
         if pw["taxon"] not in checker.organisms:
             checker.organisms[pw["taxon"]] = D.by_compound(D.species(checker.rec.f, pw["taxon"]))
         steps = D.check(pw, checker.rec, checker.kegg, checker.organisms[pw["taxon"]])
