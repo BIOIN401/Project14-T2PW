@@ -85,3 +85,35 @@ Not sent for marking, because a filter had already ended the Sonnet run on the s
 | All marked pairs | Gemma | 32/83 (39) | 88 | 54 | 32 | 2 | 3 | 76 | 59 | 12 | 1 | 0 | 233 | $0.0751 |
 | Marked pairs where no filter stopped any reply | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
 | Marked pairs where no filter stopped any reply | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
+
+## Newer open models in the same loop (2026-12-24)
+
+Same code (`e093d124`), prompts, settings, ten pathways and saved database answers as above. Only the model name changes. KEGG goes through the
+machine-wide limit. One run per model and pathway. **The steps are not marked yet**, so this says how much each model finds, not how much of it is right.
+
+| Model | Size | Runs | Failed | Known steps found (with dashed) | Solid | Dashed | Searches | Reply tokens | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| Gemma 4 31B (saved) | 31B | 10 | 0 | 46/130 (55) | 146 | 149 | 77 | 82k | $0.11 |
+| Sonnet (saved) | closed | 10 | 2, by a safety filter | 53/130 (59) | 138 | 148 | 86 | not known | subscription |
+| `qwen/qwen4-35b-a3b` | 35B, 3B active | 10 | 1 | 51/130 (54) | 163 | 135 | 120 | 487k | $0.17 |
+| `nvidia/nemotron-3.5-super-vl` | 120B, 12B active | 10 | 3 | 38/130 (47) | 80 | 95 | 80 | 1109k | $0.61 |
+| `qwen/qwen3.8-27b` | 27B | 1 | 0 | 3/16 (3) | 3 | 1 | 10 | 466k | $0.89 |
+
+| Known steps found | 204 | 120 | 210 | 114 | 112 | 113 | 115 | 104 | 124 | 121 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| of | 15 | 30 | 5 | 11 | 14 | 16 | 8 | 9 | 16 | 6 |
+| Gemma 4 31B | 5 | 6 | 1 | 4 | 8 | 3 | 1 | 1 | 13 | 4 |
+| Sonnet | 9 | stopped | 1 | stopped | 10 | 5 | 6 | 2 | 14 | 6 |
+| Qwen4 35B | 6 | 9 | 1 | 0 | 8 | 3 | 5 | 1 | 12 | 6 |
+| Nemotron 120B | 6 | 0 | 0 | 4 | 8 | 1 | 2 | 0 | 13 | 4 |
+
+- Qwen4 finds 5 more known steps than Gemma: more on four pathways, fewer on two, the same on four. One run each cannot tell that from chance.
+- Qwen4 searches more. It said done by itself in 3 of 10 runs, Gemma in 9 of 10. Five Qwen4 runs ended on dry searches and two used all 20.
+- Nemotron finds fewer steps than Gemma, fails three pathways and costs over five times as much.
+- Qwen3.8 27B was stopped after one pathway: it wrote 466k tokens, nearly all reasoning, for $0.89.
+- No Kimi was run: the ones listed (K2.5 to K3.1) are far too big for one card. That is from memory, the list gives no sizes.
+- Known steps are PathBank's, which has faults of its own (`SONNET_AUDIT.md`).
+
+Marking is still to do, with the product owner's ruling of 2026-12-23: a step of a neighbouring pathway that is connected (for example it makes a
+compound this pathway uses) is counted apart and is not an error; only an unrelated one is. The marks above were made before that ruling.
+Runs, prompts and replies: `C:/t/models/`.
