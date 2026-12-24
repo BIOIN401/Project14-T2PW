@@ -256,7 +256,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     # job 23, between check: a step whose orthologs the organism has no gene for (by KO, not EC) cannot anchor or be added
     og = ortho_steps(f, code, mid) if is_module and code else {}
     nogene = lambda rns: bool(og) and all(og.get(r) is False for r in rns)  # noqa: E731
-    hit, lumps = locate(pw, [(None, None) if nogene(r) else find(x, y)[:2] for r, x, y in route]) if between else (set(), {})
+    hit, lumps = locate(pw, [(None, None) if nogene(r) else find(x, y)[:2] for r, x, y in route], f) if between else (set(), {})
     anchors = hit | {i for span in lumps.values() for i in span}
     if between and len(anchors) < 2:
         if given:  # a module found from our compounds that matches fewer than 2 steps is no news
