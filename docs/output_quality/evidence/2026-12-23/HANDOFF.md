@@ -4,7 +4,7 @@ Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TEST
 
 ## State
 
-- `slim/loop` is pushed after every merge: pull it to be current. Last code commit: `7c257031` (job 145). 601 unit tests pass. **The six code jobs are done; no code job is open.**
+- `slim/loop` is pushed after every merge: pull it to be current. Last code commit: `7c257031` (job 145). 601 unit tests pass. The six code jobs are done; a new round (147 to 150) is open.
 - Newest replay label: `fin2`, made on exactly this code: all 113 saved runs, 0 crashes, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows.
 - KEGG refusals have stopped for code from `e988a64c` on. Older trees are outside the machine's limit (`ROUNDS.md`, KEGG).
 - OpenRouter credit was topped up on 2026-12-23 ($49.79 before the model comparison, as reported by that session). Paid runs: one or two pathways at a time, gemma-4-31b-it.
@@ -35,10 +35,19 @@ By hand: 51 of 60 random solid steps right on `e988a64c` (85%, 95% range 74% to 
 | 145 | A cofactor that is the pathway's own subject | merged, `7c257031` |
 | 146 | The search loop's gene check reads EC only: measure first | measured, not built: 7 right against 4 wrong (ERRORS A138) |
 
+## New round, opened 2026-12-24 (product owner)
+
+| Job | What | State |
+|---|---|---|
+| 147 | The search loop ends early: code searches the loose ends itself | measuring, no code yet |
+| 148 | A connected step of a neighbouring pathway is not wrong; only a random one is | measuring, no code yet |
+| 149 | Reactome: placeholder enzymes, and ids the loop or extend adds | in work |
+| 150 | The KEGG map listing, job 128 tried once more with the same brief | in work; if a filter stops it, it stays stopped |
+
 Next: the paper runs, in a separate session that Angad starts. Frozen tree of the final code: `C:/t/frz-7c25`.
 Command, one or two pathways at a time: `bash C:/t/fast/par2.sh <rows.txt> C:/t/fast/<out> C:/t/frz-7c25 2`. `row.sh` stops by itself at 80% weekly usage, below the 90% stop.
 
-Parked until Angad answers: job 128, the KEGG map listing (`ROUNDS.md`, job 142). A safety filter stopped it; do not retry it under another name.
+Job 128, the KEGG map listing: Angad wants the code to see every reaction (2026-12-24), so it is tried once more as job 150.
 Not merged, not one of the six: job 100, native tool calls, branch `slim/fetch-j100`. Its test is 10 recorded turns in both forms, about $0.02.
 
 ## Open faults that need no model, all small
