@@ -40,14 +40,15 @@ By hand: 51 of 60 random solid steps right on `e988a64c` (85%, 95% range 74% to 
 | Job | What | State |
 |---|---|---|
 | 147 | The search loop ends early: code searches the loose ends itself | measuring, no code yet |
-| 148 | A connected step of a neighbouring pathway is not wrong; only a random one is | measuring, no code yet |
+| 148 | A connected step of a neighbouring pathway is not wrong; only a random one is | measured (known +27, about 1 in 8 of the raised steps wrong), being built and replayed |
 | 149 | Reactome: placeholder enzymes, and ids the loop or extend adds | in work |
-| 150 | The KEGG map listing, job 128 tried once more with the same brief | in work; if a filter stops it, it stays stopped |
+| 150 | The KEGG map listing with the brief of job 128 | built, not merged: it offers fewer known steps than now (80 to 48 on 48 rows), and its join rule loses a right step. Branch `slim/fetch-j150` |
+| 151 | The map listing, simple form: show every reaction with a gene | stopped by a safety filter before any edit. Not tried again; waits for Angad |
 
 Next: the paper runs, in a separate session that Angad starts. Frozen tree of the final code: `C:/t/frz-7c25`.
 Command, one or two pathways at a time: `bash C:/t/fast/par2.sh <rows.txt> C:/t/fast/<out> C:/t/frz-7c25 2`. `row.sh` stops by itself at 80% weekly usage, below the 90% stop.
 
-Job 128, the KEGG map listing: Angad wants the code to see every reaction (2026-12-24), so it is tried once more as job 150.
+The KEGG map listing (jobs 128, 150, 151) is stopped. A safety filter stopped it twice (128 and 151). Do not retry or reword it; Angad decides.
 Not merged, not one of the six: job 100, native tool calls, branch `slim/fetch-j100`. Its test is 10 recorded turns in both forms, about $0.02.
 
 ## Open faults that need no model, all small
