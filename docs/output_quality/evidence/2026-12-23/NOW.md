@@ -33,6 +33,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 4 | 155: records cited that no search returned: how many are real? | B | do not build: 0 of 90 ids fit, the model makes them up (A148) |
 | 5 | 157: where papers get lost | A | measuring |
 | 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | do not build: 432 of 459 hold every main compound; only 2 steps are solid because of a wrong record (A149) |
+| 7 | 158: look a dashed step up by its molecules, ignore the cited id (product owner, Dec 24) | B | measuring, built only if clearly more right than wrong |
 
 After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
 
