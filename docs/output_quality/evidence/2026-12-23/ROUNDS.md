@@ -129,3 +129,16 @@ The rules of jobs 126 and 129 were run on the 107 marked solid steps, 90 right a
 - Job 126 dashes 10 of the 17 wrong steps and 15 right ones. Job 129 brings back 2 of the 15 (dev24/124 r7 and r11) and none of the wrong ones.
 - 13 right steps stay dashed: 6 transports, which job 129 cannot confirm because it reads KEGG reactions, and 7 reactions.
 - This applies two rules to finished files. A new run could differ. On our own 103 rows job 129 kept 24 steps, 23 right and 1 wrong.
+
+## Job 141: one more turn after the first "done", tried live and dropped
+
+The model is told once which compounds are loose, and asked to search or to say done again. Paired test: the saved replies up to "done", then live requests.
+The two rows were chosen by a rule set before looking at their missing steps (a known list, many calls left, most loose ends).
+
+| Row | Loose ends | Calls left | Live requests | New searches | Backed | Covered |
+|---|---|---|---|---|---|---|
+| pb36/17 | 40 | 35 | 1 | 0 | 63/64, no change | 24/29, no change |
+| dev24/122 | 27 | 37 | 1 | 0 | 20/22, no change | 7/26, no change |
+
+Both times the model said done again at once. Cost $0.005. It is two replies, so it shows that this wording did not help here, not that the loop cannot do more.
+Not tried, for a later round: a turn that must make a search, or code that searches for the loose ends itself. dev24/122 still misses 19 of 26 known steps.
