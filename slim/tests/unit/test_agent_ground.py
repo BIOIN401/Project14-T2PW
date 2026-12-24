@@ -190,7 +190,7 @@ def test_two_molecules_written_as_one_name_are_two_participants():
 
 
 def test_a_cofactor_the_pathway_is_named_for_is_a_main_compound_except_where_it_is_cycled():
-    assert subject_families("NAD Metabolism") == {"nad+", "nadh"} and subject_families("Pantothenate and CoA biosynthesis") == {"coa"}
+    assert subject_families("NAD Metabolism") == {"nad+"} and subject_families("Pantothenate and CoA biosynthesis") == {"coa"}
     assert not subject_families("Pentose phosphate pathway") and not subject_families("Glycerol metabolism")
     parts = {"RHEA:4": ["NAD(+)", "ATP", "ADP", "NADP(+)", "H(+)"], "RHEA:5": ["NADH", "ATP", "ADP", "NADPH"],
              "RHEA:6": ["NADH", "H2O2", "NAD+", "H2O"]}

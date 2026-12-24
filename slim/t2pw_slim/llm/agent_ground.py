@@ -6,7 +6,7 @@ A step the model proposes keeps its status only when its source points at someth
   step's compounds, or one compound and its enzyme (enzyme names do not count as the compound), as the gap search requires;
 - a KEGG R number, a Rhea id or a Reactome id that a tool returned, whose equation names one of the step's compounds,
   whose reaction has at least one compound that is not currency (ATP, H2O, NAD+, CoA ...; a currency compound the pathway is
-  named for, or its other redox form, counts unless the step only cycles it), and whose organism check passes (the
+  named for, or one of its cofactor pair, counts unless the step only cycles it), and whose organism check passes (the
   KEGG frame's rule: the run's organism has a gene for the reaction's EC number; a reaction that cannot be checked fails).
 Quote passes: `stated` (the paper says it, as in the gap search). Only an id passes: `filled` (a database says it, as in the
 KEGG frame). Neither: `possible` (dashed, left out of SBML). Nothing is dropped.
@@ -27,7 +27,6 @@ from .second_look import MIN_QUOTE, _norm, _says
 
 ID_DB = ((re.compile(r"R\d{5}"), "KEGG"), (re.compile(r"RHEA:\d+"), "Rhea"), (re.compile(r"R-[A-Z]{3}-\d+"), "Reactome"))
 LOOP = "found by the search loop"
-REDOX = ({"nad+", "nadh"}, {"nadp+", "nadph"}, {"fad", "fadh2"})
 EC = re.compile(r"\bEC\s*\d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+", re.I)
 LOCUS = re.compile(r"\b(?:At[1-5CM]g\d{4,5}|AT[1-5CM]G\d{4,5}|Os\d{2}g\d{5,7}|LOC_Os\d+g\d+|Rv\d{4}c?|Solyc\d{2}g\d+|Zm\d{5,}|b\d{4}|[A-Z]{3}\d{5,}\w*)\b")
 WORDS = {"the", "of", "is", "are", "was", "were", "by", "to", "in", "a", "an", "and", "from", "into", "that", "which", "with", "for", "as", "it"}
@@ -138,10 +137,13 @@ def no_main_side(inputs: list[str], outputs: list[str]) -> str:
 
 
 def subject_families(pathway: str) -> frozenset[str]:
-    """Job 145: the currency families the pathway's name is, both redox forms of one (the name is read as checks/off_route._goal
-    reads it). Phosphate forms are other molecules and stay side compounds."""
-    fams = {family(t) for t in target_of(pathway).split(" and ")} - {None}
-    return frozenset(fams.union(*(p for p in REDOX if p & fams)))
+    """Job 145: the currency families the pathway is named for (the name is read as checks/off_route._goal reads it)."""
+    return frozenset(family(t) for t in target_of(pathway).split(" and ")) - {None}
+
+
+def _of_subject(fam: str, subject: frozenset[str]) -> bool:
+    """The subject, or the other end of its cofactor arrow (NADH for NAD+; for ATP that takes in ADP and phosphate)."""
+    return fam in subject or pair_group(fam) in {pair_group(s) for s in subject} - {None}
 
 
 def _mains(st: Step, subject: frozenset[str]) -> list[str]:
@@ -149,7 +151,7 @@ def _mains(st: Step, subject: frozenset[str]) -> list[str]:
     out = []
     for side, other in ((st.inputs, st.outputs), (st.outputs, st.inputs)):
         cycled = {pair_group(family(p.name)) for p in other} - {None}
-        out += [p.name for p in side if (f := family(p.name)) is None or (f in subject and pair_group(f) not in cycled)]
+        out += [p.name for p in side if (f := family(p.name)) is None or (_of_subject(f, subject) and pair_group(f) not in cycled)]
     return out
 
 
@@ -158,7 +160,7 @@ def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     currency (or is the pathway's subject) and the organism check passes; else (reason, tag)."""
     if ident not in seen.lines:
         return f"no tool returned {ident or 'an id'}", ""
-    if not any((f := family(n)) is None or f in seen.subject for n in seen.parts.get(ident, [])):
+    if not any((f := family(n)) is None or _of_subject(f, seen.subject) for n in seen.parts.get(ident, [])):
         return f"{ident} names only currency compounds (ATP, water, NAD+, CoA ...)", "currency"
     equation = _norm(" + ".join(seen.parts.get(ident, [])).translate(GREEK))
     if not any(_bare(n) and f" {_bare(n)} " in f" {equation} " for n in _mains(st, seen.subject)):
