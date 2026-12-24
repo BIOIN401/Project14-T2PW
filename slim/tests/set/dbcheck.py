@@ -11,13 +11,14 @@ Result of a step, the first that holds:
   not placed       as supported, but there is nothing to say what the pathway holds
   no gene          a real reaction whose orthologs KEGG knows, and the organism has none of them
   wrong compounds  every database record the step cites was read in KEGG and holds other compounds
-  undecided        the rest: no record found, no enzyme known for it, or a compound without an id decides where it belongs
+  undecided        the rest: no record found, no enzyme known for it, or a compound that source does not know decides where it belongs
 
 Who says so, column ``by``. UniProt: a reviewed protein of the organism has the reaction as its catalytic activity. KEGG: a
 KEGG reaction found again from the step's compounds, never from its citation, with a gene of the organism for one of its
 orthologs. The pipeline keeps a step on KEGG's gene for its EC number, so KEGG alone behind a step that cites KEGG is the
 pipeline agreeing with itself: ``outside`` is yes only when a source says so that the step does not cite. Rhea counts as
-UniProt, whose reactions are Rhea's. What belongs is read from KEGG map titles, which the pipeline reads too, and the known steps.
+UniProt, whose reactions are Rhea's. What belongs is read from KEGG map titles, which the pipeline reads too, and the known steps;
+with neither, from the reactions of the organism's proteins whose UniProt pathway line is about the name (``uniprot_reference``).
 
 Not checked: the enzyme named on the step, its place, stoichiometry, missing side compounds, a main compound the step leaves
 out (half of a transaminase reaction passes), copies of one step.
@@ -35,7 +36,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SLIM = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(SLIM)]
-from backed import compound_keys, currency, has_id, mains, part_c, reference, same_reaction, unscored  # noqa: E402
+from backed import GENERIC, compound_keys, currency, mains, part_c, plain, reference, same_reaction, unscored  # noqa: E402
 from backed_records import Records, keys_of  # noqa: E402
 from score import GREEK  # noqa: E402
 
@@ -43,7 +44,7 @@ from t2pw_slim import config  # noqa: E402
 from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher  # noqa: E402
 from t2pw_slim.lookup.kegg import organism_code  # noqa: E402
 from t2pw_slim.lookup.kegg_link import links  # noqa: E402
-from t2pw_slim.lookup.kegg_parse import ko_genes  # noqa: E402
+from t2pw_slim.lookup.kegg_parse import BASE, ko_genes  # noqa: E402,F401  (BASE for ids.py)
 from t2pw_slim.lookup.net import fetcher  # noqa: E402
 from t2pw_slim.lookup.sources import UNIPROT  # noqa: E402
 from t2pw_slim.lookup.uniprot_go import reactions  # noqa: E402
@@ -99,24 +100,31 @@ class Compounds:
         return keys, {i for k in keys for i in self.at.get(k, ())} | ({c["kegg"]} if c.get("kegg") else set())
 
 
-def species(f, taxon) -> list[dict]:
-    """Every reaction of the organism's reviewed proteins."""
+def proteins(f, taxon) -> list[dict]:
+    """The organism's reviewed proteins that have a reaction."""
     def ask(more: str) -> list[dict]:
         d = f.get_json(f"{UNIPROT}/stream", {"query": f"taxonomy_id:{taxon} AND reviewed:true AND cc_catalytic_activity:*{more}",
-                                             "fields": "accession,gene_names,protein_name,cc_catalytic_activity", "format": "json"})
+                                             "fields": "accession,gene_names,protein_name,cc_catalytic_activity,cc_pathway", "format": "json"})
         return (d or {}).get("results") or []
-    return merge(ask(REFERENCE) or ask(""))
+    return ask(REFERENCE) or ask("")
+
+
+def species(f, taxon) -> list[dict]:
+    """Every reaction of the organism's reviewed proteins."""
+    return merge(proteins(f, taxon))
 
 
 def merge(entries: list[dict]) -> list[dict]:
     """One record per Rhea id, its sides as keys. ``ways``: every direction the proteins give it (``turned`` of
-    uniprot_go.reactions), with None where one gives none."""
+    uniprot_go.reactions), with None where one gives none. ``paths``: the parts of the proteins' pathway lines."""
     out: dict[str, dict] = {}
     for e in entries:
+        paths = {p for c in e.get("comments") or [] if c.get("commentType") == "PATHWAY" for x in c["texts"] for p in x["value"].split(";")}
         for c in e.get("comments") or []:  # one at a time: an entry can list a reaction twice, once for each way
             for r in reactions([{**e, "comments": [c]}])[0]:
-                got = out.setdefault(r["id"], {**r, "ways": set(), "sides": [[record_keys(n) for n in r[s]] for s in ("left", "right")]})
+                got = out.setdefault(r["id"], {**r, "ways": set(), "paths": set(), "sides": [[record_keys(n) for n in r[s]] for s in ("left", "right")]})
                 got["ways"].add(r["turned"])
+                got["paths"] |= paths
                 got["genes"] += [g for g in r["genes"] if g not in got["genes"]]
     return list(out.values())
 
@@ -207,18 +215,36 @@ def check(pw: dict, rec: Records, kegg: Compounds, index: dict, gold: dict | Non
             s["why"] = f"{', '.join(rids[:2])}: a reaction without orthologs, or no organism code, so no gene can be looked up"
         elif all(comp[i].get("kegg") for i in a + b) and (bad := other_compounds(rec, r, ins, outs)):
             s.update(result="wrong compounds", why=f"{', '.join(bad)} holds other compounds")
-    place(pw, rec, gold, out, comp)
+    place(pw, rec, gold, out, comp, keys, index)
     return out
 
 
-def place(pw: dict, rec: Records, gold: dict | None, out: list[dict], comp: dict) -> None:
+def words(name: str) -> set[str]:
+    """The main words of a pathway name; the route is none ("glycerol degradation via glycerol kinase pathway")."""
+    return set(re.findall(r"[a-z0-9]+", plain(re.sub(r"\([^)]*\)| (?:via|into) .*", " ", name)))) - GENERIC
+
+
+def uniprot_reference(name: str, index: dict) -> set[str]:
+    """Compounds of the reactions whose proteins have a pathway line about the name: all main words of one part of it are in
+    the name, as backed.about asks of a KEGG title."""
+    found = {id(r): r for rs in index.values() for r in rs}.values()
+    return {k for r in found if any(w and w <= words(name) for w in map(words, r["paths"]))
+            for n in r["left"] + r["right"] if not currency({"name": n}) for k in folded([n])}
+
+
+def place(pw: dict, rec: Records, gold: dict | None, out: list[dict], comp: dict, keys: dict, index: dict) -> None:
     """Turn each "real" step into supported, neighbour, unrelated, not placed or undecided."""
     real = [s for s in out if s["result"] == "real"]
     main = lambda ids: [i for i in ids if not currency(comp[i])]  # noqa: E731
     # Reactome is out of reach in the cloud, and the answer must not hang on the machine
     ref = reference(rec, pw, gold, curated=False) if real else set()
+    # a compound the source of ``ref`` does not know may be in it under another name, so it proves nothing
+    unnamed = {i for i, (_, cids) in keys.items() if not cids}
+    if real and not ref:
+        ref = uniprot_reference(pw.get("name") or "", index)
+        unnamed = {i for i, (names, _) in keys.items() if not names & index.keys()}
     known = {i for i, c in comp.items() if compound_keys(c) & ref and not currency(c)}
-    joined, unnamed = [(set(s["a"]), set(s["b"])) for s in real], {i for i, c in comp.items() if not has_id(c)}
+    joined = [(set(s["a"]), set(s["b"])) for s in real]
     for s in real:
         s["c"] = part_c(main(s["a"]), main(s["b"]), known, joined, unnamed)
     inside = set().union(*(main(s["a"] + s["b"]) for s in real if s["c"] == "pass"))

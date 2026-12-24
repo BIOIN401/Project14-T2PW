@@ -118,7 +118,7 @@ def of_species(organism: str, db: str, acc: str) -> bool:  # curated for the spe
 
 
 def title_words(title: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", re.sub(r"\([^)]*\)", " ", title.split("=>")[0].split(",")[0]).lower())) - GENERIC
+    return set(re.findall(r"[a-z0-9]+", re.sub(r"\([^)]*\)", " ", title.split("=>")[0].split(", ")[0]).lower())) - GENERIC
 
 
 def about(name: str, title: str) -> bool:  # a map or module title is about the name: all its main words are in it

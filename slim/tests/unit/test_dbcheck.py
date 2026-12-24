@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "set"))
+import backed as B  # noqa: E402
 import dbcheck as D  # noqa: E402
 import models as M  # noqa: E402
 
@@ -35,6 +36,24 @@ def test_a_reaction_with_rheas_one_letter_acceptor_is_found():
     ins, outs = ([D.handed([n]) for n in side] for side in (["a D-alpha-amino acid", "A"], ["a 2-oxocarboxylate", "AH2"]))
     assert len(D.at_uniprot(D.by_compound(D.merge([entry("dadA", dada, [])])), ins, outs)[0]) == 1
     assert not D.handed(["A"]) & D.handed(["AH2"]) and not D.handed([" "])
+
+
+def test_the_uniprot_pathway_line_says_what_belongs_and_an_unknown_compound_proves_nothing():
+    line = lambda x: {"commentType": "PATHWAY", "texts": [{"value": x}]}  # noqa: E731
+    glpk, other = entry("glpK", "glycerol + ATP = sn-glycerol 3-phosphate + ADP", []), entry("x", "citrate = isocitrate", [])
+    glpk["comments"].append(line("Polyol metabolism; glycerol degradation via glycerol kinase pathway; sn-glycerol 3-phosphate from glycerol: step 1/1"))
+    other["comments"].append(line("Carbohydrate metabolism; tricarboxylic acid cycle"))
+    other["comments"][0]["reaction"]["reactionCrossReferences"][0]["id"] = "RHEA:2"
+    index = D.by_compound(D.merge([glpk, other]))
+    ref = D.uniprot_reference("Glycerol Metabolism II", index)
+    assert "glycerol" in ref and "citrate" not in ref and not ref & D.folded(["ATP", "ADP"])
+    assert not D.uniprot_reference("Metabolism", index)
+    assert D.words("1,6-Anhydro-N-acetylmuramic Acid Recycling") >= D.words("1,6-anhydro-N-acetylmuramate degradation")
+
+
+def test_a_comma_inside_a_name_does_not_end_a_title():
+    assert not B.about("1,6-Anhydro-N-acetylmuramic Acid Recycling", "1,2-Diphenyl substitution family")
+    assert B.about("Shikimate Pathway", "Shikimate pathway, phosphoenolpyruvate + erythrose-4P => chorismate")
 
 
 def test_the_hand_of_a_molecule_counts_and_its_ring_form_does_not():
