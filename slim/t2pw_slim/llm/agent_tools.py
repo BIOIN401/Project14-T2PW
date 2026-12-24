@@ -25,7 +25,7 @@ from ..lookup import kegg as K, reactome as R, sources, uniprot_go as U
 from ..lookup.http import FetchError
 from ..model import Pathway
 from ..rag.chunk import windows
-from .agent_ground import Seen, subject_families, term_ids
+from .agent_ground import Seen, subject_groups, term_ids
 from .agent_map import find_maps
 
 CAP = 3500        # characters of a list result
@@ -57,7 +57,7 @@ class Tools:
     def __init__(self, pw: Pathway, f: Any, settings: Any):
         self.pw, self.f, self.settings = pw, f, settings
         self.fetched: dict[str, Any] = {}   # PMID -> inputs.pubmed.Fetched with a full text
-        self.seen = Seen(organism=self.organism_reason, subject=subject_families(pw.name))
+        self.seen = Seen(organism=self.organism_reason, subject=subject_groups(pw.name))
         self._org: dict[str, str] = {}
         self._code: list = []               # [KEGG organism code or None], once
         self.proven: set[str] = set()       # Rhea ids a reviewed entry of the organism carries (go)

@@ -59,7 +59,7 @@ class Seen:
     sides: dict[str, tuple[list[str], list[str]]] = field(default_factory=dict)  # id -> (left names, right names) as the tool wrote them
     organism: Callable[[str], str] = lambda ident: ""            # id -> "" when the run's organism can have it, else why not
     cids: dict[str, str] = field(default_factory=dict)          # compound name a KEGG reaction showed -> its C number
-    subject: frozenset[str] = frozenset()                        # currency families the pathway is about (subject_families)
+    subject: frozenset[str] = frozenset()                        # currency families the pathway is about (subject_groups)
 
 
 @dataclass
@@ -136,35 +136,36 @@ def no_main_side(inputs: list[str], outputs: list[str]) -> str:
     return "input" if not has(fi, fo) else "output" if not has(fo, fi) else ""
 
 
-def subject_families(pathway: str) -> frozenset[str]:
-    """Job 145: the currency families the pathway is named for (the name is read as checks/off_route._goal reads it)."""
-    return frozenset(family(t) for t in target_of(pathway).split(" and ")) - {None}
+def _group(name: str) -> str | None:
+    """The cofactor pair a currency compound belongs to (NADH and NAD+ are one), else its family; None for any other compound."""
+    fam = family(name)
+    return pair_group(fam) or fam
 
 
-def _of_subject(fam: str, subject: frozenset[str]) -> bool:
-    """The subject, or the other end of its cofactor arrow (NADH for NAD+; for ATP that takes in ADP and phosphate)."""
-    return fam in subject or pair_group(fam) in {pair_group(s) for s in subject} - {None}
+def subject_groups(pathway: str) -> frozenset:
+    """Job 145: the currency compounds the pathway is named for (the name is read as checks/off_route._goal reads it)."""
+    return frozenset(map(_group, target_of(pathway).split(" and "))) - {None}
 
 
-def _mains(st: Step, subject: frozenset[str]) -> list[str]:
-    """The step's compounds an equation must name one of: the ones that are no currency. A step of currency alone has the subject's,
-    unless its pair is on both sides."""
-    sides = [[(p.name, family(p.name)) for p in side] for side in (st.inputs, st.outputs)]
-    if named := [n for s in sides for n, f in s if f is None]:
-        return named
-    cycled = set.intersection(*({pair_group(f) for _, f in s} for s in sides)) - {None}
-    return [n for s in sides for n, f in s if _of_subject(f, subject) and pair_group(f) not in cycled]
+def _names_step(st: Step, parts: list[str], subject: frozenset) -> bool:
+    """The equation names a compound of the step that is not currency. A step of currency alone must have the subject on one side
+    only, and the equation must hold all of the step, water and protons aside."""
+    if named := [p.name for p in st.inputs + st.outputs if not is_currency(p.name)]:
+        equation = _norm(" + ".join(parts).translate(GREEK))
+        return any(_bare(n) and f" {_bare(n)} " in f" {equation} " for n in named)
+    left, right = ({_group(p.name) for p in side} for side in (st.inputs, st.outputs))
+    return bool(subject & (left ^ right)) and {family(p.name) for p in st.inputs + st.outputs} <= {"h2o", "h+", *map(family, parts)}
 
 
 def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     """('', '') when a tool returned the id, its equation (never the enzyme's name) names a compound of the step, the reaction has a compound that is not
-    currency (or is the pathway's subject, see _mains) and the organism check passes; else (reason, tag)."""
+    currency (or is the pathway's subject) and the organism check passes; else (reason, tag)."""
     if ident not in seen.lines:
         return f"no tool returned {ident or 'an id'}", ""
-    if not any((f := family(n)) is None or _of_subject(f, seen.subject) for n in seen.parts.get(ident, [])):
+    parts = seen.parts.get(ident, [])
+    if not {None, *seen.subject} & {_group(n) for n in parts}:
         return f"{ident} names only currency compounds (ATP, water, NAD+, CoA ...)", "currency"
-    equation = _norm(" + ".join(seen.parts.get(ident, [])).translate(GREEK))
-    if not any(_bare(n) and f" {_bare(n)} " in f" {equation} " for n in _mains(st, seen.subject)):
+    if not _names_step(st, parts, seen.subject):
         return f"the equation of {ident} names none of the step's compounds", ""
     if wrong := next((p.name for p in st.inputs + st.outputs if other_mark(p.name, seen.parts[ident])), ""):  # job 105: D- is never L-
         return f"{ident} writes the other D or L form of {wrong}", ""
