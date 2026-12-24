@@ -7,6 +7,9 @@ step is `filled`, the db evidence names the database and the reaction id (R-HSA-
 already gave is joined (evidence added, the paper's status kept; a dashed database-only copy goes solid, job 66), and
 nothing is ever `stated`.
 A reaction whose inputs and outputs are the same molecules in two compartments is a transport.
+A black box event and a set of small molecules (under the set's own name, with no ChEBI id) are steps too. A step is dashed
+when no catalyst it names has a gene of the organism, or when it is a black box that names none. A plain reaction that names
+no enzyme stays as it was.
 """
 from __future__ import annotations
 
@@ -23,6 +26,7 @@ from .http import FetchError
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
 MAX_STEPS = 60  # reactions of one pathway (job 29: the whole list of most pathways)
 HUMAN = 9606
+TURNS = ("Reaction", "BlackBoxEvent")  # the event types that turn or move molecules
 IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
 
 
@@ -50,14 +54,42 @@ def find_pathway(tree: list, name: str) -> Optional[dict]:
     return next((n for n in _walk(tree) if n.get("type") == "Pathway" and n["name"].casefold() == name.casefold()), None)
 
 
+def _get(f: Any, base: str, x: Any) -> dict:
+    """One record. Repeated objects come as bare ids, so each is read by id."""
+    return f.get_json(base + "data/query/enhanced/" + str((x.get("stId") or x["dbId"]) if isinstance(x, dict) else x)) or {}
+
+
+def small(d: dict, get: Any) -> bool:
+    """A small molecule, or a set of nothing but small molecules. ``get`` reads a member's record."""
+    if d.get("schemaClass") == "SimpleEntity":
+        return True
+    kids = (d.get("hasMember") or []) + (d.get("hasCandidate") or [])
+    return str(d.get("schemaClass")).endswith("Set") and bool(kids) and all(small(get(k), get) for k in kids)
+
+
+def has_gene(d: dict, get: Any) -> bool:
+    """A catalyst, or a part of its complex or set, is a gene product. A placeholder (GenomeEncodedEntity) is none."""
+    if isinstance(ref := d.get("referenceEntity"), dict):
+        return ref.get("databaseName") != "ChEBI"
+    return any(has_gene(get(x), get) for k in ("hasComponent", "hasMember", "hasCandidate") for x in d.get(k) or [])
+
+
+def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any) -> str:
+    """"" when the record's step may be solid, else why not. ``cats``: the catalyst records."""
+    if cats and not any(c.get("speciesName") == r.get("speciesName") and has_gene(c, get) for c in cats):
+        return f"none of the enzymes it names ({', '.join(c.get('displayName', '?') for c in cats)}) has a gene of the organism"
+    return "it is a black box record that names no enzyme" if black_box and not cats else ""
+
+
 def _entity(f: Any, base: str, x: Any) -> dict:
-    """One input or output: {id, name, syns, place, chebi}. Repeated objects come as bare ids, so each is read by id."""
-    d = f.get_json(base + "data/query/enhanced/" + str(x["stId"] if isinstance(x, dict) else x)) or {}
+    """One input or output: {id, name, syns, place, chebi}. A set is named as Reactome names the set and takes no ChEBI id."""
+    d = _get(f, base, x)
     names = [n for n in d.get("name") or [d.get("displayName") or ""] if n]
     ref = d.get("referenceEntity") if isinstance(d.get("referenceEntity"), dict) else {}
     names += [n for n in ref.get("name") or [] if n not in names][:4]  # ChEBI's names for the same molecule
     m = IN_BRACKET.search(d.get("displayName") or "")
-    return {"id": d.get("stId") or str(x), "simple": d.get("schemaClass") == "SimpleEntity", "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
+    return {"id": d.get("stId") or str(x), "simple": small(d, lambda k: _get(f, base, k)),
+            "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
             "syns": names[:8], "place": m[1] if m else None,
             "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
@@ -100,14 +132,22 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
     if node is None:
         pw.note("pathway", "info", f'{site} frame: {site} has no pathway named like "{pw.name}" for taxon {pw.taxon}.')
         return {}
-    ids = list(dict.fromkeys(n["stId"] for n in _walk([node]) if n.get("type") == "Reaction"))[:MAX_STEPS]
+    events = {n["stId"]: n.get("type") for n in _walk([node]) if n.get("type") != "Pathway"}
+    plain = [i for i, t in events.items() if t == "Reaction"]
+    over = set(plain[MAX_STEPS:])  # black box events do not count against the cap, so no reaction makes way for one
+    left = [f"{i} (a {t} event)" for i, t in events.items() if t not in TURNS] + [f"{i} (past the first {MAX_STEPS})" for i in plain[MAX_STEPS:]]
     rows = []
-    for rid in ids:
-        r = f.get_json(base + f"data/query/enhanced/{rid}") or {}
+    get = lambda x: _get(f, base, x)  # noqa: E731
+    for rid in [i for i, t in events.items() if t in TURNS and i not in over]:
+        r = _get(f, base, rid)
         ins, outs = ([_entity(f, base, x) for x in r.get(k) or []] for k in ("input", "output"))
         coef = {k: Counter(e["id"] for e in es) for k, es in (("in", ins), ("out", outs))}
-        rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef))
-    ents = [e for _, _, i, o, _ in rows for e in list(i.values()) + list(o.values())]
+        cats = [get(ca["physicalEntity"]) for ca in r.get("catalystActivity") or []
+                if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
+        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get) if all(e["simple"] for e in ins + outs) else ""
+        rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef, cats, why))
+    rows.sort(key=lambda row: bool(row[-1]))  # a record with no doubt is taken first, so it is not held back by one that has
+    ents = [e for _, _, i, o, *_ in rows for e in list(i.values()) + list(o.values())]
     own_names(ents, [(c.name, c.synonyms) for c in pw.compounds])
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
     joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
@@ -116,21 +156,20 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
     before, skipped = {x.id for x in pw.reactions + pw.transports}, 0
-    for rid, r, ins, outs, coef in rows:
+    for rid, r, ins, outs, coef, cats, why in rows:
         a, b = {e["name"] for e in ins.values()}, {e["name"] for e in outs.values()}
-        if not all(e["simple"] for e in {**ins, **outs}.values()):  # a protein, complex or gene is bound or modified: not a metabolic step
-            pw.note("pathway", "info", f"{site} frame: reaction {rid} ({r.get('displayName', '')}) has a protein, complex or gene as input or "
-                    "output, so it is not a metabolic step and was left out.")
+        if not (a and b and all(e["simple"] for e in {**ins, **outs}.values())):  # a protein, complex or gene is bound or modified
+            left.append(f"{rid} (not only small molecules on both sides)")
             skipped += 1
             continue
-        ev = Evidence(kind="db", db=site, accession=rid, note=f"{site} pathway {node['stId']} ({node['name']}), reaction {rid}: "
-                      f"{r.get('displayName', '')}" + "".join(f"; {e['name']} is {e['chebi']}" for e in {**ins, **outs}.values() if e["chebi"]))
-        enz = [Enzyme(IN_BRACKET.sub("", ca["physicalEntity"]["displayName"])) for ca in r.get("catalystActivity") or []
-               if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
+        said = (f"{site} pathway {node['stId']} ({node['name']}), reaction {rid}: {r.get('displayName', '')}"
+                + "".join(f"; {e['name']} is {e['chebi']}" for e in {**ins, **outs}.values() if e["chebi"]))
+        ev = Evidence(kind="db", db=site, accession=rid, note=said + (f"; {why}, so it is only possible" if why else ""))
+        enz = [Enzyme(IN_BRACKET.sub("", c["displayName"])) for c in cats]
         part = lambda es, k: [Part(e["name"], float(coef[k][i]) if coef[k][i] > 1 else None) for i, e in es.items()]  # noqa: E731
         places = {e["place"] for e in list(ins.values()) + list(outs.values())} - {None}
         steps = []
-        if a and a == b:  # the same molecules on both sides: moved, not made. One transport per direction (an antiport has two)
+        if a == b:  # the same molecules on both sides: moved, not made. One transport per direction (an antiport has two)
             pin, pout = ({e["name"]: e["place"] for e in es.values()} for es in (ins, outs))
             groups: dict[tuple, list[str]] = {}
             for n in sorted(a):
@@ -138,7 +177,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
             steps = [Step(kind="transport", inputs=[], outputs=[], enzymes=enz, place=None, from_place=pf, to_place=pt, cargo=names,
                           reversible=None, certainty="possible", quote="", scope="core") for (pf, pt), names in groups.items() if pf != pt]
             if not steps:
-                pw.note("pathway", "info", f"{site} frame: reaction {rid} has the same molecules on both sides in one place and was skipped.")
+                left.append(f"{rid} (the same molecules on both sides in one place)")
                 skipped += 1
                 continue
         else:
@@ -159,12 +198,19 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
             elif new is not None and new.place:  # a new step whose place only the database gave
                 new.place_inferred, new.place_from = True, f"{site} {rid}"
             for x in pw.reactions + pw.transports:
-                x.status = old.get(x.id, "filled")  # a new frame step is filled, never stated; a joined one keeps its status
+                x.status = old.get(x.id, "possible" if why else "filled")  # a new step is never stated; a joined one keeps its status
                 if goes_solid(x, ev):
                     x.status, x.reversible = "filled", None
+                if why and ev in x.evidence:
+                    if x.status == "possible":
+                        pw.note(x.id, "info", f"{site} reaction {rid}: {why}, so it does not make this step solid.")
+                    else:  # solid from elsewhere: build/orient.py must not read a doubt on it
+                        x.evidence[x.evidence.index(ev)] = Evidence(kind="db", db=site, accession=rid, note=said)
         for e in list(ins.values()) + list(outs.values()):
             if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
                 c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]
+    if left:
+        pw.note("pathway", "info", f"{site} frame: left out: {'; '.join(left)}.")
     added = len({x.id for x in pw.reactions + pw.transports} - before)
     out = {"id": node["stId"], "name": node["name"], "site": site, "reactions": len(rows), "added": added,
            "joined": len(rows) - added - skipped, "skipped": skipped}
