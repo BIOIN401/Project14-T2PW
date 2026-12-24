@@ -7,33 +7,50 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "set"))
 import dbcheck as D  # noqa: E402
 import models as M  # noqa: E402
 
-GLN, GLU, ALA = ({"name": n} for n in ("L-glutamine", "L-glutamate", "L-alanine"))
+
+def entry(gene, name, *ways):
+    return {"genes": [{"geneName": {"value": gene}}], "comments": [
+        {"reaction": {"name": name, "reactionCrossReferences": [{"database": "Rhea", "id": "RHEA:1"}]},
+         "physiologicalReactions": [{"directionType": w} for w in ws]} for ws in ways]}
 
 
-def index(*ways):
-    sides = [[D.keys_of(["L-glutamine"]), D.keys_of(["H2O"])], [D.keys_of(["L-glutamate"]), D.keys_of(["NH4(+)"])]]
-    return D.by_compound([{"id": "RHEA:15889", "genes": ["GLS"], "sides": sides, "ways": set(ways)}])
+def ask(entries, a, b):
+    hit, against = D.at_uniprot(D.by_compound(D.merge(entries)), [D.handed([a])], [D.handed([b])])
+    return len(hit), against
 
 
-def k(c):
-    return [D.compound_keys(c)]
+def test_a_step_is_backwards_only_when_uniprot_never_gives_its_way():
+    glutaminase, on, back = "L-glutamine + H2O = L-glutamate + NH4(+)", ["left-to-right"], ["right-to-left"]
+    assert ask([entry("GLS", glutaminase, on)], "L-glutamine", "L-glutamate") == (1, False)
+    assert ask([entry("GLS", glutaminase, on)], "L-glutamate", "L-glutamine") == (1, True)
+    assert ask([entry("GLS", glutaminase, back)], "L-glutamine", "L-glutamate") == (1, True)
+    assert ask([entry("GLS", glutaminase, [])], "L-glutamate", "L-glutamine") == (1, False)
+    assert ask([entry("GLS", glutaminase, on), entry("X", glutaminase, [])], "L-glutamate", "L-glutamine") == (1, False)
+    # UniProt can list one reaction twice in one entry, once for each way
+    assert ask([entry("FH", "(S)-malate = fumarate + H2O", on, back)], "fumarate", "(S)-malate") == (1, False)
 
 
-def test_uniprot_finds_the_step_either_way_and_knows_when_it_runs_against_the_enzyme():
-    hit, against = D.at_uniprot(index(False), k(GLN), k(GLU))
-    assert [r["id"] for r in hit] == ["RHEA:15889"] and not against
-    assert D.at_uniprot(index(False), k(GLU), k(GLN))[1]  # the enzyme runs left to right only
-    assert D.at_uniprot(index(True), k(GLN), k(GLU))[1]  # right to left only
-    for ways in ((None,), (False, True), (False, None)):  # nothing said, or not one voice
-        assert not D.at_uniprot(index(*ways), k(GLU), k(GLN))[1]
-    assert D.at_uniprot(index(False), k(ALA), k(GLU)) == ([], False)
+def test_the_hand_of_a_molecule_counts_and_its_ring_form_does_not():
+    same = lambda a, b: bool(D.handed(a) & D.handed(b))  # noqa: E731
+    assert not same(["D-lactate"], ["L-lactate"]) and not same(["(R)-lactate"], ["(S)-lactate"])
+    assert same(["(S)-Lactate", "L-Lactate"], ["(S)-lactate"]) and same(["lactate"], ["D-lactate"])
+    assert same(["alpha-D-Glucose"], ["D-glucose"]) and same(["L-Malic acid"], ["L-malate"])
 
 
-def test_a_failed_run_counts_as_nothing_found_and_undecided_steps_count_nowhere():
-    n = Counter({"supported": 3, "neighbour": 1, "unrelated": 1, "undecided": 9})
-    assert M.right(n) == (4, 5)
-    run = lambda m, key, found, n=Counter(), why="": {"model": m, "round": "1", "key": key, "of": 10, "found": found, "n": n, "why": why}  # noqa: E731
-    runs = [run("a", "x", 6, n), run("a", "y", 4, n), run("b", "x", 2, n), run("b", "y", 0, why="incomplete run")]
-    assert M.difference(runs[:2], runs[2:])["known steps found"][0] == 40
+def run(model, key, found, n=None, rnd="1", **kw):
+    return {"model": model, "round": rnd, "key": key, "of": 10, "found": found, "n": n or Counter(), "failed": False, "why": "", **kw}
+
+
+def test_a_failed_run_found_nothing_and_a_cut_off_run_is_in_no_number():
+    n = Counter({"supported": 3, "neighbour": 1, "unrelated": 1, "undecided": 9, "backwards": 2})
+    runs = [run("a", "x", 6, n), run("a", "y", 4, n), run("b", "x", 2, n), run("b", "y", 0, failed=True), run("b", "z", 0, why="incomplete run")]
+    assert M.difference(runs[:2], runs[2:4])[1]["known steps found"][0] == 40
     text = M.report(runs)
     assert "| b | all | 2 | 1 | 2/20 (10%) | 4/5 (80%) |" in text and "| y | 10 | 4 | 0x |" in text
+    assert "b/1/z (incomplete run)" in text and "too few pathways" in text
+
+
+def test_the_same_model_with_a_round_missing_shows_no_gap():
+    a = [run("a", k, f, rnd=r) for r in "123" for k, f in (("x", 9), ("y", 1))]
+    b = [run("b", "x", 9, rnd="1")] + [run("b", "y", 1, rnd=r) for r in "123"]
+    assert M.difference(a, b)[1]["known steps found"][0] == 0
