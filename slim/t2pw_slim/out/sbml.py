@@ -172,7 +172,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         s.setBoundaryCondition(False)
         s.setConstant(False)
         s.setInitialConcentration(0.0)
-        if isinstance(el, Compound):
+        if isinstance(el, Compound) and not pw.protein_named(el):
             s.setSBOTerm(sbo.ENTITY_SBO["nucleic_acid" if el.nucleic else "compound"])
         else:
             s.setSBOTerm(sbo.ENTITY_SBO["complex" if el.members else "protein"])
