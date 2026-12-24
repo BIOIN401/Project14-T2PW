@@ -37,7 +37,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 8 | 159: search the bare molecule name too | A | on hold. 33 rows live: with a paper 1 to 23. Review: 47 new solid steps, 33 right, 7 wrong; 18 gone, 15 of them right. Net right +18. A paper pushes out steps found without one, so job 163 first |
 | 9 | 160: molecules with a short name get no id | B | not built: best safe rule gives 112 ids, 38 of 40 checked right, but 0 known steps, at most 15 right others and 16 repeats removed (A153) |
 | 10 | 161: do the papers we hold state the never extracted steps? | A, 338 known steps | **No. Only 10 of 338 are stated in a paper the run held.** 146 sit in 33 rows where no paper reached extraction. The lever is finding papers, not reading them better (A154) |
-| 11 | 162: the whole pathway name is searched as one exact phrase, so many names find nothing | A, part of the 146 | measuring, then build and live test, on top of job 159 |
+| 11 | 162: the whole pathway name is searched as one exact phrase, so many names find nothing | A, part of the 146 | dropped. 27 rows live: with a paper 1 to 10, but on the 12 open rows known solid 32 to 31 and backed 37/43 to 34/48. 9 of 24 papers were about the pathway (A155) |
 | 12 | 163: does a paper push out the steps we find without one? | A, 192 known steps in rows with papers | no, not where the database already gives steps: 12 rows, 0 known steps gained. It does happen in rows with no database steps (job 159) |
 | 14 | 165: job 159 made safe: with no database steps, the paper adds to the no-paper pathway | A | building |
 | 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | building |
