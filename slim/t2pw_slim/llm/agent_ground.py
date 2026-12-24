@@ -6,7 +6,7 @@ A step the model proposes keeps its status only when its source points at someth
   step's compounds, or one compound and its enzyme (enzyme names do not count as the compound), as the gap search requires;
 - a KEGG R number, a Rhea id or a Reactome id that a tool returned, whose equation names one of the step's compounds,
   whose reaction has at least one compound that is not currency (ATP, H2O, NAD+, CoA ...; a currency compound the pathway is
-  named for, or one of its cofactor pair, counts unless the step only cycles it), and whose organism check passes (the
+  named for, or one of its cofactor pair, counts in a step of cofactors alone that does not cycle it), and whose organism check passes (the
   KEGG frame's rule: the run's organism has a gene for the reaction's EC number; a reaction that cannot be checked fails).
 Quote passes: `stated` (the paper says it, as in the gap search). Only an id passes: `filled` (a database says it, as in the
 KEGG frame). Neither: `possible` (dashed, left out of SBML). Nothing is dropped.
@@ -147,17 +147,18 @@ def _of_subject(fam: str, subject: frozenset[str]) -> bool:
 
 
 def _mains(st: Step, subject: frozenset[str]) -> list[str]:
-    """The step's compounds an equation must name one of: no currency, save the subject where its pair is not on the other side."""
-    out = []
-    for side, other in ((st.inputs, st.outputs), (st.outputs, st.inputs)):
-        cycled = {pair_group(family(p.name)) for p in other} - {None}
-        out += [p.name for p in side if (f := family(p.name)) is None or (_of_subject(f, subject) and pair_group(f) not in cycled)]
-    return out
+    """The step's compounds an equation must name one of: the ones that are no currency. A step of currency alone has the subject's,
+    unless its pair is on both sides."""
+    sides = [[(p.name, family(p.name)) for p in side] for side in (st.inputs, st.outputs)]
+    if named := [n for s in sides for n, f in s if f is None]:
+        return named
+    cycled = set.intersection(*({pair_group(f) for _, f in s} for s in sides)) - {None}
+    return [n for s in sides for n, f in s if _of_subject(f, subject) and pair_group(f) not in cycled]
 
 
 def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     """('', '') when a tool returned the id, its equation (never the enzyme's name) names a compound of the step, the reaction has a compound that is not
-    currency (or is the pathway's subject) and the organism check passes; else (reason, tag)."""
+    currency (or is the pathway's subject, see _mains) and the organism check passes; else (reason, tag)."""
     if ident not in seen.lines:
         return f"no tool returned {ident or 'an id'}", ""
     if not any((f := family(n)) is None or _of_subject(f, seen.subject) for n in seen.parts.get(ident, [])):
@@ -213,9 +214,12 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
 
 def copy_of_solid(pw: Pathway, r: Reaction) -> str:
     """Job 43 (the job 40 review, finding 1): why a step the search loop just added is a copy of a solid step, "" when it is not. A solid step
-    that cites the same database accession, or has the same main compounds on both sides, makes it one (plastoquinol r7 and r6 both cite R09250)."""
-    main = lambda x: (frozenset(p.ref for p in x.inputs if (c := pw.compound(p.ref)) and not c.side),  # noqa: E731
-                      frozenset(p.ref for p in x.outputs if (c := pw.compound(p.ref)) and not c.side))
+    that cites the same database accession, or has the same main compounds on both sides, makes it one (plastoquinol r7 and r6 both cite R09250).
+    Job 145: two steps with no main compound are compared by all they hold, water and protons aside, a cofactor by its family."""
+    def main(x: Reaction) -> tuple:
+        sides = [[c for p in s if (c := pw.compound(p.ref))] for s in (x.inputs, x.outputs)]
+        kept = tuple(frozenset(c.id for c in s if not c.side) for s in sides)
+        return kept if any(kept) else tuple(frozenset(family(c.name) or c.id for c in s) - {"h2o", "h+"} for s in sides)
     acc = {e.accession for e in r.evidence if e.kind == "db" and e.accession}
     for x in pw.reactions:
         if x is r or x.status == "possible":
