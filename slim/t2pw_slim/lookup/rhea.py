@@ -308,8 +308,11 @@ def expects(pw: Pathway, r: Reaction, found: list[tuple[dict, str]], families: d
 
 
 def _fold(name: str) -> str:
-    """A name with case, stereo prefixes (L-, D-, (S)-) and punctuation taken off, to compare record and step names."""
-    return re.sub(r"[^a-z0-9]", "", re.sub(r"^(?:\([rs]\)-|[ld]-)", "", name.strip().casefold()))
+    """A name with case, stereo prefixes (L-, D-, (S)-) and punctuation taken off, to compare record and step names.
+    Job 164: a fold of one letter names nothing ("H+" and a light written "h nu" both give "h"), so such a name stays whole."""
+    whole = name.strip().casefold()
+    short = re.sub(r"[^a-z0-9]", "", re.sub(r"^(?:\([rs]\)-|[ld]-)", "", whole))
+    return short if len(short) > 1 else whole
 
 
 def not_reached(pw: Pathway, what: str, missed: list[str], e: str) -> None:
