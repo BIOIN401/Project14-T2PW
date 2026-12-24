@@ -11,7 +11,8 @@ Result of a step, the first that holds:
   not placed       as supported, but there is nothing to say what the pathway holds
   no gene          a real reaction whose orthologs KEGG knows, and the organism has none of them
   wrong compounds  every database record the step cites was read in KEGG and holds other compounds
-  undecided        the rest: no record found, no enzyme known for it, or a compound that source does not know decides where it belongs
+  undecided        the rest: no record found, no enzyme known for it, a compound that source does not know decides where it belongs,
+                   or KEGG leaves it out and UniProt files its enzyme under the pathway
 
 Who says so, column ``by``. UniProt: a reviewed protein of the organism has the reaction as its catalytic activity. KEGG: a
 KEGG reaction found again from the step's compounds, never from its citation, with a gene of the organism for one of its
@@ -203,7 +204,7 @@ def check(pw: dict, rec: Records, kegg: Compounds, index: dict, gold: dict | Non
         uni, against = at_uniprot(index, [keys[i][0] for i in a], [keys[i][0] for i in b])
         rids, genes, asked = at_kegg(rec, code, ins, outs)
         by = {k for k, v in (("UniProt", uni), ("KEGG", genes)) if v}
-        s["by"] = " + ".join(sorted(by))
+        s["by"], s["filed"] = " + ".join(sorted(by)), any(filed(x, pw.get("name") or "") for x in uni)
         if against and not r.get("reversible"):
             s.update(result="backwards", why=f"{uni[0]['id']} {uni[0]['genes'][0]}: UniProt gives the other way only")
         elif by:
@@ -221,14 +222,20 @@ def check(pw: dict, rec: Records, kegg: Compounds, index: dict, gold: dict | Non
 
 def words(name: str) -> set[str]:
     """The main words of a pathway name; the route is none ("glycerol degradation via glycerol kinase pathway")."""
-    return set(re.findall(r"[a-z0-9]+", plain(re.sub(r"\([^)]*\)| (?:via|into) .*", " ", name)))) - GENERIC
+    found = re.findall(r"[a-z0-9]+", plain(re.sub(r"\([^)]*\)| (?:via|into) .*", " ", name)))
+    return {re.sub(r"(?<=\w{3})s$", "", w) for w in found if w not in GENERIC}  # "sugars" is "sugar"
+
+
+def filed(r: dict, name: str) -> bool:
+    """A protein of the reaction has a pathway line about the name: all main words of one part of it are in the name, as
+    backed.about asks of a KEGG title."""
+    return any(w and w <= words(name) for w in map(words, r["paths"]))
 
 
 def uniprot_reference(name: str, index: dict) -> set[str]:
-    """Compounds of the reactions whose proteins have a pathway line about the name: all main words of one part of it are in
-    the name, as backed.about asks of a KEGG title."""
+    """Compounds of the reactions UniProt files under the name."""
     found = {id(r): r for rs in index.values() for r in rs}.values()
-    return {k for r in found if any(w and w <= words(name) for w in map(words, r["paths"]))
+    return {k for r in found if filed(r, name)
             for n in r["left"] + r["right"] if not currency({"name": n}) for k in folded([n])}
 
 
@@ -250,7 +257,7 @@ def place(pw: dict, rec: Records, gold: dict | None, out: list[dict], comp: dict
     inside = set().union(*(main(s["a"] + s["b"]) for s in real if s["c"] == "pass"))
     for s in real:
         s["result"] = ("not placed" if not ref else "supported" if s["c"] == "pass" else "neighbour" if inside & set(main(s["a"] + s["b"]))
-                       else "unrelated" if s["c"] == "fail" else "undecided")
+                       else "unrelated" if s["c"] == "fail" and not s["filed"] else "undecided")
 
 
 class Checker:

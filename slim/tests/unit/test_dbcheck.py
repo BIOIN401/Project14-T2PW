@@ -48,6 +48,7 @@ def test_the_uniprot_pathway_line_says_what_belongs_and_an_unknown_compound_prov
     ref = D.uniprot_reference("Glycerol Metabolism II", index)
     assert "glycerol" in ref and "citrate" not in ref and not ref & D.folded(["ATP", "ADP"])
     assert not D.uniprot_reference("Metabolism", index)
+    assert D.words("Nucleotide Sugars Metabolism") == D.words("Nucleotide-sugar biosynthesis")
     assert D.words("1,6-Anhydro-N-acetylmuramic Acid Recycling") >= D.words("1,6-anhydro-N-acetylmuramate degradation")
 
 
