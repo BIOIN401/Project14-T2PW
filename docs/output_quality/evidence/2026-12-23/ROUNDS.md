@@ -115,3 +115,17 @@ The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the fir
 - The map listing differs from the rest: it does not add steps, it hides them from the model, which then picks. All 45 were cut before the model saw them.
 - A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. A safety filter stopped that job, so it stays parked until the
   product owner decides. It was not tried again under another name.
+
+## What dashing paper-only steps costs (the seven audited Sonnet runs, `SONNET_AUDIT.md`)
+
+The rules of jobs 126 and 129 were run on the 107 marked solid steps, 90 right and 17 wrong (code `e988a64c`, no missed lookup).
+
+| | Solid | Right | Wrong |
+|---|---|---|---|
+| Before | 107 | 90 (84%) | 17 |
+| Job 126 alone | 82 | 75 (91%) | 7 |
+| With job 129 | 84 | 77 (92%) | 7 |
+
+- Job 126 dashes 10 of the 17 wrong steps and 15 right ones. Job 129 brings back 2 of the 15 (dev24/124 r7 and r11) and none of the wrong ones.
+- 13 right steps stay dashed: 6 transports, which job 129 cannot confirm because it reads KEGG reactions, and 7 reactions.
+- This applies two rules to finished files. A new run could differ. On our own 103 rows job 129 kept 24 steps, 23 right and 1 wrong.
