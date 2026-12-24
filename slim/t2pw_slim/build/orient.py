@@ -10,7 +10,8 @@ reaction (substrate -> product, ``irreversible``), which is the physiological di
 3. KEGG's map arrow (every irreversible arrow of the reactions that share the step's EC says the other way, none says the same way);
 4. KEGG's modules of the step's map, where every module that lists the reaction runs it one way: they speak where no irreversible arrow
    does (job 68: fatty acid elongation) and outrank arrows that say the opposite (job 78: sulfite reductase).
-A side made of currency alone (ammonia, CO2) is read with all its compounds (job 78: nitrite reductase).
+A side made of currency alone (ammonia, CO2) is read with all its compounds (job 78: nitrite reductase). When the main compounds match no
+arrow, both sides are read with every compound but water and H+ (job 139: ribonucleotide reductase, thioredoxin beside ADP).
 A turned step swaps its inputs and outputs whole, so the cofactors go with it (NAD+ and NADH). Nothing is deleted, and a turn never makes a step
 solid (job 58: kegg_solid.py decides that). run["orient"] lists every step. ``one_way``, which run.py calls once the steps have their places
 and no later lookup adds one, then keeps one of two solid steps that mirror each other (job 78).
@@ -98,11 +99,15 @@ def _verdict(pw: Any, r: Any, arrow: dict, ecs: dict[str, set[str]], lines: dict
     ki, ko = _ends(pw, r.inputs), _ends(pw, r.outputs)
     say, drawn, mods = set(), set(), set()
     own = {rid for rid, ec in ecs.items() if not (mine and ec) or mine & ec}  # R02394 (EC 1.3.3.5, oxygen) is not the NAD step the run has (EC 1.3.1.24)
-    for rid in own:
-        for kind, sub, prod in arrow.get(rid, []):
-            if kind == "irreversible" and ki and ko:
-                drawn |= sub | prod
-                say |= _say(ki, ko, sub, prod)
+    every = tuple({c.kegg for p in s if (c := pw.compound(p.ref)) and c.kegg} - {"C00001", "C00080"} for s in (r.inputs, r.outputs))
+    for a, b in ((ki, ko), every):  # job 139: a carrier protein hides the drawn pair (thioredoxin beside ADP), so then all but water and H+ are read
+        if say:
+            break
+        for rid in own:
+            for kind, sub, prod in arrow.get(rid, []):
+                if kind == "irreversible" and a and b:
+                    drawn |= sub | prod
+                    say |= _say(a, b, sub, prod)
     who, listed = "KEGG's map arrow (KGML) runs", set()
     main = _kegg_ids(pw, r.inputs)[1] and _kegg_ids(pw, r.outputs)[1]  # modules list main compounds: they cannot speak for a currency side
     for mp in {m for e in r.evidence for m in MAPNOTE.findall(e.note or "")}:

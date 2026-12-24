@@ -72,13 +72,35 @@ def ec_of(pw: Pathway, r: Any) -> set[str]:
     return set(r.ec) | {e for pid in r.enzymes if (p := by.get(pid)) is not None for e in getattr(p, "ec", [])}
 
 
-def locate(pw: Pathway, ends: list[tuple[Optional[set[str]], Optional[set[str]]]]) -> tuple[set[int], dict[str, tuple[int, int]]]:
+def from_another(pairs: set[tuple[str, str]], ins: set, start: set, made: set) -> bool:
+    """Job 144. Does KEGG's pair data give a product of ``made`` to an input of ``ins`` that is not in ``start``, and to none in
+    ``start``? All KEGG ids. No pair for the product, or a ``start`` compound with no KEGG id (None): False, nothing says where it comes from."""
+    got = lambda xs, y: any((x, y) in pairs or (y, x) in pairs for x in xs)  # noqa: E731
+    return None not in start and any(got(ins - start, y) and not got(start, y) for y in made)
+
+
+def fed_elsewhere(pw: Pathway, f: Any, r: Any, start: set[str], made: set[str]) -> bool:
+    """``from_another`` for step ``r`` of ours, by the RCLASS pairs of the KEGG reactions that have its main compounds. ``start`` and
+    ``made`` are our compound ids. A step with one main input cannot take its product from another, so KEGG is not asked."""
+    from .kegg_link import PAIR
+    from .kegg_solid import _kegg_ids
+    from .quote_confirm import _reactions
+    ins = _kegg_ids(pw, r.inputs)[1]
+    if len(ins) < 2:
+        return False
+    pairs = {p for e in _reactions(pw, f, r).values() for ln in e.get("RCLASS", []) for p in PAIR.findall(ln)}
+    kegg = lambda ids: {pw.compound(i).kegg for i in ids}  # noqa: E731
+    return from_another(pairs, ins, kegg(start), kegg(made))
+
+
+def locate(pw: Pathway, ends: list[tuple[Optional[set[str]], Optional[set[str]]]], f: Any = None) -> tuple[set[int], dict[str, tuple[int, int]]]:
     """Which steps of an ordered database route do our reactions cover? ``ends[i]`` is (main inputs, main outputs) of step i
     as ids of our compounds, None where we do not know one of them; any source with an ordered route can use this (job 17).
     Returns (the indexes of steps one of our reactions matches exactly, {our reaction id: (i, j)}) where a reaction that
     matches no single step starts like step i and ends like step j > i: our lumped A -> C for the route's A -> B -> C. The
     shortest such span is taken. A reaction that a chain of our own steps already sums up (build/summary.py) is no lump:
-    the chain is there under other names, and the route's steps would only repeat it."""
+    the chain is there under other names, and the route's steps would only repeat it. Nor is it one when KEGG's pairs make C
+    from another input than A (job 144, ``fed_elsewhere``, asked only with a fetcher ``f``)."""
     sides = {r.id: ({p.ref for p in r.inputs}, {p.ref for p in r.outputs}) for r in pw.reactions}
     steps = [r for r in pw.reactions if r.status != "possible"]
     hit, lumps = set(), {}
@@ -87,8 +109,10 @@ def locate(pw: Pathway, ends: list[tuple[Optional[set[str]], Optional[set[str]]]
         starts = [i for i, (a, _) in enumerate(ends) if a and a <= ins]
         spans = [(j - i, i, j) for i in starts for j, (_, b) in enumerate(ends) if j > i and b and b <= outs]
         hit |= exact
-        if not exact and spans and not _chain(pw, pw.by_id()[rid], steps):  # type: ignore[arg-type]
-            lumps[rid] = min(spans)[1:]
+        if not exact and spans and not _chain(pw, r := pw.by_id()[rid], steps):  # type: ignore[arg-type]
+            i, j = min(spans)[1:]
+            if not (f and fed_elsewhere(pw, f, r, ends[i][0], ends[j][1])):
+                lumps[rid] = i, j
     return hit, lumps
 
 
