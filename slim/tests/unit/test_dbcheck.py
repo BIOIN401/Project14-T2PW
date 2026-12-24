@@ -30,6 +30,13 @@ def test_a_step_is_backwards_only_when_uniprot_never_gives_its_way():
     assert ask([entry("FH", "(S)-malate = fumarate + H2O", on, back)], "fumarate", "(S)-malate") == (1, False)
 
 
+def test_a_reaction_with_rheas_one_letter_acceptor_is_found():
+    dada = "a D-alpha-amino acid + A + H2O = a 2-oxocarboxylate + AH2 + NH4(+)"
+    ins, outs = ([D.handed([n]) for n in side] for side in (["a D-alpha-amino acid", "A"], ["a 2-oxocarboxylate", "AH2"]))
+    assert len(D.at_uniprot(D.by_compound(D.merge([entry("dadA", dada, [])])), ins, outs)[0]) == 1
+    assert not D.handed(["A"]) & D.handed(["AH2"]) and not D.handed([" "])
+
+
 def test_the_hand_of_a_molecule_counts_and_its_ring_form_does_not():
     same = lambda a, b: bool(D.handed(a) & D.handed(b))  # noqa: E731
     assert not same(["D-lactate"], ["L-lactate"]) and not same(["(R)-lactate"], ["(S)-lactate"])

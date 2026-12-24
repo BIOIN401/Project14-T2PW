@@ -64,8 +64,14 @@ def hand(name: str) -> str:
     return (m[1] or m[2]) if m else ""
 
 
+def folded(names: list[str]) -> set[str]:
+    """backed_records.keys_of, which drops keys of one or two characters. Rhea writes a generic acceptor as "A", so a name
+    left without a key keeps itself whole; else its reaction could never be found."""
+    return set().union(*(keys_of([n]) or {n.strip().lower()} for n in names if n.strip()))
+
+
 def record_keys(name: str) -> set[str]:
-    return {f"{hand(name)}|{k}" for k in keys_of([name])}
+    return {f"{hand(name)}|{k}" for k in folded([name])}
 
 
 def handed(names: list[str]) -> set[str]:
@@ -73,7 +79,7 @@ def handed(names: list[str]) -> set[str]:
     compound none of whose names tells the hand fits any."""
     if any(map(hand, names)):
         return set().union(*map(record_keys, names))
-    return {f"{h}|{k}" for h in ("", *"dlrs") for k in keys_of(names)}
+    return {f"{h}|{k}" for h in ("", *"dlrs") for k in folded(names)}
 
 
 class Compounds:
