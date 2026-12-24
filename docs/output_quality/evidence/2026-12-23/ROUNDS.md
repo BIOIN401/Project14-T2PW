@@ -115,3 +115,41 @@ The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the fir
 - The map listing differs from the rest: it does not add steps, it hides them from the model, which then picks. All 45 were cut before the model saw them.
 - A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. A safety filter stopped that job, so it stays parked until the
   product owner decides. It was not tried again under another name.
+
+## What dashing paper-only steps costs (the seven audited Sonnet runs, `SONNET_AUDIT.md`)
+
+The rules of jobs 126 and 129 were run on the 107 marked solid steps, 90 right and 17 wrong (code `e988a64c`, no missed lookup).
+
+| | Solid | Right | Wrong |
+|---|---|---|---|
+| Before | 107 | 90 (84%) | 17 |
+| Job 126 alone | 82 | 75 (91%) | 7 |
+| With job 129 | 84 | 77 (92%) | 7 |
+
+- Job 126 dashes 10 of the 17 wrong steps and 15 right ones. Job 129 brings back 2 of the 15 (dev24/124 r7 and r11) and none of the wrong ones.
+- 13 right steps stay dashed: 6 transports, which job 129 cannot confirm because it reads KEGG reactions, and 7 reactions.
+- This applies two rules to finished files. A new run could differ. On our own 103 rows job 129 kept 24 steps, 23 right and 1 wrong.
+
+## Job 141: one more turn after the first "done", tried live and dropped
+
+The model is told once which compounds are loose, and asked to search or to say done again. Paired test: the saved replies up to "done", then live requests.
+The two rows were chosen by a rule set before looking at their missing steps (a known list, many calls left, most loose ends).
+
+| Row | Loose ends | Calls left | Live requests | New searches | Backed | Covered |
+|---|---|---|---|---|---|---|
+| pb36/17 | 40 | 35 | 1 | 0 | 63/64, no change | 24/29, no change |
+| dev24/122 | 27 | 37 | 1 | 0 | 20/22, no change | 7/26, no change |
+
+Both times the model said done again at once. Cost $0.005. It is two replies, so it shows that this wording did not help here, not that the loop cannot do more.
+Not tried, for a later round: a turn that must make a search, or code that searches for the loose ends itself. dev24/122 still misses 19 of 26 known steps.
+
+## Job 146: the search loop's gene check reads EC numbers only, measured and not built
+
+103 open rows (`r3`), 289 search loop steps held by the check.
+
+| Rule | Steps let in | Right | Wrong | Unclear | Known steps gained |
+|---|---|---|---|---|---|
+| (a) KEGG's KO link gives a gene of the organism | 12 | 7 | 4 | 1 | 5 by the scorer, 3 of them on right steps |
+| (b) KEGG calls the reaction spontaneous | 5, all in one row | 3 | 1 | 1 | 0 |
+
+(a) lets in more than one wrong step for every two right ones, and (b) finds no known step. 45 held steps with a Rhea id could not be judged by either rule.
