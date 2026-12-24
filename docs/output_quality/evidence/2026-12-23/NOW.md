@@ -36,7 +36,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 7 | 158: look a dashed step up by its molecules, ignore the cited id (product owner, Dec 24) | B | not built: 64 of 1,084 dashed steps match, 45 are copies, 1 known step, 10 right new ones. The wall is before it: 636 have a molecule with no KEGG id (A152) |
 | 8 | 159: search the bare molecule name too | A | building, then a live test on 33 rows before and after |
 | 9 | 160: molecules with a short name get no id | B | not built: best safe rule gives 112 ids, 38 of 40 checked right, but 0 known steps, at most 15 right others and 16 repeats removed (A153) |
-| 10 | 161: do the papers we hold state the never extracted steps? | A, 338 known steps | measuring |
+| 10 | 161: do the papers we hold state the never extracted steps? | A, 338 known steps | **No. Only 10 of 338 are stated in a paper the run held.** 146 sit in 33 rows where no paper reached extraction. The lever is finding papers, not reading them better (A154) |
+| 11 | 162: the whole pathway name is searched as one exact phrase, so many names find nothing | A, part of the 146 | measuring, then build and live test, on top of job 159 |
 
 After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
 
