@@ -27,11 +27,12 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 
 | # | Job | Question | State |
 |---|---|---|---|
-| 1 | 153: repeated ketone step, enzyme drawn as a molecule | B, identity | in work |
-| 2 | First 100 plant rows on `3b8e7248`, out `C:/t/slimfetch/plant/p3` | does job 148 help on unused names? | running |
+| 1 | 153: repeated ketone step, enzyme drawn as a molecule | B, identity | built, scores unchanged, in review |
+| 2 | First 100 plant rows on `3b8e7248`, out `C:/t/slimfetch/plant/p3` | does job 148 help on unused names? | run done: solid 640 to 674, thin rows 38 to 38. 35 new steps in 9 rows, being judged |
 | 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | measuring (job 154) |
-| 4 | Records cited that no search returned: how many are real? | B | after 3 |
-| 5 | Where papers get lost | A | last |
+| 4 | 155: records cited that no search returned: how many are real? | B | do not build: 0 of 90 ids fit, the model makes them up (A148) |
+| 5 | 157: where papers get lost | A | measuring |
+| 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | measuring |
 
 After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
 
