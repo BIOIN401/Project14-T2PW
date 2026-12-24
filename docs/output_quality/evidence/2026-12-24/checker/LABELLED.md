@@ -1,8 +1,52 @@
 # The checker on 108 labelled steps
 
-Two rounds on 2026-12-24. The second, with the two gaps closed, comes first; `labelled_result.csv` holds it.
+Three rounds on 2026-12-24, the newest first; `labelled_result.csv` holds the newest.
 
-## Second round: pathway names and compound ids
+## Third round: the checker's own errors
+
+Two changes were tried, one at a time. The rule: keep a change only if neither error grows, good steps (on or gold) called
+unrelated, and off steps that hold (supported or neighbour). Nine of the 19 pathways were held back, drawn by seed 1224: 110, 117,
+118, 124, 202, 216, 218, 220, 222. They are no fresh test: all results had been read in the rounds before.
+
+| change | part | good called unrelated | off that hold |
+|---|---|---|---|
+| UniProt's pathway lines always asked, not only without a KEGG title | worked on | 6 to 4 | **11 to 21** |
+| KEGG says outside, UniProt files the enzyme under the name: undecided | worked on | **6 to 0** | 11 to 11 |
+| the same | held back | **4 to 0** | 1 to 1 |
+
+The first is rejected and was not run on the held-back part. The second is kept (`filed` in `dbcheck.py`; it also reads "sugars" as
+"sugar").
+
+| label | supported | neighbour | unrelated | not placed | undecided | all |
+|---|---|---|---|---|---|---|
+| on | 28 | 1 | 0 | 3 | 13 | 45 |
+| gold missed step | 26 | 0 | 0 | 1 | 7 | 34 |
+| off | 10 | 2 | 0 | 0 | 17 | 29 |
+| **all** | **64** | **3** | **0** | **4** | **37** | **108** |
+
+**The price**: the 12 off steps caught before are now undecided too. On this set the checker catches none.
+
+**Why this set cannot show a catch**: UniProt files 101 of the 108 steps under the very pathway they are labelled for. The off ones
+are near misses, not steps from elsewhere. So `control.py` checks each pathway with the steps of the other pathways of its species
+added, 761 in all:
+
+| | unrelated | undecided | not placed | supported or neighbour |
+|---|---|---|---|---|
+| before the change | 520 | 160 | 53 | 28 |
+| after | 520 | 160 | 53 | 28 |
+
+The change costs nothing there. Of the 708 steps in pathways that could be placed, 73% are caught and 4% pass. The steps repeat over
+the pathways, and some of the 28 do belong to both.
+
+**Labels to look at** (none was changed). All 12 off steps that hold are filed by UniProt under the pathway: six phospholipid steps
+(row 207: RHEA:67748, 27449, 32995, 12937, 33191, 78951), N-acetylglutamate synthase in arginine (107: RHEA:24292), lipid A
+and L-Ara4N in lipopolysaccharide (120: RHEA:45468, 27722), allantoin's steps in nitrogen (214: RHEA:10152, 22984) and
+ureidoglycolate lyase in allantoin (220: RHEA:11304). A label can mean something narrower, such as PathBank's own drawing. The
+checker cannot know that.
+
+Stopped here, after two changes.
+
+## Second round, as it was written then: pathway names and compound ids
 
 | label | supported | neighbour | unrelated | not placed | undecided | all |
 |---|---|---|---|---|---|---|

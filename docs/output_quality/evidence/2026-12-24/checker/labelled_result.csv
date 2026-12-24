@@ -25,10 +25,10 @@ row,label,rhea,id,result,by,outside,step,why
 214,on,RHEA:13089,r0,undecided,UniProt,no,Fe(III)-[cytochrome c] -> Fe(II)-[cytochrome c] + nitrite,RHEA:13089 nrfA
 214,off,RHEA:10152,r1,supported,KEGG + UniProt,yes,hydrogencarbonate -> carbamoyl phosphate,"RHEA:18633 carB, carA; R00150, R00575 b0032, b0033, b0323"
 214,off,RHEA:27485,r2,undecided,UniProt,no,allantoate -> (S)-2-ureidoglycine,RHEA:27485 allC
-214,off,RHEA:15329,r3,unrelated,KEGG + UniProt,yes,(S)-ureidoglycolate -> N-carbamoyl-2-oxoglycine,"RHEA:15329 allD; R02935, R02936 b0517"
-214,off,RHEA:17029,r4,unrelated,KEGG + UniProt,yes,(S)-allantoin -> allantoate,RHEA:17029 allB; R02425 b0512
+214,off,RHEA:15329,r3,undecided,KEGG + UniProt,yes,(S)-ureidoglycolate -> N-carbamoyl-2-oxoglycine,"RHEA:15329 allD; R02935, R02936 b0517"
+214,off,RHEA:17029,r4,undecided,KEGG + UniProt,yes,(S)-allantoin -> allantoate,RHEA:17029 allB; R02425 b0512
 214,off,RHEA:22984,r5,neighbour,KEGG + UniProt,yes,oxamate + carbamoyl phosphate -> N-carbamoyl-2-oxoglycine,"RHEA:22984 allF, allH, allG; R02937 b0518, b0520, b4572"
-214,off,RHEA:11304,r6,unrelated,KEGG + UniProt,yes,(S)-ureidoglycolate -> urea + glyoxylate,RHEA:11304 allA; R00776 b0505
+214,off,RHEA:11304,r6,undecided,KEGG + UniProt,yes,(S)-ureidoglycolate -> urea + glyoxylate,RHEA:11304 allA; R00776 b0505
 216,gold missed step,RHEA:26410,r0,supported,UniProt,no,N-acetyl-D-muramate 6-phosphate -> N-acetyl-D-glucosamine 6-phosphate + (R)-lactate,RHEA:26410 murQ
 216,gold missed step,RHEA:24952,r1,supported,UniProt,no,"1,6-anhydro-N-acetyl-beta-muramate -> N-acetyl-D-muramate 6-phosphate",RHEA:24952 anmK
 218,on,RHEA:23296,r0,supported,KEGG + UniProt,yes,aceneuramate -> aldehydo-N-acetyl-D-mannosamine + pyruvate,"RHEA:23296 nanA, nanA1, nanA2; R12768 b3225"
@@ -58,15 +58,15 @@ row,label,rhea,id,result,by,outside,step,why
 107,gold missed step,RHEA:24020,r1,supported,KEGG + UniProt,yes,2-(N(omega)-L-arginino)succinate -> fumarate + L-arginine,RHEA:24020 ASL; R01086 435
 107,off,RHEA:24292,r2,supported,KEGG + UniProt,yes,L-glutamate + acetyl-CoA -> N-acetyl-L-glutamate,RHEA:24292 NAGS; R00259 162417
 108,on,RHEA:11140,r0,supported,KEGG + UniProt,yes,alpha-D-mannose 1-phosphate -> D-mannose 6-phosphate,"RHEA:11140 PMM2, PMM1; R01818 5372, 5373"
-108,on,RHEA:13237,r1,unrelated,KEGG + UniProt,yes,D-fructose 6-phosphate + L-glutamine -> D-glucosamine 6-phosphate + L-glutamate,"RHEA:13237 GFPT2, GFPT1; R00768 2673, 9945"
-108,on,RHEA:23804,r2,unrelated,KEGG + UniProt,yes,N-acetyl-alpha-D-glucosamine 1-phosphate -> N-acetyl-D-glucosamine 6-phosphate,RHEA:23804 PGM3; R08193 5238
+108,on,RHEA:13237,r1,undecided,KEGG + UniProt,yes,D-fructose 6-phosphate + L-glutamine -> D-glucosamine 6-phosphate + L-glutamate,"RHEA:13237 GFPT2, GFPT1; R00768 2673, 9945"
+108,on,RHEA:23804,r2,undecided,KEGG + UniProt,yes,N-acetyl-alpha-D-glucosamine 1-phosphate -> N-acetyl-D-glucosamine 6-phosphate,RHEA:23804 PGM3; R08193 5238
 108,on,RHEA:12356,r3,neighbour,KEGG + UniProt,yes,D-mannose 6-phosphate -> D-fructose 6-phosphate,"RHEA:12356 MPI; R00772, R01819 4351"
-108,off,RHEA:12172,r4,unrelated,KEGG + UniProt,yes,alpha-D-glucosamine 6-phosphate -> beta-D-fructose 6-phosphate,"RHEA:13237 GFPT2, GFPT1; R00765, R00768 10007, 132789, 2673"
-108,gold missed step,RHEA:23916,r5,unrelated,KEGG + UniProt,yes,UDP-alpha-D-glucuronate -> UDP-alpha-D-xylose,RHEA:23916 UXS1; R01384 80146
-108,on,RHEA:10292,r6,unrelated,KEGG + UniProt,yes,D-glucosamine 6-phosphate + acetyl-CoA -> N-acetyl-D-glucosamine 6-phosphate,RHEA:10292 GNPNAT1; R02058 64841
-110,on,RHEA:23336,r0,unrelated,UniProt,no,iodide + H2O2 -> diiodine,RHEA:23336 TPO
-111,gold missed step,RHEA:32731,r0,unrelated,UniProt,no,a diacylglycerol -> a monoacylglycerol + a fatty acid,"RHEA:32731 DDHD2, AADAC, LIPE"
-111,off,RHEA:10388,r1,unrelated,KEGG + UniProt,yes,oxaloacetate -> phosphoenolpyruvate,"RHEA:10388 PCK1, PCK2; R00341, R00345 5105, 5106"
+108,off,RHEA:12172,r4,undecided,KEGG + UniProt,yes,alpha-D-glucosamine 6-phosphate -> beta-D-fructose 6-phosphate,"RHEA:12172 GNPDA1, GNPDA2; R00765, R00768 10007, 132789, 2673"
+108,gold missed step,RHEA:23916,r5,undecided,KEGG + UniProt,yes,UDP-alpha-D-glucuronate -> UDP-alpha-D-xylose,RHEA:23916 UXS1; R01384 80146
+108,on,RHEA:10292,r6,undecided,KEGG + UniProt,yes,D-glucosamine 6-phosphate + acetyl-CoA -> N-acetyl-D-glucosamine 6-phosphate,RHEA:10292 GNPNAT1; R02058 64841
+110,on,RHEA:23336,r0,undecided,UniProt,no,iodide + H2O2 -> diiodine,RHEA:23336 TPO
+111,gold missed step,RHEA:32731,r0,undecided,UniProt,no,a diacylglycerol -> a monoacylglycerol + a fatty acid,"RHEA:32731 DDHD2, AADAC, LIPE"
+111,off,RHEA:10388,r1,undecided,KEGG + UniProt,yes,oxaloacetate -> phosphoenolpyruvate,"RHEA:10388 PCK1, PCK2; R00341, R00345 5105, 5106"
 111,on,RHEA:19293,r2,undecided,UniProt,no,a monoacylglycerol -> a monoacyl-sn-glycero-3-phosphate,"RHEA:46736 PLPP1, PLPP3, PLPP2"
 111,off,RHEA:87311,r3,undecided,,,phosphoenolpyruvate(out) -> phosphoenolpyruvate(in),no record joins these compounds
 113,on,RHEA:21644,r0,supported,KEGG + UniProt,yes,glycerol -> sn-glycerol 3-phosphate,"RHEA:21644 glpK; R00841, R00847 b3926"
@@ -80,11 +80,11 @@ row,label,rhea,id,result,by,outside,step,why
 115,gold missed step,RHEA:20249,r0,supported,KEGG + UniProt,yes,L-alanine -> D-alanine,"RHEA:20249 alr, dadX; R00401 b1190, b4053"
 115,on,RHEA:18125,r1,undecided,UniProt,no,a D-alpha-amino acid + A -> a 2-oxocarboxylate + AH2,RHEA:18125 dadA
 115,on,RHEA:19453,r2,supported,KEGG + UniProt,yes,L-alanine + 2-oxoglutarate -> pyruvate + L-glutamate,"RHEA:19453 alaA, alaC; R00258 b2290"
-117,off,RHEA:13557,r0,unrelated,KEGG + UniProt,yes,gamma-L-glutamyl-L-cysteine + glycine -> glutathione,RHEA:13557 gshB; R00497 b2947
+117,off,RHEA:13557,r0,undecided,KEGG + UniProt,yes,gamma-L-glutamyl-L-cysteine + glycine -> glutathione,RHEA:13557 gshB; R00497 b2947
 117,off,RHEA:43892,r1,undecided,UniProt,no,(sulfur carrier)-H + L-cysteine -> (sulfur carrier)-SH + L-alanine,"RHEA:43892 iscS, sufS, csdA"
-117,off,RHEA:21272,r2,unrelated,KEGG + UniProt,yes,spermidine + glutathione -> glutathionylspermidine,"RHEA:21272 gss; R01917, R01918 b2988"
+117,off,RHEA:21272,r2,undecided,KEGG + UniProt,yes,spermidine + glutathione -> glutathionylspermidine,"RHEA:21272 gss; R01917, R01918 b2988"
 117,on,RHEA:11724,r3,undecided,UniProt,no,[thioredoxin]-disulfide + sulfite -> [thioredoxin]-dithiol,RHEA:83859 glpE
-117,off,RHEA:13285,r4,unrelated,KEGG + UniProt,yes,L-cysteine + L-glutamate -> gamma-L-glutamyl-L-cysteine,"RHEA:13285 gshA, ybdK; R00894 b0581, b2688"
+117,off,RHEA:13285,r4,undecided,KEGG + UniProt,yes,L-cysteine + L-glutamate -> gamma-L-glutamyl-L-cysteine,"RHEA:13285 gshA, ybdK; R00894 b0581, b2688"
 118,on,RHEA:14573,r0,supported,KEGG + UniProt,yes,D-glucarate -> 5-dehydro-4-deoxy-D-glucarate,"RHEA:14573 gudD, gudX; R02752 b2787"
 118,on,RHEA:27726,r1,supported,KEGG + UniProt,yes,5-dehydro-4-deoxy-D-glucarate -> 2-hydroxy-3-oxopropanoate + pyruvate,RHEA:27726 garL; R02754 b3126
 118,gold missed step,RHEA:18841,r2,supported,KEGG + UniProt,yes,(R)-glycerate -> 2-hydroxy-3-oxopropanoate,"RHEA:18841 garR, glxR; R01745, R01747 b0509, b3125"
@@ -92,18 +92,18 @@ row,label,rhea,id,result,by,outside,step,why
 120,gold missed step,RHEA:14053,r0,undecided,UniProt,no,D-arabinose 5-phosphate + phosphoenolpyruvate -> 3-deoxy-alpha-D-manno-2-octulosonate-8-phosphate,RHEA:14053 kdsA
 120,on,RHEA:28442,r1,supported,UniProt,no,dodecanoyl-[ACP] + alpha-Kdo-(2->4)-alpha-Kdo-(2->6)-lipid IVA (E. coli) -> alpha-Kdo-(2->4)-alpha-Kdo-(2->6)-(dodecanoyl)-lipid IVA (E. coli) + holo-[ACP],RHEA:28442 lpxL
 120,on,RHEA:28438,r2,supported,UniProt,no,alpha-Kdo-(2->4)-alpha-Kdo-(2->6)-(dodecanoyl)-lipid IVA (E. coli) + tetradecanoyl-[ACP] -> alpha-Kdo-(2->4)-alpha-Kdo-(2->6)-lipid A (E. coli) + holo-[ACP],RHEA:28438 lpxM
-120,gold missed step,RHEA:23104,r3,unrelated,KEGG + UniProt,yes,D-arabinose 5-phosphate -> D-ribulose 5-phosphate,"RHEA:23104 gutQ, kdsD, kpsF; R01530 b2708, b3197"
+120,gold missed step,RHEA:23104,r3,undecided,KEGG + UniProt,yes,D-arabinose 5-phosphate -> D-ribulose 5-phosphate,"RHEA:23104 gutQ, kdsD, kpsF; R01530 b2708, b3197"
 120,off,RHEA:45468,r4,supported,KEGG + UniProt,yes,"di-trans,octa-cis-undecaprenyl diphosphate + alpha-Kdo-(2->4)-alpha-Kdo-(2->6)-lipid A (E. coli) -> (Kdo)2-lipid A 1-diphosphate + di-trans,octa-cis-undecaprenyl phosphate",RHEA:45468 lpxT; R11186 b2174
 120,off,RHEA:24702,r5,undecided,UniProt,no,UDP-alpha-D-glucuronate -> UDP-beta-L-threo-pentopyranos-4-ulose,RHEA:24702 arnA
 120,gold missed step,RHEA:23448,r6,undecided,UniProt,no,3-deoxy-alpha-D-manno-oct-2-ulosonate -> CMP-3-deoxy-beta-D-manno-octulosonate,RHEA:23448 kdsB
 120,gold missed step,RHEA:11500,r7,undecided,UniProt,no,3-deoxy-alpha-D-manno-2-octulosonate-8-phosphate -> 3-deoxy-alpha-D-manno-oct-2-ulosonate,RHEA:11500 kdsC
 120,on,RHEA:44012,r8,supported,UniProt,no,(9Z)-hexadecenoyl-[ACP] + alpha-Kdo-(2->4)-alpha-Kdo-(2->6)-lipid IVA (E. coli) -> (9Z)-hexadecenoyl-(Kdo)2-lipid IVA (E. coli) + holo-[ACP],RHEA:44012 lpxP
-120,off,RHEA:23596,r9,unrelated,KEGG + UniProt,yes,UDP-alpha-D-glucose -> UDP-alpha-D-glucuronate,RHEA:23596 ugd; R00286 b2028
-120,off,RHEA:27734,r10,unrelated,KEGG + UniProt,yes,"4-deoxy-4-formamido-alpha-L-arabinopyranosyl di-trans,octa-cis-undecaprenyl phosphate -> 4-amino-4-deoxy-alpha-L-arabinopyranosyl di-trans,octa-cis-undecaprenyl phosphate + formate",RHEA:27734 arnD; R07662 b2256
+120,off,RHEA:23596,r9,undecided,KEGG + UniProt,yes,UDP-alpha-D-glucose -> UDP-alpha-D-glucuronate,RHEA:23596 ugd; R00286 b2028
+120,off,RHEA:27734,r10,undecided,KEGG + UniProt,yes,"4-deoxy-4-formamido-alpha-L-arabinopyranosyl di-trans,octa-cis-undecaprenyl phosphate -> 4-amino-4-deoxy-alpha-L-arabinopyranosyl di-trans,octa-cis-undecaprenyl phosphate + formate",RHEA:27734 arnD; R07662 b2256
 120,off,RHEA:24710,r11,undecided,UniProt,no,UDP-4-amino-4-deoxy-beta-L-arabinose + 2-oxoglutarate -> UDP-beta-L-threo-pentopyranos-4-ulose + L-glutamate,RHEA:24710 arnB
 120,off,RHEA:27722,r12,neighbour,UniProt,no,"UDP-4-deoxy-4-formamido-beta-L-arabinose + di-trans,octa-cis-undecaprenyl phosphate -> 4-deoxy-4-formamido-alpha-L-arabinopyranosyl di-trans,octa-cis-undecaprenyl phosphate",RHEA:27722 arnC
-120,off,RHEA:19889,r13,unrelated,KEGG + UniProt,yes,alpha-D-glucose 1-phosphate -> UDP-alpha-D-glucose,"RHEA:13989 galT; R00287, R00289 b0758, b1236, b2042"
-124,on,RHEA:21360,r0,unrelated,KEGG + UniProt,yes,beta-nicotinamide D-ribonucleotide -> diphosphate + NAD(+),"RHEA:21360 POF1, NMA2, NMA1; R00137 YCL047C, YGR010W, YLR328W"
-124,on,RHEA:14017,r1,unrelated,KEGG + UniProt,yes,beta-nicotinamide D-riboside -> beta-nicotinamide D-ribonucleotide,"RHEA:14017 NRK1; R02323, R02324 YGL224C, YNL129W, YOR155C"
-124,off,RHEA:16813,r2,unrelated,KEGG + UniProt,yes,L-kynurenine -> anthranilate + L-alanine,RHEA:16813 BNA5; R00987 YLR231C
-124,gold missed step,RHEA:24384,r3,unrelated,KEGG + UniProt,yes,deamido-NAD(+) + L-glutamine -> L-glutamate,RHEA:24384 QNS1; R00257 YHR074W
+120,off,RHEA:19889,r13,undecided,KEGG + UniProt,yes,alpha-D-glucose 1-phosphate -> UDP-alpha-D-glucose,"RHEA:13989 galT; R00287, R00289 b0758, b1236, b2042"
+124,on,RHEA:21360,r0,undecided,KEGG + UniProt,yes,beta-nicotinamide D-ribonucleotide -> diphosphate + NAD(+),"RHEA:21360 POF1, NMA2, NMA1; R00137 YCL047C, YGR010W, YLR328W"
+124,on,RHEA:14017,r1,undecided,KEGG + UniProt,yes,beta-nicotinamide D-riboside -> beta-nicotinamide D-ribonucleotide,"RHEA:14017 NRK1; R02323, R02324 YGL224C, YNL129W, YOR155C"
+124,off,RHEA:16813,r2,undecided,KEGG + UniProt,yes,L-kynurenine -> anthranilate + L-alanine,RHEA:16813 BNA5; R00987 YLR231C
+124,gold missed step,RHEA:24384,r3,undecided,KEGG + UniProt,yes,deamido-NAD(+) + L-glutamine -> L-glutamate,RHEA:24384 QNS1; R00257 YHR074W
