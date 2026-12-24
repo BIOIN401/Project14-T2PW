@@ -274,7 +274,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
         # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
-        dup = old is None and already_made(pw.reactions, made, lumper, extra)
+        if dup := old is None and already_made(pw.reactions, made, lumper, extra):  # job 164: never skipped without a word
+            pw.note("pathway", "info", f"KEGG frame: reaction {rns[0]} of {mid} was not added: step {dup.id} already makes its product.")
         if dup or (between and (old is not None or not lo <= i <= hi or nogene(rns))):
             continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
         rid = next((x for x in rns if x in rn), None)

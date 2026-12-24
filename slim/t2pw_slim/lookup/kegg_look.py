@@ -167,12 +167,13 @@ def one_equation(read: list[str], sides: list, cur: Any, ok: set) -> tuple[Optio
     return None, left, right
 
 
-def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], extra: bool) -> bool:
-    """Does a step of ours already make the product ``made``, so that a route step would be a near-duplicate (job 14)? The step of ours
+def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], extra: bool) -> Any:
+    """The step of ours, if any, that already makes the product ``made``, so that a route step would be a near-duplicate (job 14)? The step of ours
     that lumps this part of the route (``lumper``) is not counted. For a further module of the pathway's name (``extra``, job 72)
-    only a stated step counts: a second route ends in a product the first module makes, and its last step must not be lost."""
-    return bool(made) and any(made & {p.ref for p in x.outputs} for x in reactions
-                              if x.id not in lumper and (not extra or x.status == "stated"))
+    only a stated step counts: a second route ends in a product the first module makes, and its last step must not be lost.
+    Job 164: a reversible step's written output is not counted, since it need not make it."""
+    return next((x for x in reactions if x.id not in lumper and x.reversible is not True and (not extra or x.status == "stated")
+                 and made and made & {p.ref for p in x.outputs}), None)
 
 
 def acceptor_dropped(sides: list, left: list, right: list, cur: Any) -> bool:
