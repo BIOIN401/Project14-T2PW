@@ -27,7 +27,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 
 | # | Job | Question | State |
 |---|---|---|---|
-| 1 | 153: repeated ketone step, enzyme drawn as a molecule | B, identity | built, scores unchanged, in review |
+| 1 | 153: repeated ketone step, enzyme drawn as a molecule | B, identity | merged `21b3202c`. Known steps 0, wrong steps 0: names and shapes only. Review found and closed an SBML crash |
 | 2 | First 100 plant rows on `3b8e7248`, out `C:/t/slimfetch/plant/p3` | does job 148 help on unused names? | done, job 148 stays. Solid 640 to 674, thin rows 38 to 38. Of 35 new steps 27 are right and connected (77%), 6 random (2 of them wrong), 2 unclear. `PLANT_RAISED35_VERDICT.md` |
 | 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | measuring (job 154) |
 | 4 | 155: records cited that no search returned: how many are real? | B | do not build: 0 of 90 ids fit, the model makes them up (A148) |
