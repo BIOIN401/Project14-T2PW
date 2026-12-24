@@ -74,9 +74,9 @@ def ec_of(pw: Pathway, r: Any) -> set[str]:
 
 def from_another(pairs: set[tuple[str, str]], ins: set, start: set, made: set) -> bool:
     """Job 144. Does KEGG's pair data give a product of ``made`` to an input of ``ins`` that is not in ``start``, and to none in
-    ``start``? All KEGG ids. No pair for the product: False, nothing says where it comes from."""
+    ``start``? All KEGG ids. No pair for the product, or a ``start`` compound with no KEGG id (None): False, nothing says where it comes from."""
     got = lambda xs, y: any((x, y) in pairs or (y, x) in pairs for x in xs)  # noqa: E731
-    return any(got(ins - start, y) and not got(start, y) for y in made)
+    return None not in start and any(got(ins - start, y) and not got(start, y) for y in made)
 
 
 def fed_elsewhere(pw: Pathway, f: Any, r: Any, start: set[str], made: set[str]) -> bool:
@@ -110,9 +110,9 @@ def locate(pw: Pathway, ends: list[tuple[Optional[set[str]], Optional[set[str]]]
         spans = [(j - i, i, j) for i in starts for j, (_, b) in enumerate(ends) if j > i and b and b <= outs]
         hit |= exact
         if not exact and spans and not _chain(pw, r := pw.by_id()[rid], steps):  # type: ignore[arg-type]
-            span = next((s[1:] for s in sorted(spans) if not (f and fed_elsewhere(pw, f, r, ends[s[1]][0], ends[s[2]][1]))), None)
-            if span:
-                lumps[rid] = span
+            i, j = min(spans)[1:]
+            if not (f and fed_elsewhere(pw, f, r, ends[i][0], ends[j][1])):
+                lumps[rid] = i, j
     return hit, lumps
 
 

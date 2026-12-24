@@ -15,4 +15,5 @@ def test_the_product_of_the_start_input_or_of_both_stands():
 
 def test_no_pair_for_the_product_is_no_evidence():
     assert not from_another(set(), {A, B}, {A}, {D})
+    assert not from_another({(B, D)}, {A, B}, {None}, {D})  # a start with no KEGG id
     assert not from_another({(A, C)}, {A, B}, {A}, {D, None})
