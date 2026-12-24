@@ -19,7 +19,7 @@ from .http import FetchError
 def annotate(pw: Pathway, f: Any, settings: Any, texts: Optional[Iterable[str]] = None) -> None:
     """``texts`` are the papers' full texts; their "long name (ABBR)" pairs guide short-name lookups."""
     db = pw.run.setdefault("databases", {})
-    table = abbrev.expansions(texts or [])
+    table = pw.run["short_names"] = abbrev.expansions(texts or [])
     steps: list[tuple[str, Callable[[], dict]]] = [
         ("places", lambda: ontology.fill_places(pw, f)),
         ("compounds", lambda: compounds.fill_compounds(pw, f, table)),
