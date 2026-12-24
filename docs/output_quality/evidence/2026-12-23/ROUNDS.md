@@ -214,3 +214,26 @@ In a pathway named for a cofactor, a step made of cofactors alone can now pass t
 | hold, totals only | 80/95 | 80/95 (84%) | 47/135 | 47/135 (35%) |
 
 113 rows, no crash, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows. 601 unit tests pass.
+
+## Job 147: the search loop ends early, measured on 100 scored rows (648 known steps missed)
+
+Each loose end of the file at the loop's end is searched in KEGG by code. 1,209 loose ends, median 10 a row.
+
+| Who adds | Known steps | Others |
+|---|---|---|
+| Code, reactions on the pathway's own map or module | 4 | 18 |
+| Code, both sides loose | 12 | 308 |
+| Code, joins two steps that belong | 23 | 271 |
+| The model picks from the first 8 hits a compound: most it could find | 69 | 1358 |
+| The same, at the rate it picked from its own past searches | about 34 | about 212 |
+
+So code does not add steps by itself. Job 152 builds the last form and tests it live. The rate is a guess until then.
+
+## Job 149: the rest of the Reactome import, measured and dropped
+
+8 loop steps rest on Reactome alone and all name an enzyme gene. No saved row changes. The three rice steps of ERRORS A140 are right chemistry, so dashing them only loses right steps.
+
+## Jobs 150 and 151: the KEGG map listing, not merged
+
+Job 150 (only reactions that share a compound with the file) offers fewer known steps than today, 48 against 80 on 48 rows, and its join rule loses a right step.
+Job 151 (every reaction with a gene) was stopped by a safety filter before any edit. It is not tried again.

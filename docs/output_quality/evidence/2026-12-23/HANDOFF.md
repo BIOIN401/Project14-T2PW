@@ -39,7 +39,8 @@ By hand: 51 of 60 random solid steps right on `e988a64c` (85%, 95% range 74% to 
 
 | Job | What | State |
 |---|---|---|
-| 147 | The search loop ends early: code searches the loose ends itself | measuring, no code yet |
+| 147 | The search loop ends early: what would code find if it searched the loose ends? | measured: code adding steps by itself brings mostly noise (best rules 23 known to 271 others, 4 to 18); the model picking from the list could give about 34 known to 212 others |
+| 152 | At the first stop with calls left, code searches the loose ends once and the model picks | being built, then a live test on three rows |
 | 148 | A connected step of a neighbouring pathway is not wrong; only a random one is | measured (known +27, about 1 in 8 of the raised steps wrong), being built and replayed |
 | 149 | Reactome: placeholder enzymes, and ids the loop or extend adds | dropped: 0 of 8 loop steps lack an enzyme gene, no saved row changes, and the three rice steps it dashes are right (ERRORS A140) |
 | 150 | The KEGG map listing with the brief of job 128 | built, not merged: it offers fewer known steps than now (80 to 48 on 48 rows), and its join rule loses a right step. Branch `slim/fetch-j150` |
