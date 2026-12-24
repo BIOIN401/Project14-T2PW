@@ -242,3 +242,24 @@ Job 151 (every reaction with a gene) was stopped by a safety filter before any e
 
 A safety filter stopped the coder while it was reading saved runs, before any edit. It is not known what it objected to. Not tried again, so the idea of job 147 is still untested.
 One thing it settled: the six loops that end by a failed model call do so only in the replay, where no reply was saved. No real run logs a failed call, so there is no retry fault. One of the six (fresh24/208) really ended at the 600 s time limit.
+
+## Job 148: connected steps of neighbouring maps, `3b8e7248`
+
+Product owner, 2026-12-24: a neighbouring pathway's step is fine when it is connected and correct. A dashed step of another KEGG map is now solid when the organism has a gene for it and it makes or uses a main compound of a step that belongs. One step out, no chain. Not when it runs against KEGG's arrow, when no arrow can be read, or when it copies a solid step.
+
+| Set | Backed before (`fin2`) | Backed now (`j148b`) | Covered before | Covered now |
+|---|---|---|---|---|
+| set32 | 317/359 | 333/375 (89%) | 198/280 | 202/280 (72%) |
+| fresh24 | 134/181 | 145/195 (74%) | 91/277 | 108/277 (39%) |
+| dev24 | 250/290 | 250/290 (86%) | 123/300 | 123/300 (41%) |
+| pb36 | 610/684 | 623/697 (89%) | 390/593 | 394/593 (66%) |
+| **Open sets** | **1311/1514 (87%)** | **1351/1557 (87%)** | **802/1450 (55%)** | **827/1450 (57%)** |
+| hold, totals only | 80/95 | 81/96 (84%) | 47/135 | 47/135 (35%) |
+
+- 43 steps raised, 0 lost. Coder: 34 right, 3 wrong, 6 unclear. Reviewer, before seeing that: 36 right (3 of them copies), 4 wrong, 3 unclear.
+- The bar set before the build was 85% right. 84% misses it by one step. Taken in all the same: known steps rise, no right step is lost, and 9% wrong is below the file's 13%.
+- It fires in 7 of 103 open rows. 17 of the 25 known steps come from one combined KEGG map. Without that map, 8 known steps and 79% right.
+- The scorer is unchanged. Steps that fail only for their pathway but are connected: 29, counted apart. With them backed would read 1380/1557.
+- Of 24 older steps called wrong only for their pathway, the ruling clears 3.
+- Open: a step KEGG draws both ways can be raised in the wrong direction (set32_s_cysteine r20). 9 raised steps still join no older step in the SBML.
+- 113 rows, no crash. pathway.json, SBML and drawing agree in all 103 open rows. 604 unit tests pass. No live run.
