@@ -153,3 +153,22 @@ Not tried, for a later round: a turn that must make a search, or code that searc
 | (b) KEGG calls the reaction spontaneous | 5, all in one row | 3 | 1 | 1 | 0 |
 
 (a) lets in more than one wrong step for every two right ones, and (b) finds no known step. 45 held steps with a Rhea id could not be judged by either rule.
+
+## Round 4: job 139, `39387032`
+
+A step runs the way KEGG draws it when only its side molecules can tell, "[name]" is "name", and a summary step gives way only to a chain that uses all of it.
+
+| Set | Backed before (`r3`) | Backed after (`j139b`) | Covered before | Covered after |
+|---|---|---|---|---|
+| set32 | 315/357 | 315/357 (88%) | 198/280 | 198/280 (71%) |
+| fresh24 | 134/181 | 134/181 (74%) | 90/277 | 91/277 (33%) |
+| dev24 | 252/292 | 252/292 (86%) | 122/300 | 122/300 (41%) |
+| pb36 | 605/678 | 603/677 (89%) | 393/593 | 390/593 (66%) |
+| **Open sets** | **1306/1508 (87%)** | **1304/1507 (87%)** | **803/1450 (55%)** | **801/1450 (55%)** |
+| hold, totals only | 80/95 | 80/95 (84%) | 47/135 | 47/135 (35%) |
+
+- 5 steps written backwards now run the right way, 4 copies are gone, and 3 right reactions that were hidden or lost show in the SBML and the drawing.
+- Covered falls by 3 in pb36 because the known list has those three steps backwards, or matched them on thioredoxin only. The review checked each against
+  KEGG's arrows and UniProt (P23921, P31350). They are not lost steps.
+- Price: pb36/3 r15 loses a right place (ERRORS A139).
+- 113 rows, no crash. pathway.json, SBML and drawing agree in all 103 open rows.
