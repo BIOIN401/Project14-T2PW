@@ -31,9 +31,10 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 2 | First 100 plant rows on `3b8e7248`, out `C:/t/slimfetch/plant/p3` | does job 148 help on unused names? | done, job 148 stays. Solid 640 to 674, thin rows 38 to 38. Of 35 new steps 27 are right and connected (77%), 6 random (2 of them wrong), 2 unclear. `PLANT_RAISED35_VERDICT.md` |
 | 3 | Steps dashed for no gene: real gap or our lookup? | B, 59 known steps here, 344 steps in the plant rows | measuring (job 154) |
 | 4 | 155: records cited that no search returned: how many are real? | B | do not build: 0 of 90 ids fit, the model makes them up (A148) |
-| 5 | 157: where papers get lost | A | measuring |
+| 5 | 157: where papers get lost | A | 86 rows with no paper: search returned nothing 63, relevance dropped all 19, other species 4. "X biosynthesis" is searched, X alone is skipped in 58 rows. Fix is one line (job 159) |
 | 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | do not build: 432 of 459 hold every main compound; only 2 steps are solid because of a wrong record (A149) |
 | 7 | 158: look a dashed step up by its molecules, ignore the cited id (product owner, Dec 24) | B | measuring, built only if clearly more right than wrong |
+| 8 | 159: search the bare molecule name too | A | building, then a live test on 33 rows before and after |
 
 After these: the biggest open cause is A, the 121 steps KEGG has with a gene that no search reached.
 
