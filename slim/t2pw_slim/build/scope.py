@@ -25,8 +25,8 @@ Job 126: dash_unconfirmed() is a separate rule, run after this one: a solid step
 
 Job 148 (product owner, 2026-12-24): join_neighbours() runs once, after both. A dashed step of a neighbouring KEGG map, with a gene
 of the organism, is solid when it makes or uses a main compound of a step that has the subject or this pathway's own record. One
-round: a raised step ties no other, and the search loop never sees one. Not raised: against KEGG's arrow or the enzyme class, a
-compound or a protein's residue on both sides, or a copy of a solid step.
+round: a raised step ties no other, and the search loop never sees one. Not raised: against KEGG's arrow or with no arrow to read,
+a compound or a protein's residue on both sides, or a copy of a solid step.
 """
 from __future__ import annotations
 
@@ -34,7 +34,6 @@ import re
 from typing import Any
 
 from ..checks.off_route import _goal, main_compounds
-from ..lookup.kegg_hold import unchemical
 from ..lookup.kegg_parse import _get
 from ..lookup.kegg_solid import MAP, own_map, unresolved
 from ..lookup.quote_org import step_missed
@@ -235,13 +234,13 @@ def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
     belongs = [t for t in solid if not _borrowed(t) and (main(t) & goal or _curated(pw, t, _listed_only(t)))]
     cand = [(r, m[1]) for r in pw.reactions if r.status == "possible" and not r.summary_of and not r.scoped and r.evidence
             and r.evidence[0].db == "KEGG" and " genes for EC " in (note := r.evidence[0].note or "") and (m := MAP.search(note))
-            and not own_map(pw, m[1]) and not any("only possible" in (e.note or "") for e in r.evidence)]
+            and not any("only possible" in (e.note or "") for e in r.evidence)]
     have, raised = [shape(t) for t in solid], []
     for r, title in cand:
         ins, outs = sides(r)
-        if (not ins or not outs or set(map(key, ins)) & set(map(key, outs)) or shape(r) in have  # nothing changes, or a copy
+        if (not ins or not outs or not _cites(r).keys() & arrow.keys()  # no arrow data: the direction is not checked
+                or set(map(key, ins)) & set(map(key, outs)) or shape(r) in have  # nothing changes, or a copy
                 or all(any(RESIDUE.match(pw.compound(c).name) for c in side) for side in (ins, outs))
-                or unchemical({pw.compound(p.ref).kegg for p in r.outputs}, set(r.ec))
                 or _verdict(pw, r, arrow, _cites(r), lines)[0] == "opposite"):  # against KEGG's arrow
             continue
         for t in belongs:
@@ -250,7 +249,6 @@ def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
             if c := fed or _shared(pw, ins, t_outs):
                 r.why = f"connected step of the neighbouring map {title}: it {'makes' if fed else 'uses'} {c.name}, which step {t.id} {'uses' if fed else 'makes'}"
                 r.status, r.reversible = "filled", None
-                pw.run.setdefault("weak_direction", []).append(r.id)
                 pw.note(r.id, "info", f"Solid as a {r.why}; the organism has a gene for it.")
                 have.append(shape(r))
                 raised.append(r.id)
@@ -259,7 +257,8 @@ def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
 
 
 def join_neighbours(pw: Pathway, f: Any) -> list[str]:
-    """raise_joined() after the last stage, with what KEGG draws. An outage raises before any step is changed."""
+    """raise_joined() after the last stage, with what KEGG draws. A map file that cannot be fetched raises before any step is
+    changed; a module that cannot be fetched is left out, with a note."""
     maps = {n for r in pw.reactions if r.status == "possible" for e in r.evidence for n in MAPNOTE.findall(e.note or "")}
     arrow: dict = {}
     for n in sorted(maps):

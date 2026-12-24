@@ -20,20 +20,23 @@ def path(*reactions, **compounds):
 BASE = step("r1", "c1", "c2", "stated", OWN)  # holds the subject
 
 
+NO_WAY = {"R00001": []}  # KEGG draws the record and no arrow speaks against it
+
+
 def raised(*reactions, arrow=None, **compounds):
-    return raise_joined(path(*reactions, **compounds), arrow or {}, {})
+    return raise_joined(path(*reactions, **compounds), arrow or NO_WAY, {})
 
 
 def test_a_step_that_uses_or_makes_a_compound_of_a_belonging_step_goes_solid_in_one_round():
     pw = path(BASE, step("r2", "c2", "c3"), step("r3", "c3", "c4"), step("r4", "c4", "c2"))
-    assert raise_joined(pw, {}, {}) == ["r2"]  # r3 joins only the raised r2; r4 makes what r1 makes, which joins neither way
+    assert raise_joined(pw, NO_WAY, {}) == ["r2"]  # r3 joins only the raised r2; r4 makes what r1 makes, which joins neither way
     r2 = pw.reactions[1]
-    assert (r2.status, r2.reversible) == ("filled", None) and "it uses b, which step r1 makes" in r2.why and "r2" in pw.run["weak_direction"]
+    assert (r2.status, r2.reversible) == ("filled", None) and "it uses b, which step r1 makes" in r2.why
     assert "it makes b, which step r1 uses" in raised_why(path(step("r1", "c2", "c1", "stated", OWN), step("r2", "c3", "c2")))
 
 
 def raised_why(pw):
-    raise_joined(pw, {}, {})
+    raise_joined(pw, NO_WAY, {})
     return pw.reactions[1].why
 
 
@@ -42,6 +45,7 @@ def test_what_is_never_raised():
     doubted = step("r2", "c2", "c3")
     doubted.evidence[0].note += "; so it is only possible"
     assert raised(BASE, paper_first) == raised(BASE, doubted) == []
+    assert raise_joined(path(BASE, step("r2", "c2", "c3")), {}, {}) == []  # no arrow data for its record
     assert raised(BASE, step("r2", "c2 c3", "c4 c3")) == []  # c3 on both sides
     assert raised(BASE, step("r2", "c2 c5", "c3 c6")) == []  # half a reaction on a protein
     assert raised(BASE, step("r2", "c2", "c1")) == []  # the belonging step run the other way
