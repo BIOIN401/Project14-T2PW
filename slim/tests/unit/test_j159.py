@@ -10,3 +10,11 @@ def test_bare_target_is_searched_unless_it_is_the_whole_name():
         assert not adds_search(name, ["glycolysis"])
     assert adds_search("glycolysis", ["glycolysis", "Embden-Meyerhof pathway"])
     assert not adds_search("biosynthesis", [])
+
+
+def test_j165_the_bare_target_alone_is_searched_only_when_nothing_else_is_there():
+    name = "xanthine biosynthesis"
+    assert adds_search(name, ["xanthine"])
+    assert not adds_search(name, ["xanthine"], found=True)
+    assert not adds_search(name, ["xanthine"], framed=True)
+    assert adds_search(name, ["xanthine", "2,6-dioxopurine"], found=True, framed=True)

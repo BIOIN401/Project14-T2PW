@@ -251,7 +251,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         reasons.insert(0, f"The target's other names could not be checked, ChEBI was not reached: {missed[0]}")
     names = search_names(target, names, MAX_SEARCH_NAMES)
     queries = {"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)}
-    if adds_search(name, names):
+    if adds_search(name, names, any(groups), frame is not None):
         queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
         for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_target"])),
                           ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"])),
