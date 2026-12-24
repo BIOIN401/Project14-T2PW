@@ -34,7 +34,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 5 | 157: where papers get lost | A | 86 rows with no paper: search returned nothing 63, relevance dropped all 19, other species 4. "X biosynthesis" is searched, X alone is skipped in 58 rows. Fix is one line (job 159) |
 | 6 | 156: solid loop steps whose record is another reaction (one shared compound is enough today) | wrong steps | do not build: 432 of 459 hold every main compound; only 2 steps are solid because of a wrong record (A149) |
 | 7 | 158: look a dashed step up by its molecules, ignore the cited id (product owner, Dec 24) | B | not built: 64 of 1,084 dashed steps match, 45 are copies, 1 known step, 10 right new ones. The wall is before it: 636 have a molecule with no KEGG id (A152) |
-| 8 | 159: search the bare molecule name too | A | building, then a live test on 33 rows before and after |
+| 8 | 159: search the bare molecule name too | A | built `b06658b8`, 33 rows live: with a paper 1 to 23, solid 93 to 124, thin 23 to 18. 47 new and 18 gone solid steps in review |
 | 9 | 160: molecules with a short name get no id | B | not built: best safe rule gives 112 ids, 38 of 40 checked right, but 0 known steps, at most 15 right others and 16 repeats removed (A153) |
 | 10 | 161: do the papers we hold state the never extracted steps? | A, 338 known steps | **No. Only 10 of 338 are stated in a paper the run held.** 146 sit in 33 rows where no paper reached extraction. The lever is finding papers, not reading them better (A154) |
 | 11 | 162: the whole pathway name is searched as one exact phrase, so many names find nothing | A, part of the 146 | measuring, then build and live test, on top of job 159 |
