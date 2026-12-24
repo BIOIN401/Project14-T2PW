@@ -1,34 +1,42 @@
 # Handoff, 2026-12-23
 
-Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TESTS.md` (every job, round and test) and `HAND_CHECK_2.md`.
+Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TESTS.md` (every job, round and test) and `HAND_CHECK_3.md`.
 
 ## State
 
-- `slim/loop` is pushed. Last code commit: `8593f46e` (job 137). The last frozen tree is `C:/t/frz-e988`, one job older. 590 unit tests pass.
-- All 113 saved runs were replayed on it: 0 crashes, and pathway.json, SBML and drawing agree in all 103 open rows.
-- One live model request was made (job 100, $0.001). OpenRouter credit was topped up on 2026-12-23 ($49.79 before the model comparison, which cost $0.11, as reported by the comparison session). Paid runs: one or two pathways at a time, gemma-4-31b-it. Weekly usage 61%, stop at 90% (product owner, 2026-12-23), resets Dec 24 at 12 pm.
-- Not merged: job 100 (native tool calls), branch `slim/fetch-j100` at `6bc8f775`. It reads all recorded replies, but its one live turn did not pass: a valid tool call, with no steps and a search for autophagy on a carotenoid pathway (`OVERNIGHT_TESTS.md` section 8).
+- `slim/loop` is pushed after every merge: pull it to be current. Last code commit: `39387032` (job 139). 593 unit tests pass.
+- Newest replay label: `j139b`, all 113 saved runs, 0 crashes, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows.
+- KEGG refusals have stopped for code from `e988a64c` on. Older trees are outside the machine's limit (`ROUNDS.md`, KEGG).
+- OpenRouter credit was topped up on 2026-12-23 ($49.79 before the model comparison, as reported by that session). Paid runs: one or two pathways at a time, gemma-4-31b-it.
+- Weekly usage 63%, stop at 90% (product owner, 2026-12-23), resets Dec 24 at 12 pm.
 - `C:/t/slimfetch/wt84` holds job 89's uncommitted work. Leave it alone.
 
-## Scores on `e093d124` (older; the scores on `e988a64c` are in `ROUNDS.md`)
+## Scores on `39387032`
 
 | Set | Backed | Covered |
 |---|---|---|
-| set32 | 329/455 (72%) | 207/280 (74%) |
-| fresh24 | 149/276 (54%) | 103/277 (37%) |
-| dev24 | 264/369 (72%) | 123/300 (41%) |
-| pb36 | 614/746 (82%) | 396/593 (67%) |
-| hold, totals only | 85/116 (73%) | 49/135 (36%) |
+| set32 | 315/357 (88%) | 198/280 (71%) |
+| fresh24 | 134/181 (74%) | 91/277 (33%) |
+| dev24 | 252/292 (86%) | 122/300 (41%) |
+| pb36 | 603/677 (89%) | 390/593 (66%) |
+| **Open sets** | **1304/1507 (87%)** | **801/1450 (55%)** |
+| hold, totals only | 80/95 (84%) | 47/135 (35%) |
 
-- By hand: 40 of 60 random solid steps right on `a2240fe7`, 36 of 50 on `b7807a08`. Too few to call it a gain.
-- 48 unused names, databases only: 16 to 22 of 338 listed steps found solid. That name set (Z) is now used up.
+By hand: 51 of 60 random solid steps right on `e988a64c` (85%, 95% range 74% to 92%).
 
-## Next step (the credit is topped up; the search loop comes first, see `ROUNDS.md`)
+## Open jobs (no new ones after these six)
 
-1. Job 100: ask about 10 recorded turns in both forms (about $0.02) and compare steps and searches. Merge it only if the tool form is as good.
-2. First paid run: Pterine Biosynthesis, human (204) and Lipopolysaccharide Biosynthesis III, E. coli (120):
-   `bash C:/t/fast/par2.sh C:/t/slimfetch/j92/live.txt C:/t/fast/<out> C:/t/frz-e988 2`
-3. Then the causes that need the model: a gene for the EC number taken as proof of the exact reaction, steps of another pathway, and organisms the paper names only in ordinary words.
+| Job | What | State |
+|---|---|---|
+| 139 | Steps run the way KEGG draws them; "[name]" is "name" | merged, `39387032` |
+| 141 | The first "done" with loose ends gets one more turn | dropped: live on two rows the model said done again, 0 gained (ERRORS A134) |
+| 143 | Reactome records dropped in silence, or solid without an enzyme | replaying |
+| 144 | A module shortcut counts only when the product comes from that input | replaying |
+| 145 | A cofactor that is the pathway's own subject | replaying |
+| 146 | The search loop's gene check reads EC only: measure first | measured, not built: 7 right against 4 wrong (ERRORS A138) |
+
+Parked until Angad answers: job 128, the KEGG map listing (`ROUNDS.md`, job 142). A safety filter stopped it; do not retry it under another name.
+Not merged, not one of the six: job 100, native tool calls, branch `slim/fetch-j100`. Its test is 10 recorded turns in both forms, about $0.02.
 
 ## Open faults that need no model, all small
 
@@ -45,4 +53,4 @@ The 12 questions are in section 12 of `OVERNIGHT_TESTS.md`. The three that move 
 
 ## Tools
 
-Replay harness in `C:/t/slimfetch/on/`: `part.sh <label> <tree> <part> 3` replays all rows (about 30 minutes in three parts), `score.sh <label> <set>` scores, `check.py` compares the three outputs, `../j109/cmpfull.py <a> <b> <rows>` lists every changed solid step. The newest label is `r3`.
+Replay harness in `C:/t/slimfetch/on/`: `part.sh <label> <tree> <part> 3` replays all rows (about 30 minutes in three parts), `score.sh <label> <set>` scores, `check.py` compares the three outputs, `../j109/cmpfull.py <a> <b> <rows>` lists every changed solid step. The newest label is `j139b`.

@@ -1,7 +1,8 @@
 """Merge extracted steps into one Pathway. Only true duplicates join; nothing is ever deleted.
 
 Rules (plan, stage 5):
-1. Name key: casefold, Greek letters to words, drop spaces, hyphens, commas, a leading "the", a trailing "(s)".
+1. Name key: casefold, Greek letters to words, drop spaces, hyphens, commas, a leading "the", a trailing "(s)",
+   square brackets round the whole name.
 2. LLM synonym pairs join two keys, and so do the name pairs from build/name_join.py (a trailing
    abbreviation, amino acid codes, one stereo prefix, one locant, a one-letter typo). The first spelling seen
    is the display name.
@@ -33,6 +34,7 @@ def name_key(name: str) -> str:
         s = s.replace(g, w)
     s = re.sub(r"^the\s+", "", s)
     s = re.sub(r"\(s\)$", "", s.strip())
+    s = re.sub(r"^\[((?:[^\[\]]|\[[^\[\]]*\])*)\]$", r"\1", s)  # job 139: "[x]" is "x"; "[a]-[b]" and "[a]-b" stay as written
     s = re.sub(r"[\s\-,_]+", "", s)
     return s
 
