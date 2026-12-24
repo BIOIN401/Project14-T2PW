@@ -8,8 +8,8 @@ already gave is joined (evidence added, the paper's status kept; a dashed databa
 nothing is ever `stated`.
 A reaction whose inputs and outputs are the same molecules in two compartments is a transport.
 A black box event and a set of small molecules (under the set's own name, with no ChEBI id) are steps too. A step is dashed
-when no catalyst it names has a gene of the organism, when it is a black box that names none, or when, side molecules aside,
-every molecule it changes is a set. A plain reaction that names no enzyme stays as it was.
+when no catalyst it names has a gene of the organism, or when it is a black box that names none. A plain reaction that names
+no enzyme stays as it was.
 """
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ from ..build.merge import Merger, name_key
 from ..build.name_join import pairs
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
-from ..vendor.currency import is_currency
 from .http import FetchError
 
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
@@ -75,15 +74,11 @@ def has_gene(d: dict, get: Any) -> bool:
     return any(has_gene(get(x), get) for k in ("hasComponent", "hasMember", "hasCandidate") for x in d.get(k) or [])
 
 
-def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any, ins: list[dict], outs: list[dict]) -> str:
+def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any) -> str:
     """"" when the record's step may be solid, else why not. ``cats``: the catalyst records."""
     if cats and not any(c.get("speciesName") == r.get("speciesName") and has_gene(c, get) for c in cats):
         return f"none of the enzymes it names ({', '.join(c.get('displayName', '?') for c in cats)}) has a gene of the organism"
-    if black_box and not cats:
-        return "it is a black box record that names no enzyme"
-    changed = {e["name"] for e in ins} ^ {e["name"] for e in outs}
-    main = [e for e in ins + outs if e["name"] in changed and not is_currency(e["name"], e["chebi"])]
-    return "it is written only between classes of molecules" if main and all(e["set"] for e in main) else ""
+    return "it is a black box record that names no enzyme" if black_box and not cats else ""
 
 
 def _entity(f: Any, base: str, x: Any) -> dict:
@@ -94,7 +89,7 @@ def _entity(f: Any, base: str, x: Any) -> dict:
     ref = d.get("referenceEntity") if isinstance(d.get("referenceEntity"), dict) else {}
     names += [n for n in ref.get("name") or [] if n not in names][:4]  # ChEBI's names for the same molecule
     m = IN_BRACKET.search(d.get("displayName") or "")
-    return {"id": d.get("stId") or str(x), "simple": small(d, lambda k: _get(f, base, k)), "set": is_set,
+    return {"id": d.get("stId") or str(x), "simple": small(d, lambda k: _get(f, base, k)),
             "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
             "syns": names[:8], "place": m[1] if m else None,
             "chebi": f"CHEBI:{ref['identifier']}" if not is_set and ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
@@ -150,7 +145,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         coef = {k: Counter(e["id"] for e in es) for k, es in (("in", ins), ("out", outs))}
         cats = [get(ca["physicalEntity"]) for ca in r.get("catalystActivity") or []
                 if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
-        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get, ins, outs) if all(e["simple"] for e in ins + outs) else ""
+        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get) if all(e["simple"] for e in ins + outs) else ""
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef, cats, why))
     rows.sort(key=lambda row: bool(row[-1]))  # a record with no doubt is taken first, so it is not held back by one that has
     ents = [e for _, _, i, o, *_ in rows for e in list(i.values()) + list(o.values())]
