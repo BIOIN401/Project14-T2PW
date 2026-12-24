@@ -84,7 +84,6 @@ def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any) -> str:
 def _entity(f: Any, base: str, x: Any) -> dict:
     """One input or output: {id, name, syns, place, chebi}. A set is named as Reactome names the set and takes no ChEBI id."""
     d = _get(f, base, x)
-    is_set = str(d.get("schemaClass")).endswith("Set")
     names = [n for n in d.get("name") or [d.get("displayName") or ""] if n]
     ref = d.get("referenceEntity") if isinstance(d.get("referenceEntity"), dict) else {}
     names += [n for n in ref.get("name") or [] if n not in names][:4]  # ChEBI's names for the same molecule
@@ -92,7 +91,7 @@ def _entity(f: Any, base: str, x: Any) -> dict:
     return {"id": d.get("stId") or str(x), "simple": small(d, lambda k: _get(f, base, k)),
             "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
             "syns": names[:8], "place": m[1] if m else None,
-            "chebi": f"CHEBI:{ref['identifier']}" if not is_set and ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
+            "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
 
 def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]]) -> None:
@@ -136,7 +135,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
     events = {n["stId"]: n.get("type") for n in _walk([node]) if n.get("type") != "Pathway"}
     plain = [i for i, t in events.items() if t == "Reaction"]
     over = set(plain[MAX_STEPS:])  # black box events do not count against the cap, so no reaction makes way for one
-    left = [f"{i} (a {t} event)" for i, t in events.items() if t not in TURNS] + [f"{i} (past the first {MAX_STEPS})" for i in over]
+    left = [f"{i} (a {t} event)" for i, t in events.items() if t not in TURNS] + [f"{i} (past the first {MAX_STEPS})" for i in plain[MAX_STEPS:]]
     rows = []
     get = lambda x: _get(f, base, x)  # noqa: E731
     for rid in [i for i, t in events.items() if t in TURNS and i not in over]:
@@ -211,7 +210,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
             if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
                 c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]
     if left:
-        pw.note("pathway", "info", f"{site} frame: left out, as no metabolic step: {'; '.join(left)}.")
+        pw.note("pathway", "info", f"{site} frame: left out: {'; '.join(left)}.")
     added = len({x.id for x in pw.reactions + pw.transports} - before)
     out = {"id": node["stId"], "name": node["name"], "site": site, "reactions": len(rows), "added": added,
            "joined": len(rows) - added - skipped, "skipped": skipped}
