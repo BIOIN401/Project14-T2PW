@@ -33,7 +33,7 @@ By hand: 51 of 60 random solid steps right on `e988a64c` (85%, 95% range 74% to 
 | 143 | Reactome records dropped in silence, or solid without an enzyme | coder working |
 | 144 | A module shortcut counts only when the product comes from that input | coder working |
 | 145 | A cofactor that is the pathway's own subject | coder working |
-| 146 | The search loop's gene check reads EC only: measure first | coder measuring |
+| 146 | The search loop's gene check reads EC only: measure first | measured, not built: 7 right against 4 wrong (ERRORS A138) |
 
 Parked until Angad answers: job 128, the KEGG map listing (`ROUNDS.md`, job 142). A safety filter stopped it; do not retry it under another name.
 Not merged, not one of the six: job 100, native tool calls, branch `slim/fetch-j100`. Its test is 10 recorded turns in both forms, about $0.02.

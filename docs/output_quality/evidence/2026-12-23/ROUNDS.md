@@ -142,3 +142,14 @@ The two rows were chosen by a rule set before looking at their missing steps (a 
 
 Both times the model said done again at once. Cost $0.005. It is two replies, so it shows that this wording did not help here, not that the loop cannot do more.
 Not tried, for a later round: a turn that must make a search, or code that searches for the loose ends itself. dev24/122 still misses 19 of 26 known steps.
+
+## Job 146: the search loop's gene check reads EC numbers only, measured and not built
+
+103 open rows (`r3`), 289 search loop steps held by the check.
+
+| Rule | Steps let in | Right | Wrong | Unclear | Known steps gained |
+|---|---|---|---|---|---|
+| (a) KEGG's KO link gives a gene of the organism | 12 | 7 | 4 | 1 | 5 by the scorer, 3 of them on right steps |
+| (b) KEGG calls the reaction spontaneous | 5, all in one row | 3 | 1 | 1 | 0 |
+
+(a) lets in more than one wrong step for every two right ones, and (b) finds no known step. 45 held steps with a Rhea id could not be judged by either rule.
