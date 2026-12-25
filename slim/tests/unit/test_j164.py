@@ -21,7 +21,7 @@ def test_a_one_letter_fold_is_no_name_match():
 
 def test_a_molecule_on_both_sides_with_no_other_conversion_changes_nothing():
     pw = Pathway(name="x", organism="y")
-    pw.compounds = [Compound("s", "substrate", chebi="CHEBI:1"), Compound("p", "product", chebi="CHEBI:2"),
+    pw.compounds = [Compound("s", "substrate", chebi="CHEBI:1", formula="C3H6O"), Compound("p", "product", chebi="CHEBI:2", formula="C2H6O"),
                     Compound("k", "cofactor", chebi="CHEBI:3"), Compound("ox", "oxidized carrier"), Compound("red", "reduced carrier"),
                     Compound("n", "polymer", chebi="CHEBI:4", formula="(C6H10O5)n.H2O"),
                     *(Compound(x, x) for x in ("ATP", "H2O", "ADP", "phosphate"))]
@@ -29,6 +29,7 @@ def test_a_molecule_on_both_sides_with_no_other_conversion_changes_nothing():
     assert unchanged(pw, step("p ox", "p red"))  # only a carrier beside the molecule changes
     assert not unchanged(pw, step("k s", "p k"))  # a catalyst beside a conversion
     assert not unchanged(pw, step("s n", "n p"))  # a growing chain
+    assert not unchanged(pw, step("k ox", "k red"))  # no formula: it may be a polymer
     assert not unchanged(pw, step("ox", "red"))  # carriers alone
     assert not unchanged(pw, step("s", "p"))
     assert not unchanged(pw, step("s ATP H2O", "s ADP phosphate"))  # a pump written as a reaction

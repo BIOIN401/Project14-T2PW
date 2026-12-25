@@ -92,7 +92,8 @@ GENERIC = re.compile(r"\)n|R(?![a-z])")  # a formula with a repeat unit or an R 
 def unchanged(pw: Pathway, r: Reaction) -> bool:
     """Job 121 and 164: the step changes nothing. Its sides hold the same compounds, or a molecule stands on both and no other
     molecule turns into another. A molecule here has an id and is no side, currency, class, polymer or R-group compound, so a
-    carrier, a growing chain or a catalyst beside a real conversion does not count. ATP + water -> ADP + phosphate with a molecule
+    carrier, a growing chain or a catalyst beside a real conversion does not count. The one on both sides must have a formula (ChEBI
+    gives a polymer such as starch none). ATP + water -> ADP + phosphate with a molecule
     on both sides is a pump written as a reaction: it is a transport and stays."""
     ins, outs = ({p.ref for p in side} for side in (r.inputs, r.outputs))
     mols = {c.id for c in map(pw.compound, ins | outs) if c and (c.kegg or c.chebi or c.pubchem or c.inchikey)
@@ -100,7 +101,7 @@ def unchanged(pw: Pathway, r: Reaction) -> bool:
     fams = lambda ids: {family(c.name, c.chebi, c.kegg) for c in map(pw.compound, ids) if c}  # noqa: E731
     if {"atp", "h2o"} <= fams(ins - outs) and {"adp", "pi"} <= fams(outs - ins):
         return False
-    return ins == outs or bool(ins & outs & mols) and not ((ins - outs) & mols and (outs - ins) & mols)
+    return ins == outs or any(pw.compound(i).formula for i in ins & outs & mols) and not ((ins - outs) & mols and (outs - ins) & mols)
 
 
 def restore(pw: Pathway) -> None:
