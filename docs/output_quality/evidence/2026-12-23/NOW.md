@@ -66,6 +66,9 @@ Plant rows can be replayed: all 100 saved plant rows run through the real run() 
 
 Angad: stop chasing small gains, go after the bigger leak. Order: the known list's own faults (176), then KEGG join steps (177). The search model is a bigger test and is with Angad. Paper fetching is not the lever: 10 of the 192 missed known steps in rows with papers are stated in those papers. Paper-only steps stay dashed. Source: a separate ranking made at 90dff15d, estimates from small hand checks, not proof.
 
+The bigger model test is off for now (relayed by the other session, 2026-12-25): not run, 0 spent.
+Owed when 176 is reviewed: what the merges of 164, 165 and 168 are worth, each with right steps gained and lost and the known steps gained on the corrected list, and the total. Say plainly if one is worth nothing. Right steps that are not on the list count too, in their own column.
+
 ## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
 
 | Job | Right against wrong, from its own record | Now |
