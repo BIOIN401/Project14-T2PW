@@ -10,6 +10,7 @@ ones? Use the jobs that run anyway.
 
 | Job | Coder file | First verdict | HIGH findings | Right steps lost that the coder did not report | Coder tokens |
 |---|---|---|---|---|---|
+| 167 | old | request changes, not merged | 2 | 0 (but 2 repeats counted as right, and 12 solid steps swap when ChEBI fails) | 314k |
 | 168 | new | approve | 0 | 1 (h_134 r1, in a live run made after its report) | 249k |
 | 169 (count, no code) | old | approve, with conditions | 0 | 0 | 203k |
 | 170 | new | none: its coder reported the mark not met | - | - | 240k after round 1 |
