@@ -12,6 +12,7 @@ ones? Use the jobs that run anyway.
 |---|---|---|---|---|---|
 | 168 | new | approve | 0 | 1 (h_134 r1, in a live run made after its report) | 249k |
 | 169 (count, no code) | old | approve, with conditions | 0 | 0 | 203k |
+| 170 | new | none: its coder reported the mark not met | - | - | 240k after round 1 |
 | 173 (count, no code) | old | none: stopped by a safety filter | - | - | 221k |
 
 Set before the first job, not changed after:

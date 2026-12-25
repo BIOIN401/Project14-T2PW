@@ -45,10 +45,11 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | in review. By its own count 9 right steps where the mark asks 10, 1 wrong, 1 unclear, 0 lost; 7 of the 9 are simulated |
 | 17 | 168: a step stays solid on a record that says the organism has no gene | B, wrong steps | MERGED ed7a308c. 5 wrong steps dashed, 2 right ones (g_24 r2, h_134 r1), nothing gained |
 | 18 | 169: can a gate rule open the second loop on the plant rows of 165? | A | closed, not built. It rested on what 171 tested, and that failed |
-| 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | built, being scored. 3 right steps on one plant row; 13 rows need KEGG answers that are not cached, live requests allowed for them (at most 600) |
+| 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | not merged, mark not met. 23 open rows: 11 right new solid steps, 9 real but another pathway, 8 repeats, 4 right lost. The loss and the off-pathway steps come from two older rules in build/scope.py: job 174 |
 | 20 | 171: does the second loop bring the lost steps back at all? | A | assumption FAILED: the loop itself brings back 2 of 6, not 3 (the reviewer reran the 6 rows with it switched off; R00259 is solid without it). It made 8 steps solid: 4 right, 2 other pathway but joined, 2 repeats, 0 wrong. No gate rule is built. Two of the missing steps were listed by a tool and never written down: job 173 |
 | 21 | 172: a search loop step is never checked against KEGG one-way arrows (A167) | B, wrong steps | building |
 | 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | STOPPED by a safety filter during a follow-up count, not to be retried. Nothing built. Before that: 1 right and new step with a gene among the candidates with a cached record, mark 4; 77 of 159 candidates never labelled, so the question is open. No gate makes a dashed Rhea step solid |
+| 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | building, on top of 170 |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
