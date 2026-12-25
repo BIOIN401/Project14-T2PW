@@ -39,11 +39,29 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 10 | 161: do the papers we hold state the never extracted steps? | A, 338 known steps | **No. Only 10 of 338 are stated in a paper the run held.** 146 sit in 33 rows where no paper reached extraction. The lever is finding papers, not reading them better (A154) |
 | 11 | 162: the whole pathway name is searched as one exact phrase, so many names find nothing | A, part of the 146 | dropped. 27 rows live: with a paper 1 to 10, but on the 12 open rows known solid 32 to 31 and backed 37/43 to 34/48. 9 of 24 papers were about the pathway (A155) |
 | 12 | 163: does a paper push out the steps we find without one? | A, 192 known steps in rows with papers | no, not where the database already gives steps: 12 rows, 0 known steps gained. It does happen in rows with no database steps (job 159) |
-| 14 | 165: job 159 made safe: with no database steps, the paper adds to the no-paper pathway | A | building |
-| 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | building |
-| 15 | 166: where do the 121 never extracted steps with a KEGG gene sit? | A | measured, nothing to build: 39 rows, most on maps of other pathways that the known list pads in (glycolysis, tRNA charging, pentose phosphate). 18 of the 39 rows read no KEGG module or map. The one new rule for finding a map (the name's word inside a title's word) fits 1 row and is wrong on 5 (A161) |
+| 14 | 165: job 159 made safe: with no database steps, the paper adds to the no-paper pathway | A | held. 33 plant rows live: direct route steps 9 gained, 10 lost; joined neighbours 19 gained, 1 lost; wrong 9. Review conditions 1 and 2 are being built. It does not merge until the lost direct steps are back or explained: 5 of them sit behind the gate (backbone steps that do not hold the target), 3 behind the module check that run.py skips for an abstract-only paper |
+| 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | merged `7261cc11`. Right steps gained 2 (plant rows g_68 R01127, h_164 R00948), lost 0, wrong 0. Known steps 0. The review also found why dev24 moved: see Baseline |
+| 15 | 166: where do the 121 never extracted steps with a KEGG gene sit? | A | measured, nothing to build: 39 rows, most on maps of other pathways that the known list pads in (glycolysis, tRNA charging, pentose phosphate). 18 of the 39 rows read no KEGG module or map. The one new rule for finding a map (the name's word inside a title's word) matches 6 names: right for 1, two lactose names reach the galactose map by accident of spelling, wrong for 3 (A161) |
+| 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | building. Passes on the new mark on paper: see the second look below |
+| 17 | 168: a step stays solid on a record that says the organism has no gene | B, wrong steps | building. 31 solid steps carry such a record, 6 have nothing else |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
+
+## Baseline for replays (job 164 review, 2026-12-25)
+
+dev24 went 250/290 to 250/297 on unchanged code because live runs of job 163 wrote new answers into the shared cache at 16:44 to 16:50 on Dec 24. Compare a new label only with a base replay made the same day, or pin the cache (`C:/t/slimfetch/j164rev/cut.py`). Labels up to j153: 250/290 and 123/300. Labels j164, j165, j165base: 250/297 and 122/300. Never mix the two.
+
+## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
+
+| Job | Right against wrong, from its own record | Now |
+|---|---|---|
+| 160 (A153) | 15 right, 0 wrong, 0 random; needs the lookup of 158 | would pass with 158: job 167 |
+| 158 (A152) | 10 right, 1 wrong, 5 random, 1 unclear | fails alone, the random ones need the join test: part of job 167 |
+| 162 (A155) | direct steps by the record: about 4 gained, 7 lost | still fails, but the losses are what job 165 is meant to stop. Test again after 165 |
+| 146 (A138) | gene link 7 right, 4 wrong; spontaneous words 3 right, 1 wrong, one row | no |
+| 147, rule R1 (A141) | 10 right, 5 joined neighbours, 1 wrong, 2 unclear, plus 4 known | would pass. Not started: it is close to the stopped jobs 151 and 152, so Angad decides |
+| 163 (A156) | 7 new steps, not judged; chance moves 13 between two runs | cannot be told from its data |
+| 155, 156, 161 | 0 to gain, or 17 right lost for 2 wrong | no |
 
 ## Rules in short
 
