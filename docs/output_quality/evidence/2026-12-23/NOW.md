@@ -42,7 +42,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 14 | 165: job 159 made safe: with no database steps, the paper adds to the no-paper pathway | A | MERGED ef885cc7. Live, 12 rows with no database step: solid 62 to 95; 17 right, 4 other pathway but joined, 1 loose, 8 repeats, 3 wrong, 0 lost. The 33 plant rows alone gained 9 and lost 10 on the direct route: that part is job 171. Cost 0.137, of it 0.063 for the second loop |
 | 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | merged `7261cc11`. Right steps gained 2 (plant rows g_68 R01127, h_164 R00948), lost 0, wrong 0. Known steps 0. The review also found why dev24 moved: see Baseline |
 | 15 | 166: where do the 121 never extracted steps with a KEGG gene sit? | A | measured, nothing to build: 39 rows, most on maps of other pathways that the known list pads in (glycolysis, tRNA charging, pentose phosphate). 18 of the 39 rows read no KEGG module or map. The one new rule for finding a map (the name's word inside a title's word) matches 6 names: right for 1, two lactose names reach the galactose map by accident of spelling, wrong for 3 (A161) |
-| 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | in review. By its own count 9 right steps where the mark asks 10, 1 wrong, 1 unclear, 0 lost; 7 of the 9 are simulated |
+| 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | closed, not merged. Reviewer: 7 right new steps (at most 9), mark 10; 1 wrong, 3 repeats, 0 lost when every database answers. The lookup by molecules adds 1 or 2 steps for 98 lines: do not build it again. The ids by name add 5 right, 1 wrong, 2 repeats, 2 either way for 73 lines: could return as a new job after 175 |
 | 17 | 168: a step stays solid on a record that says the organism has no gene | B, wrong steps | MERGED ed7a308c. 5 wrong steps dashed, 2 right ones (g_24 r2, h_134 r1), nothing gained |
 | 18 | 169: can a gate rule open the second loop on the plant rows of 165? | A | closed, not built. It rested on what 171 tested, and that failed |
 | 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | not merged, mark not met. 23 open rows: 11 right new solid steps, 9 real but another pathway, 8 repeats, 4 right lost. The loss and the off-pathway steps come from two older rules in build/scope.py: job 174 |
@@ -50,6 +50,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 21 | 172: a search loop step is never checked against KEGG one-way arrows (A167) | B, wrong steps | building |
 | 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | STOPPED by a safety filter during a follow-up count, not to be retried. Nothing built. Before that: 1 right and new step with a gene among the candidates with a cached record, mark 4; 77 of 159 candidates never labelled, so the question is open. No gate makes a dashed Rhea step solid |
 | 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | building, on top of 170 |
+| 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | building |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -57,11 +58,13 @@ The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do
 
 dev24 went 250/290 to 250/297 on unchanged code because live runs of job 163 wrote new answers into the shared cache at 16:44 to 16:50 on Dec 24. Compare a new label only with a base replay made the same day, or pin the cache (`C:/t/slimfetch/j164rev/cut.py`). Labels up to j153: 250/290 and 123/300. Labels j164, j165, j165base: 250/297 and 122/300. Never mix the two.
 
+Plant rows can be replayed: all 100 saved plant rows run through the real run() on cached answers (`C:/t/slimfetch/j167rev/`: prep.py, prep2.py, all.sh, pdiff.py). 37 rows lack the last search loop reply, the same in both arms. Use it instead of a simulation on saved files.
+
 ## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
 
 | Job | Right against wrong, from its own record | Now |
 |---|---|---|
-| 160 (A153) | 15 right, 0 wrong, 0 random; needs the lookup of 158 | would pass with 158: job 167 |
+| 160 (A153) | 15 right, 0 wrong, 0 random; needs the lookup of 158 | tried with 158 as job 167: mark missed |
 | 158 (A152) | 10 right, 1 wrong, 5 random, 1 unclear | fails alone, the random ones need the join test: part of job 167 |
 | 162 (A155) | direct steps by the record: about 4 gained, 7 lost | still fails, but the losses are what job 165 is meant to stop. 165 is merged: test again |
 | 146 (A138) | gene link 7 right, 4 wrong; spontaneous words 3 right, 1 wrong, one row | no |
