@@ -54,6 +54,10 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | measuring |
 | 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | next free coder |
 | 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | building. Count done (coder's labels, not reviewed): 332 dashed join steps. Test "both ends on solid steps, organism gene, KEGG arrow agrees" passes 30: 22 right or neighbour, 4 shortcut or repeat, 1 loose, 3 unclear, 0 wrong; 8 of 203 rows better, 0 worse. A wider test (98 steps) was written after the labels were seen and stays out |
+| 28 | 172: a search loop step is checked against its own maps' arrows | B | MERGED e2338702. 7 solid steps that ran backwards now run right (steroids, androgens, selenium), 1 right gained, 1 turned step unclear, 0 lost; pieces 197 to 197, 622 tests |
+| 29 | 174: job 170 with scope rules H and M | A | NOT merged. Ergosterol 8 right and in one piece, but 7 loose or other pathway and 5 repeats: mark not met. H and M are safe but gain nothing alone, held for 179 |
+| 30 | 179: job 170 repaired, steps only from a module that holds the subject | A | running |
+| 31 | 180: where the steps of the real large gaps are lost (10 rows, a count) | the gaps | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
