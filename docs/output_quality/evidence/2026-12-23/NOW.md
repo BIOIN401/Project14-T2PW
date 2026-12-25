@@ -51,6 +51,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | STOPPED by a safety filter during a follow-up count, not to be retried. Nothing built. Before that: 1 right and new step with a gene among the candidates with a cached record, mark 4; 77 of 159 candidates never labelled, so the question is open. No gate makes a dashed Rhea step solid |
 | 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | building, on top of 170 |
 | 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | building |
+| 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | measuring |
+| 26 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | next. Recount first: the old sample (right one time in six) is older than the rules of Dec 23 and 24 |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -59,6 +61,10 @@ The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do
 dev24 went 250/290 to 250/297 on unchanged code because live runs of job 163 wrote new answers into the shared cache at 16:44 to 16:50 on Dec 24. Compare a new label only with a base replay made the same day, or pin the cache (`C:/t/slimfetch/j164rev/cut.py`). Labels up to j153: 250/290 and 123/300. Labels j164, j165, j165base: 250/297 and 122/300. Never mix the two.
 
 Plant rows can be replayed: all 100 saved plant rows run through the real run() on cached answers (`C:/t/slimfetch/j167rev/`: prep.py, prep2.py, all.sh, pdiff.py). 37 rows lack the last search loop reply, the same in both arms. Use it instead of a simulation on saved files.
+
+## Direction, 2026-12-25
+
+Angad: stop chasing small gains, go after the bigger leak. Order: the known list's own faults (176), then KEGG join steps (177). The search model is a bigger test and is with Angad. Paper fetching is not the lever: 10 of the 192 missed known steps in rows with papers are stated in those papers. Paper-only steps stay dashed. Source: a separate ranking made at 90dff15d, estimates from small hand checks, not proof.
 
 ## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
 
