@@ -18,7 +18,8 @@ the step and the organism has a gene for it (quote_confirm.one_reaction), so the
 called a neighbour gets none: scope.py and off_route.py would read the line as a pathway record, and a KEGG reaction names no pathway.
 
 Job 175: when a solid step in the same place already holds that reaction and all of this step's molecules, this step is that one again
-and joins it (``holder``), so one reaction is not solid twice.
+and joins it (``holder``), so one reaction is not solid twice. When the two steps' EC numbers
+share none, this step is another enzyme's: it neither joins nor gets the line.
 """
 from __future__ import annotations
 
@@ -109,6 +110,12 @@ def holder(pw: Pathway, r: Reaction, rid: str) -> Optional[Reaction]:
                  and all({p.ref for p in a} <= {p.ref for p in b} for a, b in ((r.inputs, x.inputs), (r.outputs, x.outputs)))), None)
 
 
+def other_enzyme(pw: Pathway, r: Reaction, x: Reaction) -> bool:
+    """Both steps have EC numbers, their own or their enzymes', and share none."""
+    a, b = ({*s.ec, *(e for i in s.enzymes if (p := pw.protein(i)) for e in p.ec)} for s in (r, x))
+    return bool(a and b and not a & b)
+
+
 def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
     """Give each solid paper step that one KEGG reaction confirms that record as `db` evidence. Returns what was added. A step whose
     lookup failed (``code`` None: KEGG did not even give the organism) goes to run["kegg_unchecked"], so the dashing says so."""
@@ -128,7 +135,11 @@ def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
             down(pw, "KEGG", e)
             pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so the check against KEGG could not be made.")
             continue
-        if rid and (twin := holder(pw, r, rid)):
+        twin = holder(pw, r, rid) if rid else None
+        if twin and other_enzyme(pw, r, twin):
+            pw.note(r.id, "info", f"KEGG reaction {rid} is no confirmation: {twin.id} holds it, and this step's enzyme is another one.")
+            added.append({"step": r.id, "reaction": rid, "why": why, "against": against, "refused_for": twin.id})
+        elif twin:
             pw.note(twin.id, "info", f"{r.id} was joined into this step: KEGG reaction {rid} is {r.id} too, and this step already holds it.")
             _absorb(pw, twin, r)
             added.append({"step": r.id, "reaction": rid, "why": why, "against": against, "joined_into": twin.id})

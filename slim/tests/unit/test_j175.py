@@ -1,6 +1,6 @@
 """Job 175: a paper step whose KEGG reaction another solid step already holds is that step again."""
-from t2pw_slim.lookup.quote_org import holder
-from t2pw_slim.model import Evidence, Participant, Pathway, Reaction
+from t2pw_slim.lookup.quote_org import holder, other_enzyme
+from t2pw_slim.model import Evidence, Participant, Pathway, Protein, Reaction
 
 
 def step(sid, inputs, outputs, **kw):
@@ -20,3 +20,11 @@ def test_holder():
     assert holder(pw, step("r1", ["a"], ["b"]), "R00002") is None
     full.status = "possible"
     assert holder(pw, step("r1", ["a"], ["b"]), "R00001") is None
+
+
+def test_other_enzyme():
+    pw = Pathway(name="x", organism="y", proteins=[Protein("p1", "e1", ec=["1.1.1.1"]), Protein("p2", "e2")])
+    held = step("r2", ["a"], ["b"], ec=["2.6.1.2"])
+    assert other_enzyme(pw, step("r1", ["a"], ["b"], enzymes=["p1"]), held)
+    assert not other_enzyme(pw, step("r1", ["a"], ["b"], enzymes=["p2"]), held)  # no EC to compare
+    assert not other_enzyme(pw, step("r1", ["a"], ["b"], enzymes=["p1"], ec=["2.6.1.2"]), held)
