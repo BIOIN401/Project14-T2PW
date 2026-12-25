@@ -47,5 +47,6 @@ The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do
 
 ## Rules in short
 
-Keep a change only if known steps rise or wrong ones fall, and no right step is lost without a reason. General code only. Sonnet codes, a fresh Opus reviews.
+Keep a change only if it adds more right steps than wrong ones, or removes wrong ones, and no right step is lost without a reason. Known steps are reported, never the only reason to keep or drop. General code only. Sonnet codes, a fresh Opus reviews.
+Coder prompt test, the next ten new jobs: odd numbers go to `slim-coder-old`, even to `slim-coder` (`PROMPT_TEST.md`).
 Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, and the check of why thin plant rows are thin.

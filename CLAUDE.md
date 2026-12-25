@@ -3,8 +3,10 @@
 **Goal (product owner, 2026-12-22).** A pathway name goes in. A pathway model, SBML and a drawing come out, running
 locally on Windows. A step counts when a paper or a database backs it for the species and it belongs to the pathway.
 Matching PathBank is no longer the target. The model keeps updating one working pathway file, with light checks on each
-addition. Report two scores with every change: **backed** (solid steps that hold up) and **covered** (known steps found).
-Judge every change by one test: does it find more real steps of this pathway without adding wrong ones?
+addition. Judge every change by one test: does it find more real steps of this pathway without adding wrong ones or losing
+right ones? Count steps gained and lost, each labelled from a record: right, real but another pathway, a repeat, wrong or
+unclear. Beside that, report **backed** (solid steps that hold up) and **covered** (known steps found). The known list comes
+mostly from PathBank, so covered is a ruler and not a gate: "0 known steps" alone never drops a change that adds right steps.
 
 We work only in `slim/`. The old package (`src/t2pw/`), the web-server track and the PWML sprint are
 closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recovery_sprint/`.
@@ -23,11 +25,19 @@ closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recover
 
 - Integration branch: `slim/loop` (from `slim/build-kdfkfd`, 2026-12-22). Each job: branch `slim/fetch-jNN`, worktree `C:/t/slimfetch/wtNN`,
   scratch `C:/t/slimfetch/jNN/` (brief `JOB.md`, record `RESULT.md`), review `C:/t/slimfetch/jNNrev/VERDICT.md`.
-- Each job gets one `slim-coder` (Sonnet) and one `slim-reviewer` (Opus). No swarms, no review loops, no
-  agents that wait or poll. Jobs that touch different files may run in parallel.
+- Up to four `slim-coder` (Sonnet) at once, on jobs that touch different files. Jobs on the same file run in order. Two fresh
+  `slim-reviewer` (Opus) share them, two jobs each, one verdict per job. A reviewer never directs the coder whose work it
+  judges: the main session dispatches both. No agents that wait or poll.
+- Before a coder starts, `JOB.md` holds the question from `NOW.md` it answers, one saved case that shows the fault, what
+  result would settle it as "no", and the pass mark. The pass mark is not changed after the result is seen.
+- Two jobs in a row that rest on the same assumption and build nothing: stop, write the assumption in `NOW.md` in one
+  sentence, and make the next job a test of it.
+- Dispatch prompts give the brief's path and what only you know. No praise, no "find every issue".
 - The main session creates the worktree, routes the review, merges, pushes, and records scores. It does not
   approve its own code. Merge only after the reviewer approves the diff and the unit tests pass on the result.
-- Weekly usage stop: 80%, a ceiling and not a target (two other repos share it). Report the reading with each job. Check `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row.
+- Weekly usage stop: 90%, a ceiling and not a target (two other repos share it). `C:/t/fast/row.sh` line 10 may still hold
+  an older, lower stop: set it to 90. Report the reading with each job. Check `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row.
+- A job that a safety filter stopped stays stopped. Do not retry it, reword it or move it to another model. Record it.
 - `git worktree remove` and `prune` are denied to Claude. Angad clears old worktrees.
 
 ## Code rules
@@ -49,6 +59,8 @@ closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recover
   `run_in_background`. Kill only exact PIDs your job created, never python by name.
 - Never open, print or copy `.env` or a key. Never commit `.env`, or the caches under `data/`, `out/`,
   `outputs/`, `tmp/` (tracked and always dirty). Stage files by name, never `git commit -a`.
+- KEGG requests follow the KEGG section of `C:/t/slimfetch/COMMON_LOOP.md`: one limit for the whole machine. No agent,
+  script or skill calls KEGG around it.
 - `.claude/hooks/guard.py` enforces part of this. It matches text, so a harmless command that names pytest or
   `python -` can be blocked: use Read, Grep or Write, and `git commit -F <file>`. Never route around a real block.
 
