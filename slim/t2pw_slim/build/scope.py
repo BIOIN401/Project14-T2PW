@@ -23,6 +23,7 @@ Job 121: a reaction with the same compounds in and out changes nothing: it is `p
 Job 164: so is one that keeps a molecule on both sides and does not turn another into another (``unchanged``).
 
 Job 126: dash_unconfirmed() is a separate rule, run after this one: a solid step no database confirms is `possible`.
+Job 168: a record held because the organism has no gene for it confirms nothing.
 
 Job 148 (product owner, 2026-12-24): join_neighbours() runs once, after both. A dashed step of a neighbouring KEGG map, with a gene
 of the organism, is solid when it makes or uses a main compound of a step that has the subject or this pathway's own record. One
@@ -86,6 +87,9 @@ def _shared(pw: Pathway, a: set[str], b: set[str]):
     return next((x for x in map(pw.compound, sorted(b)) if x.id in a or x.kegg in ids), None)
 
 
+NOGENE = re.compile(r" has no gene for (?:it|EC)\b")  # as lookup/kegg.py, kegg_split.py and llm/agent_ground.py write it
+FULLEC = re.compile(r"\b\d+\.\d+\.\d+\.n?\d+")
+NAMED = "has a gene of the organism, so it is only possible"  # lookup/reactome.py: none of the enzymes the record names
 GENERIC = re.compile(r"\)n|R(?![a-z])")  # a formula with a repeat unit or an R group: a polymer or a carrier
 
 
@@ -216,18 +220,26 @@ def mark(pw: Pathway) -> list[str]:
     return dashed
 
 
+def _no_gene(note: str) -> bool:
+    """The record was held for want of a gene. A gene check by EC needs a full number: with 1.2.1.- none was looked for, so that
+    note says nothing."""
+    return NAMED in note or bool(NOGENE.search(note) and FULLEC.search(note))
+
+
 def dash_unconfirmed(pw: Pathway) -> list[str]:
     """Product owner, 2026-12-23: a solid step with no database record and no Rhea match is `possible`. Run once, after the last
     mark(): inside it the search loop's turns would see these steps dashed, and a database step they link would fall with them.
     A summary step a database backs is shown again when a step it sums up is dashed here. Returns the dashed ids."""
     dashed = []
     for s in pw.reactions + pw.transports:
-        if s.status != "possible" and not getattr(s, "rhea", None) and not any(e.kind == "db" for e in s.evidence):
+        if s.status != "possible" and not getattr(s, "rhea", None) and not any(e.kind == "db" and not _no_gene(e.note or "") for e in s.evidence):
             s.status, s.unconfirmed = "possible", True
             dashed.append(s.id)
             names, missed = step_missed(pw, s.id)
             none = "" if set(names) - {"KEGG"} else " and no Rhea match"  # Rhea was not asked, so no answer of its is claimed
-            pw.note(s.id, "info", f"{missed}This step carries no database record{none}, so it is possible and left out of the SBML.")
+            said = ("Every database record on this step says the organism has no gene for it" if any(e.kind == "db" for e in s.evidence)
+                    else f"This step carries no database record{none}")
+            pw.note(s.id, "info", f"{missed}{said}, so it is possible and left out of the SBML.")
     for r in pw.reactions:
         if r.status != "possible" and (gone := [i for i in r.summary_of if i in dashed]):
             r.summary_of = []
