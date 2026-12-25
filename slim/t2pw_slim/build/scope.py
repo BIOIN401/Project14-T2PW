@@ -89,6 +89,7 @@ def _shared(pw: Pathway, a: set[str], b: set[str]):
 
 NOGENE = re.compile(r" has no gene for (?:it|EC)\b")  # as lookup/kegg.py, kegg_split.py and llm/agent_ground.py write it
 FULLEC = re.compile(r"\b\d+\.\d+\.\d+\.n?\d+")
+NAMED = "has a gene of the organism, so it is only possible"  # lookup/reactome.py: none of the enzymes the record names
 GENERIC = re.compile(r"\)n|R(?![a-z])")  # a formula with a repeat unit or an R group: a polymer or a carrier
 
 
@@ -220,8 +221,9 @@ def mark(pw: Pathway) -> list[str]:
 
 
 def _no_gene(note: str) -> bool:
-    """The record was held for want of a gene. With no full EC number (1.2.1.-) none was looked for, so that note says nothing."""
-    return bool(NOGENE.search(note) and FULLEC.search(note))
+    """The record was held for want of a gene. A gene check by EC needs a full number: with 1.2.1.- none was looked for, so that
+    note says nothing."""
+    return NAMED in note or bool(NOGENE.search(note) and FULLEC.search(note))
 
 
 def dash_unconfirmed(pw: Pathway) -> list[str]:
