@@ -52,7 +52,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | building, on top of 170 |
 | 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | building |
 | 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | measuring |
-| 26 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | next. Recount first: the old sample (right one time in six) is older than the rules of Dec 23 and 24 |
+| 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | next free coder |
+| 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | after 178. Recount first: the old sample (right one time in six) is older than the rules of Dec 23 and 24 |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -68,6 +69,23 @@ Angad: stop chasing small gains, go after the bigger leak. Order: the known list
 
 The bigger model test is off for now (relayed by the other session, 2026-12-25): not run, 0 spent.
 Owed when 176 is reviewed: what the merges of 164, 165 and 168 are worth, each with right steps gained and lost and the known steps gained on the corrected list, and the total. Say plainly if one is worth nothing. Right steps that are not on the list count too, in their own column.
+
+## Shape of the output: a measure we keep (`shape/shape.py`, 2026-12-25)
+
+Angad, 2026-12-25: small fixes are fine, but the larger general problems come first: places not missing, reactions connected and cohesive.
+Baseline, label j165 (before job 168), 103 open rows, 102 with a solid step. Per pathway in `shape/baseline_j165.csv`.
+
+| Measure, solid steps | Now |
+|---|---|
+| solid steps | 1,567 |
+| no place | 532 (34%); 13 pathways have none placed, 14 have all placed |
+| share no molecule with another solid step of the pathway | 66 (4%) |
+| pathways in one piece, 2 to 3 pieces, 4 or more | 59, 30, 13 |
+| pieces in all | 197; 90% of solid steps are in their pathway's biggest piece |
+| pieces when a molecule in another place (or with none) counts as another molecule, as in the SBML | 490 |
+
+Joined means a shared molecule that is no currency, by KEGG id or compound id. Currency on a side of its own counts, except water, H+, CO2, O2, ammonia, phosphate, diphosphate and peroxide.
+Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because of the rule that paper-only steps are dashed.
 
 ## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
 
