@@ -168,3 +168,37 @@ def test_the_whole_side_is_read_only_when_the_main_compounds_match_no_arrow():
     assert _verdict(pw, r, drawn, ecs, {})[0] == "opposite"
     both = {"R02017": drawn["R02017"] + [("irreversible", {"C00343"}, {"C00342"})]}  # a main-compound match is enough: ADP is not read
     assert _verdict(pw, r, both, ecs, {})[0] == "same"
+
+
+def test_a_loop_step_whose_note_names_no_map_reads_the_maps_of_its_record():
+    """Job 172. Literal KEGG record and KGML in the in-memory cache: a request past them raises, and nothing is fetched."""
+    from t2pw_slim.build.orient import orient
+    from t2pw_slim.llm.agent_ground import LOOP
+    from t2pw_slim.lookup.cache import Cache, CachedFetcher, request_key
+    from t2pw_slim.lookup.http import FetchError
+
+    class Shut:
+        def get_text(self, url, params=None):
+            raise FetchError("not cached")
+
+    def arrow(kind: str) -> str:
+        return f'<reaction id="1" name="rn:R01835" type="{kind}"><substrate id="2" name="cpd:C00280"/><product id="3" name="cpd:C03772"/></reaction>'
+
+    def run(maps: dict, ins: str = "c1") -> str:
+        cache = Cache(None)
+        record = "ENTRY       R01835\nEQUATION    C03772 + C00006 <=> C00080 + C00005 + C00280\nPATHWAY     " + \
+            "\n            ".join(f"rn{m}  x" for m in ["01100", *maps]) + "\n///\n"
+        for path, text in [("get/rn:R01835", record), *((f"get/rn{m}/kgml", arrow(k)) for m, k in maps.items() if k)]:
+            url = "https://rest.kegg.jp/" + path
+            cache.put(request_key("text", url, None), url, None, text, "2026-12-25")
+        cs = [Compound(id="c1", name="5beta-androstanedione", kegg="C03772"), Compound(id="c2", name="androstenedione", kegg="C00280")]
+        ev = [Evidence(kind="db", db="KEGG", accession="R01835", note=f"KEGG reaction R01835, {LOOP}: listed")]
+        r = Reaction(id="r1", inputs=[Participant(ins)], outputs=[Participant("c2" if ins == "c1" else "c1")], status="filled", evidence=ev)
+        orient(Pathway(name="x", organism="o", compounds=cs, reactions=[r]), CachedFetcher(Shut(), cache, "2026-12-25"))
+        return r.inputs[0].ref
+
+    assert run({"00140": "irreversible"}) == "c2"  # written as KEGG writes it, against the only arrow: turned (the global map 01100 is not read)
+    assert run({"00140": "irreversible", "00150": "reversible"}) == "c1"  # one of its maps draws it both ways
+    assert run({"00140": "irreversible", "01200": "reversible"}) == "c1"  # an overview map (012xx) counts like any other, only the global maps do not
+    assert run({"00140": "irreversible", "00150": ""}) == "c1"  # one of its maps cannot be read: not judged
+    assert run({"00140": "irreversible"}, ins="c2") == "c2"  # it runs as the arrow says

@@ -10,6 +10,8 @@ reaction (substrate -> product, ``irreversible``), which is the physiological di
 3. KEGG's map arrow (every irreversible arrow of the reactions that share the step's EC says the other way, none says the same way);
 4. KEGG's modules of the step's map, where every module that lists the reaction runs it one way: they speak where no irreversible arrow
    does (job 68: fatty acid elongation) and outrank arrows that say the opposite (job 78: sulfite reductase).
+A search loop step's note names no map (job 172, A167): its arrows are those of the maps its reaction's KEGG record lists, and a reaction that any of
+them draws both ways has none (rule 4 is silent: no module is the step's own). Written as KEGG's EQUATION writes it, only KEGG's writing gave its direction.
 A side made of currency alone (ammonia, CO2) is read with all its compounds (job 78: nitrite reductase). When the main compounds match no
 arrow, both sides are read with every compound but water and H+ (job 139: ribonucleotide reductase, thioredoxin beside ADP).
 A turned step swaps its inputs and outputs whole, so the cofactors go with it (NAD+ and NADH). Nothing is deleted, and a turn never makes a step
@@ -22,15 +24,17 @@ import dataclasses
 import re
 from typing import Any
 
+from ..llm.agent_ground import LOOP
 from ..lookup.http import FetchError
 from ..lookup.kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from ..lookup.kegg_split import GUARD
-from ..lookup.kegg_parse import _get, parse_module
+from ..lookup.kegg_parse import _get, equation, parse_flat, parse_module
 from ..lookup.kegg_solid import _kegg_ids, hub_ids
 
 RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
 EC_OF = re.compile(r"reaction (R\d{5}), EC ([\d.\-]+(?: [\d.\-]+)*)")
+OWN_MAP = re.compile(r"\brn(?!011)(\d{5})\b")  # a map a reaction's record lists; 011xx are the global maps, drawn nearly all both ways
 
 
 def parse_kgml(text: str, out: dict) -> dict:
@@ -66,6 +70,23 @@ def module_lines(f: Any, maps: set[str], pw: Any = None) -> dict[str, list[tuple
             if pw is not None:
                 pw.note("pathway", "warn", f"Orient: KEGG could not be reached for the modules of map {mp} ({e}), so they turned no step.")
     return out
+
+
+def _own(pw: Any, f: Any, r: Any, rids: Any) -> tuple[dict, bool]:
+    """(the one-way arrows of every map the records of ``rids`` list, whether the step runs as KEGG writes those reactions). A reaction
+    KEGG does not answer for costs this step only: it gets no arrow."""
+    ki, written, maps, out = _kegg_ids(pw, r.inputs)[1], True, set(), {}
+    try:
+        for rid in sorted(rids):
+            text = _get(f, "get/rn:" + rid)
+            maps |= set(OWN_MAP.findall(text))
+            written &= ki <= {c for e in parse_flat(text) for c, _ in equation(" ".join(e.get("EQUATION", [])))[0]}
+        for mp in sorted(maps):  # every map or none: a map not read could be the one that draws it both ways
+            parse_kgml(_get(f, f"get/rn{mp}/kgml"), out)
+    except FetchError as e:
+        pw.note("pathway", "warn", f"Orient: KEGG could not be reached ({e}), so step {r.id} was not turned.")
+        return {}, False
+    return {x: v for x, v in out.items() if x in rids and all(kind == "irreversible" for kind, _, _ in v)}, written
 
 
 def _cites(r: Any) -> dict[str, set[str]]:
@@ -187,7 +208,7 @@ def orient(pw: Any, f: Any) -> dict:
                 and not any("only possible" in (e.note or "") for e in ev) and any(_plain(e) for e in ev):
             cand[r.id] = ecs
     maps = {m for r in pw.reactions if r.id in cand for e in r.evidence for m in MAPNOTE.findall(e.note or "")}
-    if not cand or not maps:
+    if not cand:
         return out
     arrow, lines = arrows(f, maps, pw), module_lines(f, maps, pw)
     weak = set(pw.run.get("weak_direction", []))
@@ -196,7 +217,10 @@ def orient(pw: Any, f: Any) -> dict:
     chain = lambda xs: ({k for x in xs for k in _kegg_ids(pw, x.outputs)[1]} - skip, {k for x in xs for k in _kegg_ids(pw, x.inputs)[1]} - skip)  # noqa: E731
     base = [x for x in solid if x.id not in weak]
     for r in [x for x in pw.reactions if x.id in cand]:
-        verdict, drawn, who = _verdict(pw, r, arrow, cand[r.id], lines)
+        own, written, notes = arrow, r.id in weak, [e.note or "" for e in r.evidence]
+        if any(LOOP in n for n in notes) and not any(MAPNOTE.search(n) for n in notes):
+            own, written = _own(pw, f, r, cand[r.id])
+        verdict, drawn, who = _verdict(pw, r, own, cand[r.id], lines)
         if verdict != "opposite":
             out["agreed"] += [r.id] if verdict else []
             continue
@@ -206,8 +230,8 @@ def orient(pw: Any, f: Any) -> dict:
         if _blocked(pw, r, cand[r.id], lines):
             out["kept_by_chemistry"].append(r.id)
             continue
-        keep, fits_turned = _keep("possible" if r.id in weak else r.status, left, right, made, eaten, s_made, s_eaten)
-        if keep and r.id not in weak:  # job 119: the route vouches for no direction that only KEGG's writing gave
+        keep, fits_turned = _keep("possible" if written else r.status, left, right, made, eaten, s_made, s_eaten)
+        if keep and not written:  # job 119: the route vouches for no direction that only KEGG's writing gave
             out["kept_by_route"].append(r.id)  # the route outranks the map arrow; a solid step is turned only when a stated step asks for it alone
             continue
         names = lambda parts: " + ".join(c.name for p in parts if (c := pw.compound(p.ref)))  # noqa: E731

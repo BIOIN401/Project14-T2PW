@@ -51,6 +51,13 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | STOPPED by a safety filter during a follow-up count, not to be retried. Nothing built. Before that: 1 right and new step with a gene among the candidates with a cached record, mark 4; 77 of 159 candidates never labelled, so the question is open. No gate makes a dashed Rhea step solid |
 | 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | building, on top of 170 |
 | 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | building |
+| 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | measuring |
+| 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | next free coder |
+| 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | building. Count done (coder's labels, not reviewed): 332 dashed join steps. Test "both ends on solid steps, organism gene, KEGG arrow agrees" passes 30: 22 right or neighbour, 4 shortcut or repeat, 1 loose, 3 unclear, 0 wrong; 8 of 203 rows better, 0 worse. A wider test (98 steps) was written after the labels were seen and stays out |
+| 28 | 172: a search loop step is checked against its own maps' arrows | B | MERGED e2338702. 7 solid steps that ran backwards now run right (steroids, androgens, selenium), 1 right gained, 1 turned step unclear, 0 lost; pieces 197 to 197, 622 tests |
+| 29 | 174: job 170 with scope rules H and M | A | NOT merged. Ergosterol 8 right and in one piece, but 7 loose or other pathway and 5 repeats: mark not met. H and M are safe but gain nothing alone, held for 179 |
+| 30 | 179: job 170 repaired, steps only from a module that holds the subject | A | running |
+| 31 | 180: where the steps of the real large gaps are lost (10 rows, a count) | the gaps | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -59,6 +66,57 @@ The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do
 dev24 went 250/290 to 250/297 on unchanged code because live runs of job 163 wrote new answers into the shared cache at 16:44 to 16:50 on Dec 24. Compare a new label only with a base replay made the same day, or pin the cache (`C:/t/slimfetch/j164rev/cut.py`). Labels up to j153: 250/290 and 123/300. Labels j164, j165, j165base: 250/297 and 122/300. Never mix the two.
 
 Plant rows can be replayed: all 100 saved plant rows run through the real run() on cached answers (`C:/t/slimfetch/j167rev/`: prep.py, prep2.py, all.sh, pdiff.py). 37 rows lack the last search loop reply, the same in both arms. Use it instead of a simulation on saved files.
+
+## Direction, 2026-12-25
+
+Angad: stop chasing small gains, go after the bigger leak. Order: the known list's own faults (176), then KEGG join steps (177). The search model is a bigger test and is with Angad. Paper fetching is not the lever: 10 of the 192 missed known steps in rows with papers are stated in those papers. Paper-only steps stay dashed. Source: a separate ranking made at 90dff15d, estimates from small hand checks, not proof.
+
+The bigger model test is off for now (relayed by the other session, 2026-12-25): not run, 0 spent.
+Owed when 176 is reviewed: what the merges of 164, 165 and 168 are worth, each with right steps gained and lost and the known steps gained on the corrected list, and the total. Say plainly if one is worth nothing. Right steps that are not on the list count too, in their own column.
+
+## Shape of the output: a measure we keep (`shape/shape.py`, 2026-12-25)
+
+Angad, 2026-12-25: small fixes are fine, but the larger general problems come first: places not missing, reactions connected and cohesive.
+Baseline, label j165 (before job 168), 103 open rows, 102 with a solid step. Per pathway in `shape/baseline_j165.csv`.
+
+| Measure, solid steps | Now |
+|---|---|
+| solid steps | 1,567 |
+| no place | 532 (34%); 13 pathways have none placed, 14 have all placed |
+| share no molecule with another solid step of the pathway | 66 (4%) |
+| pathways in one piece, 2 to 3 pieces, 4 or more | 59, 30, 13 |
+| pieces in all | 197; 90% of solid steps are in their pathway's biggest piece |
+| pieces when a molecule in another place (or with none) counts as another molecule, as in the SBML | 490 |
+
+Joined means a shared molecule that is no currency, by KEGG id or compound id. Currency on a side of its own counts, except water, H+, CO2, O2, ammonia, phosphate, diphosphate and peroxide.
+Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because of the rule that paper-only steps are dashed.
+
+## Target and largest gap (Angad, 2026-12-25)
+
+Ruling: we do not need every reaction. A pathway should have no large gap, have everything present, and be connected. Detail inside a reaction is for later. A simpler form of a stage passes, a missing stage fails.
+So a job is judged first by the largest gap and by connection (and places), then by right steps gained and lost. Known steps are only a ruler. Do not split steps or add side reactions to raise a count.
+
+Also Angad, 2026-12-25:
+- Clear, connected and understandable beats finely split. Joining over-split steps into one correct reaction is an improvement, as long as nothing real disappears and the chain stays whole. This replaces the Dec 13 instruction to flesh out every step.
+- Detail follows the sources. Where papers and databases hold it, take it. Where they do not, the pathway is as complete as it can be: a stage with no paper and no database record behind it is not our miss.
+Gate for every job that changes output: largest gap, pieces, steps with no place, and how many of the real stages are present, always together and per pathway. A pathway with no gap and almost nothing in it fails on its stages.
+
+Largest gap: the longest chain of known steps in a row with nothing solid of ours in them (`shape/gap.py`, per pathway in `shape/gap_baseline.csv`; 100 open rows, 12 of them from the live runs of job 165).
+
+| Largest gap, in steps | Pathways |
+|---|---|
+| 0 | 16 |
+| 1 or 2 | 56 |
+| 3 or 4 | 16 |
+| 5 or more | 12 |
+
+Corrected 2026-12-25: the first table (12, 58, 14, 16) came from a fault in `gap.py`, found by job 177. Chains were bridged over missing steps only, so finding a step could lengthen the gap. 13 pathways changed, all to a smaller gap.
+
+First read of the 16 that had 5 or more in the first table (dev24_118 is now 1; pb36_23, fresh24_207 and fresh24_215 are now 4), beside our own steps (main session, equations only, not reviewed):
+- Mostly there under other or broader names, so no real gap or a smaller one: fresh24_222 ubiquinone (polyprenyl for hexaprenyl), fresh24_223 cardiolipin, pb36_18 fatty acids (on the carrier protein), part of fresh24_207 phospholipids.
+- The gap is another pathway the list pads in: dev24_113 and dev24_118 (glycolysis after the last own step), pb36_23 (the visual cycle).
+- Real: dev24_122 (chain growth past C18), dev24_120 (LPS core sugars), set32_s_omega3 (both chains past the first step), fresh24_221 xylitol (the pathway itself is missing), pb36_21 (amino sugars to sialic acid), fresh24_213 (stops at the second step), dev24_114, pb36_32 (the start of biotin), fresh24_215 in part.
+Limits: the gap needs a known list, faults included until 176 is in; a gap at the start or end counts like one inside; names decide a match.
 
 ## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
 
