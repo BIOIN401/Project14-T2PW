@@ -199,5 +199,6 @@ def test_a_loop_step_whose_note_names_no_map_reads_the_maps_of_its_record():
 
     assert run({"00140": "irreversible"}) == "c2"  # written as KEGG writes it, against the only arrow: turned (the global map 01100 is not read)
     assert run({"00140": "irreversible", "00150": "reversible"}) == "c1"  # one of its maps draws it both ways
+    assert run({"00140": "irreversible", "01200": "reversible"}) == "c1"  # an overview map (012xx) counts like any other, only the global maps do not
     assert run({"00140": "irreversible", "00150": ""}) == "c1"  # one of its maps cannot be read: not judged
     assert run({"00140": "irreversible"}, ins="c2") == "c2"  # it runs as the arrow says

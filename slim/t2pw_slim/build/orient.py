@@ -34,7 +34,7 @@ from ..lookup.kegg_solid import _kegg_ids, hub_ids
 RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
 EC_OF = re.compile(r"reaction (R\d{5}), EC ([\d.\-]+(?: [\d.\-]+)*)")
-OWN_MAP = re.compile(r"\brn(?!01)(\d{5})\b")  # a map a reaction's record lists; 01xxx are the global and overview maps
+OWN_MAP = re.compile(r"\brn(?!011)(\d{5})\b")  # a map a reaction's record lists; 011xx are the global maps, drawn nearly all both ways
 
 
 def parse_kgml(text: str, out: dict) -> dict:
