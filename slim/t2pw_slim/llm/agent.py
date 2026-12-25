@@ -13,6 +13,8 @@ Merger, so a step the pathway already has gains evidence and is not added twice;
 
 Job 87: steps join after each reply, so the model sees one working pathway, also written to <run>/pathway.json. The pathway is
 rebuilt each time from the one the loop found plus every step proposed so far, so a later, better source just raises its step.
+
+Job 165: with a paper and no database step the loop then runs once more with neither (llm/agent_free.py), and those steps join too.
 """
 from __future__ import annotations
 
@@ -29,6 +31,7 @@ from ..build.scope import GO, LOOP, mark, restore
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
 from ..run import _scrub
+from .agent_free import blank, joined, search_alone, wanted
 from .agent_ground import Verdict, copy_of_solid, ground, split_amounts
 from .agent_memory import Memory, is_empty, key_of
 from .agent_pick import pick_up
@@ -94,6 +97,7 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     tools = Tools(pw, f, settings)
     items: list[tuple[Step, Verdict, str]] = []
     base = copy.deepcopy(pw)  # the pathway as the loop found it; the loop's own notes go here
+    alone = (blank(pw), copy.deepcopy(st)) if wanted(pw, papers) else None  # job 165, asked before the loop adds to both
     merge = lambda: _merge(pw, base, items, tools, papers, run_dir, st, settings)  # noqa: E731
     try:
         _loop(pw, base, llm, settings, tools, path, st, items, merge, fresh, time.monotonic())
@@ -105,6 +109,9 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
                 st["picked"] = len(got)
             except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
                 base.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
+            if alone:  # job 165: the loop without the paper, after the run's own calls are over
+                solid = any(r.status != "possible" or r.scoped for r in pw.reactions)
+                items[:] = joined(items, search_alone(*alone, st, base, tools, f, llm, settings, run_dir, fresh, solid))
             merge()
             restore(pw)  # the lookups and database checks must see each step's own status; run.py judges again after them
         finally:

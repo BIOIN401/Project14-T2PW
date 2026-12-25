@@ -64,6 +64,15 @@ def search_names(target: str, names: list[str], cap: int) -> list[str]:
     return out[:cap]
 
 
+def adds_search(name: str, names: list[str], found: bool = False, framed: bool = False) -> bool:
+    """The target names are worth their own query unless they are the whole name again: the name "x biosynthesis" never searches "x".
+    Job 165: when the bare target is the only extra name, it is searched only when the name search returned no candidate
+    (``found``) and there is no database frame (``framed``)."""
+    if not names or names == [" ".join(name.split()).casefold()]:
+        return False
+    return names != [target_of(name)] or not (found or framed)
+
+
 def names_in(text: str, names: list[str]) -> list[str]:
     """The names that appear in the text as whole words, case-folded."""
     t = f" {_norm(text)} "
