@@ -43,11 +43,12 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | merged `7261cc11`. Right steps gained 2 (plant rows g_68 R01127, h_164 R00948), lost 0, wrong 0. Known steps 0. The review also found why dev24 moved: see Baseline |
 | 15 | 166: where do the 121 never extracted steps with a KEGG gene sit? | A | measured, nothing to build: 39 rows, most on maps of other pathways that the known list pads in (glycolysis, tRNA charging, pentose phosphate). 18 of the 39 rows read no KEGG module or map. The one new rule for finding a map (the name's word inside a title's word) matches 6 names: right for 1, two lactose names reach the galactose map by accident of spelling, wrong for 3 (A161) |
 | 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | building |
-| 17 | 168: a step stays solid on a record that says the organism has no gene | B, wrong steps | in review. By its own count 5 steps dashed over 236 files, 4 wrong and 1 right |
-| 18 | 169: can a gate rule open the second loop on the plant rows of 165? | A | measured, not built as briefed, open. No rule opened all 6 rows inside its limit; the reviewer found one it did not try: no frame and no database step holds the target, 7 new open rows |
+| 17 | 168: a step stays solid on a record that says the organism has no gene | B, wrong steps | MERGED ed7a308c. 5 wrong steps dashed, 2 right ones (g_24 r2, h_134 r1), nothing gained |
+| 18 | 169: can a gate rule open the second loop on the plant rows of 165? | A | closed, not built. It rested on what 171 tested, and that failed |
 | 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | building |
-| 20 | 171: does the second loop bring the lost steps back at all? | A | 6 plant rows live, 0.017: 3 of 6 lost steps back, exactly the mark, one run. Right or wrong is with a reviewer. The 6 open rows are not run, so the 12 row mark is open |
+| 20 | 171: does the second loop bring the lost steps back at all? | A | assumption FAILED: the loop itself brings back 2 of 6, not 3 (the reviewer reran the 6 rows with it switched off; R00259 is solid without it). It made 8 steps solid: 4 right, 2 other pathway but joined, 2 repeats, 0 wrong. No gate rule is built. Two of the missing steps were listed by a tool and never written down: job 173 |
 | 21 | 172: a search loop step is never checked against KEGG one-way arrows (A167) | B, wrong steps | building |
+| 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | building |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 

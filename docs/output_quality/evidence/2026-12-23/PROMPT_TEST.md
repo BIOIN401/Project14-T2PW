@@ -10,6 +10,8 @@ ones? Use the jobs that run anyway.
 
 | Job | Coder file | First verdict | HIGH findings | Right steps lost that the coder did not report | Coder tokens |
 |---|---|---|---|---|---|
+| 168 | new | approve | 0 | 1 (h_134 r1, in a live run made after its report) | 249k |
+| 169 (count, no code) | old | approve, with conditions | 0 | 0 | 203k |
 
 Set before the first job, not changed after:
 
