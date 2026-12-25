@@ -42,13 +42,13 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 14 | 165: job 159 made safe: with no database steps, the paper adds to the no-paper pathway | A | MERGED ef885cc7. Live, 12 rows with no database step: solid 62 to 95; 17 right, 4 other pathway but joined, 1 loose, 8 repeats, 3 wrong, 0 lost. The 33 plant rows alone gained 9 and lost 10 on the direct route: that part is job 171. Cost 0.137, of it 0.063 for the second loop |
 | 13 | 164: three small faults from the review of 159 (route step dropped, "light" read as H+, same molecule on both sides) | B | merged `7261cc11`. Right steps gained 2 (plant rows g_68 R01127, h_164 R00948), lost 0, wrong 0. Known steps 0. The review also found why dev24 moved: see Baseline |
 | 15 | 166: where do the 121 never extracted steps with a KEGG gene sit? | A | measured, nothing to build: 39 rows, most on maps of other pathways that the known list pads in (glycolysis, tRNA charging, pentose phosphate). 18 of the 39 rows read no KEGG module or map. The one new rule for finding a map (the name's word inside a title's word) matches 6 names: right for 1, two lactose names reach the galactose map by accident of spelling, wrong for 3 (A161) |
-| 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | building |
+| 16 | 167: ids by written-out name (160) and lookup by molecules (158), together | B | in review. By its own count 9 right steps where the mark asks 10, 1 wrong, 1 unclear, 0 lost; 7 of the 9 are simulated |
 | 17 | 168: a step stays solid on a record that says the organism has no gene | B, wrong steps | MERGED ed7a308c. 5 wrong steps dashed, 2 right ones (g_24 r2, h_134 r1), nothing gained |
 | 18 | 169: can a gate rule open the second loop on the plant rows of 165? | A | closed, not built. It rested on what 171 tested, and that failed |
-| 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | building |
+| 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | built, being scored. 3 right steps on one plant row; 13 rows need KEGG answers that are not cached, live requests allowed for them (at most 600) |
 | 20 | 171: does the second loop bring the lost steps back at all? | A | assumption FAILED: the loop itself brings back 2 of 6, not 3 (the reviewer reran the 6 rows with it switched off; R00259 is solid without it). It made 8 steps solid: 4 right, 2 other pathway but joined, 2 repeats, 0 wrong. No gate rule is built. Two of the missing steps were listed by a tool and never written down: job 173 |
 | 21 | 172: a search loop step is never checked against KEGG one-way arrows (A167) | B, wrong steps | building |
-| 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | building |
+| 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | STOPPED by a safety filter during a follow-up count, not to be retried. Nothing built. Before that: 1 right and new step with a gene among the candidates with a cached record, mark 4; 77 of 159 candidates never labelled, so the question is open. No gate makes a dashed Rhea step solid |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -72,4 +72,4 @@ dev24 went 250/290 to 250/297 on unchanged code because live runs of job 163 wro
 
 Keep a change only if it adds more right steps than wrong ones, or removes wrong ones, and no right step is lost without a reason. Known steps are reported, never the only reason to keep or drop. General code only. Sonnet codes, a fresh Opus reviews.
 Coder prompt test, the next ten new jobs: odd numbers go to `slim-coder-old`, even to `slim-coder` (`PROMPT_TEST.md`).
-Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, and the check of why thin plant rows are thin.
+Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, 173, and the check of why thin plant rows are thin.
