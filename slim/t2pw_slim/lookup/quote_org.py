@@ -16,13 +16,17 @@ Transports and summary steps are not looked at.
 Job 129 (``kegg_lines``, after the check above): a solid paper step with no database record gets one KEGG line when one KEGG reaction is
 the step and the organism has a gene for it (quote_confirm.one_reaction), so the job 126 rule (build/scope.py) keeps it. A step the model
 called a neighbour gets none: scope.py and off_route.py would read the line as a pathway record, and a KEGG reaction names no pathway.
+
+Job 175: when a solid step in the same place already holds that reaction and all of this step's molecules, this step is that one again
+and joins it (``holder``), so one reaction is not solid twice.
 """
 from __future__ import annotations
 
 import dataclasses
 from typing import Any, Optional
 
-from ..model import Evidence, Pathway
+from ..build.rejoin import _absorb, _place_ok
+from ..model import Evidence, Pathway, Reaction
 from .http import FetchError
 from .kegg import organism_code
 from .quote_confirm import confirm, one_reaction
@@ -98,12 +102,19 @@ def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
     return out
 
 
+def holder(pw: Pathway, r: Reaction, rid: str) -> Optional[Reaction]:
+    """The solid step that ``r`` is a second copy of: it holds KEGG reaction ``rid``, its place fits, and each side of ``r`` is in the same side of it."""
+    return next((x for x in pw.reactions if x is not r and x.status != "possible" and not x.summary_of
+                 and any(e.db == "KEGG" and e.accession == rid for e in x.evidence) and (_place_ok(r.place, x.place) or _place_ok(x.place, r.place))
+                 and all({p.ref for p in a} <= {p.ref for p in b} for a, b in ((r.inputs, x.inputs), (r.outputs, x.outputs)))), None)
+
+
 def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
     """Give each solid paper step that one KEGG reaction confirms that record as `db` evidence. Returns what was added. A step whose
     lookup failed (``code`` None: KEGG did not even give the organism) goes to run["kegg_unchecked"], so the dashing says so."""
     added = []
     unchecked = pw.run["kegg_unchecked"] = []
-    for r in pw.reactions:
+    for r in list(pw.reactions):
         kinds = {e.kind for e in r.evidence}
         if r.status == "possible" or r.summary_of or r.rhea or r.scope == "neighbour" or "db" in kinds or "paper" not in kinds:
             continue
@@ -117,7 +128,11 @@ def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
             down(pw, "KEGG", e)
             pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so the check against KEGG could not be made.")
             continue
-        if rid:
+        if rid and (twin := holder(pw, r, rid)):
+            pw.note(twin.id, "info", f"{r.id} was joined into this step: KEGG reaction {rid} is {r.id} too, and this step already holds it.")
+            _absorb(pw, twin, r)
+            added.append({"step": r.id, "reaction": rid, "why": why, "against": against, "joined_into": twin.id})
+        elif rid:
             text = f"KEGG reaction {rid} has this paper step's main compounds on its two sides, and {why}. " + (
                 "KEGG writes it the other way round from this step: the record can only be read against its written direction." if against
                 else "KEGG writes it this way round, which does not show the direction.")
