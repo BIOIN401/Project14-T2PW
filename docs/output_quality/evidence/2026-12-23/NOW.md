@@ -87,6 +87,26 @@ Baseline, label j165 (before job 168), 103 open rows, 102 with a solid step. Per
 Joined means a shared molecule that is no currency, by KEGG id or compound id. Currency on a side of its own counts, except water, H+, CO2, O2, ammonia, phosphate, diphosphate and peroxide.
 Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because of the rule that paper-only steps are dashed.
 
+## Target and largest gap (Angad, 2026-12-25)
+
+Ruling: we do not need every reaction. A pathway should have no large gap, have everything present, and be connected. Detail inside a reaction is for later. A simpler form of a stage passes, a missing stage fails.
+So a job is judged first by the largest gap and by connection (and places), then by right steps gained and lost. Known steps are only a ruler. Do not split steps or add side reactions to raise a count.
+
+Largest gap: the longest chain of known steps in a row with nothing solid of ours in them (`shape/gap.py`, per pathway in `shape/gap_baseline.csv`; 100 open rows, 12 of them from the live runs of job 165).
+
+| Largest gap, in steps | Pathways |
+|---|---|
+| 0 | 12 |
+| 1 or 2 | 58 |
+| 3 or 4 | 14 |
+| 5 or more | 16 |
+
+First read of the 16 of 5 or more, beside our own steps (main session, equations only, not reviewed):
+- Mostly there under other or broader names, so no real gap or a smaller one: fresh24_222 ubiquinone (polyprenyl for hexaprenyl), fresh24_223 cardiolipin, pb36_18 fatty acids (on the carrier protein), part of fresh24_207 phospholipids.
+- The gap is another pathway the list pads in: dev24_113 and dev24_118 (glycolysis after the last own step), pb36_23 (the visual cycle).
+- Real: dev24_122 (chain growth past C18), dev24_120 (LPS core sugars), set32_s_omega3 (both chains past the first step), fresh24_221 xylitol (the pathway itself is missing), pb36_21 (amino sugars to sialic acid), fresh24_213 (stops at the second step), dev24_114, pb36_32 (the start of biotin), fresh24_215 in part.
+Limits: the gap needs a known list, faults included until 176 is in; a gap at the start or end counts like one inside; names decide a match.
+
 ## Second look at jobs not built for 0 known steps (right steps gained and lost, 2026-12-25)
 
 | Job | Right against wrong, from its own record | Now |
