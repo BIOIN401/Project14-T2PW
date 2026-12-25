@@ -110,7 +110,8 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
             except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
                 base.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
             if alone:  # job 165: the loop without the paper, after the run's own calls are over
-                items[:] = joined(items, search_alone(*alone, st, base, tools, f, llm, settings, run_dir, fresh))
+                solid = any(r.status != "possible" or r.scoped for r in pw.reactions)
+                items[:] = joined(items, search_alone(*alone, st, base, tools, f, llm, settings, run_dir, fresh, solid))
             merge()
             restore(pw)  # the lookups and database checks must see each step's own status; run.py judges again after them
         finally:
