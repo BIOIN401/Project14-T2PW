@@ -53,7 +53,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | building |
 | 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | measuring |
 | 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | next free coder |
-| 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | after 178. Recount first: the old sample (right one time in six) is older than the rules of Dec 23 and 24 |
+| 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | building. Count done (coder's labels, not reviewed): 332 dashed join steps. Test "both ends on solid steps, organism gene, KEGG arrow agrees" passes 30: 22 right or neighbour, 4 shortcut or repeat, 1 loose, 3 unclear, 0 wrong; 8 of 203 rows better, 0 worse. A wider test (98 steps) was written after the labels were seen and stays out |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -101,12 +101,14 @@ Largest gap: the longest chain of known steps in a row with nothing solid of our
 
 | Largest gap, in steps | Pathways |
 |---|---|
-| 0 | 12 |
-| 1 or 2 | 58 |
-| 3 or 4 | 14 |
-| 5 or more | 16 |
+| 0 | 16 |
+| 1 or 2 | 56 |
+| 3 or 4 | 16 |
+| 5 or more | 12 |
 
-First read of the 16 of 5 or more, beside our own steps (main session, equations only, not reviewed):
+Corrected 2026-12-25: the first table (12, 58, 14, 16) came from a fault in `gap.py`, found by job 177. Chains were bridged over missing steps only, so finding a step could lengthen the gap. 13 pathways changed, all to a smaller gap.
+
+First read of the 16 that had 5 or more in the first table (dev24_118 is now 1; pb36_23, fresh24_207 and fresh24_215 are now 4), beside our own steps (main session, equations only, not reviewed):
 - Mostly there under other or broader names, so no real gap or a smaller one: fresh24_222 ubiquinone (polyprenyl for hexaprenyl), fresh24_223 cardiolipin, pb36_18 fatty acids (on the carrier protein), part of fresh24_207 phospholipids.
 - The gap is another pathway the list pads in: dev24_113 and dev24_118 (glycolysis after the last own step), pb36_23 (the visual cycle).
 - Real: dev24_122 (chain growth past C18), dev24_120 (LPS core sugars), set32_s_omega3 (both chains past the first step), fresh24_221 xylitol (the pathway itself is missing), pb36_21 (amino sugars to sialic acid), fresh24_213 (stops at the second step), dev24_114, pb36_32 (the start of biotin), fresh24_215 in part.
