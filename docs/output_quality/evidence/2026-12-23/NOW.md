@@ -92,6 +92,11 @@ Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because
 Ruling: we do not need every reaction. A pathway should have no large gap, have everything present, and be connected. Detail inside a reaction is for later. A simpler form of a stage passes, a missing stage fails.
 So a job is judged first by the largest gap and by connection (and places), then by right steps gained and lost. Known steps are only a ruler. Do not split steps or add side reactions to raise a count.
 
+Also Angad, 2026-12-25:
+- Clear, connected and understandable beats finely split. Joining over-split steps into one correct reaction is an improvement, as long as nothing real disappears and the chain stays whole. This replaces the Dec 13 instruction to flesh out every step.
+- Detail follows the sources. Where papers and databases hold it, take it. Where they do not, the pathway is as complete as it can be: a stage with no paper and no database record behind it is not our miss.
+Gate for every job that changes output: largest gap, pieces, steps with no place, and how many of the real stages are present, always together and per pathway. A pathway with no gap and almost nothing in it fails on its stages.
+
 Largest gap: the longest chain of known steps in a row with nothing solid of ours in them (`shape/gap.py`, per pathway in `shape/gap_baseline.csv`; 100 open rows, 12 of them from the live runs of job 165).
 
 | Largest gap, in steps | Pathways |
