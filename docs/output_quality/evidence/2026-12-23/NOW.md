@@ -66,9 +66,9 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 37 | 186: the own KEGG map is not recognised when KEGG calls it "X metabolism" | the gaps | CLOSED, nothing built. 4 rows have such a map (63 steps). Best rule: 9 right, 4 repeats, and only biotin gains (mark: 3 rows). Labels not reviewed |
 | 38 | 187: one reaction solid twice (rest of A170) | clearness | running |
 | 39 | 188: a place we hold from a record is lost (reviewed entry tied, Rhea id comes late, Reactome place dropped on a join) | the output itself | running |
-| 40 | 189 (TOP): why the gap filler already in the code searched nothing on 85 of 103 open rows, then repair it | the gaps | running. Part 1 is the cause only, no code change. The pass mark for part 2 is in its brief, set before part 1 was seen |
+| 40 | 189 (TOP): why the gap filler already in the code searched nothing on 85 of 103 open rows, then repair it | the gaps | PART 1 DONE, in review; nothing built. Cause: the filler only knows a break on one route to one molecule named like the pathway, and it runs before the search loop. 85 rows: 18 had no solid step yet when it ran, 29 have a name with no single target, 10 have the target under another name or not in the file yet, 28 counted the target as reached (8 of them because it is the first step's input). A general repair picks a gap on 60 of 62 rows, but 29 of 158 picks touch a known step we lack (lower bound, mark 80%). Where it did search, 18 rows and 50 searches gave 1 step. The review labels 40 picks from records before the mark is read |
 | 41 | 190: show every recorded place of a step, marked as recorded | the output itself | brief written, waits for 178 and 188 (same files) |
-| 42 | 191: the place of a step from the enzyme in the Reactome record it cites (39 unplaced steps, found by the review of 178) | the output itself | brief written, waits for a free slot |
+| 42 | 191: the place of a step from the enzyme in the Reactome record it cites (39 unplaced steps, found by the review of 178) | the output itself | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
