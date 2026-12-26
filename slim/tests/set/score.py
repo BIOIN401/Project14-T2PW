@@ -112,7 +112,9 @@ CO_PRODUCT = {"formaldehyde", "hydrogenperoxide", "h2o2", "isopentenylpyrophosph
 CO_SUBSTRATE = {"2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "glutamate", "reducedflavoprotein", "oxidizedflavoprotein",
                 "CHEBI:30915", "CHEBI:16810", "C00026", "PW_C000134", "PW_C108873", "CHEBI:16015", "CHEBI:29985", "C00025",
                 "PW_C000095", "PW_C108875", "PW_C002919", "PW_C002016"}
-ATP = {"atp", "adenosine triphosphate"}
+# water and H+ alone never make a step the reverse of another
+WATER = {"water", "h2o", "h", "h+", "proton", "hydrogenion", "CHEBI:15377", "C00001", "PW_C001420", "CHEBI:15378", "C00080"}
+NTP = {"atp", "adenosine triphosphate", "utp", "uridine triphosphate", "ctp", "cytidine triphosphate"}
 LABEL = re.compile(r"\(\s*(?:[^()]*\s)?\d+:\d+[^()]*\)\s*$")  # "(24:5 n-3)": carbon:double bonds and n-3 / n-6 stay
 LOCANTS = re.compile(r"^\d+(?:,\d+)+-")  # what is left of "cis-8,11,14,17-" once cis- is gone
 
@@ -142,9 +144,14 @@ LOCANT_LIST = re.compile(r"(?<![\w'])\d+'?(?:,\d+'?)+(?=-)")  # "3,5,3'-" is "3,
 
 
 def form(name: str) -> str:
-    """One form of a name, for the loose pass: no leading article, locants sorted, the carrier protein written "acp", and an
-    acyl group on it named as its acid ("Butyryl-[acp]" is butyrate: the same step with the acid on the carrier)."""
+    """One form of a name, for the loose pass: no leading article or chain-length word, locants sorted, "(3R)-" written "3-",
+    no "sn-" or "1-O-", glycerol phosphates written glycero-, the carrier protein written "acp", and an acyl group on it
+    named as its acid ("Butyryl-[acp]" is butyrate: the same step with the acid on the carrier)."""
     s = re.sub(r"(?i)^an? ", "", (name or "").strip())
+    s = re.sub(r"(?i)\b(?:very[- ])?(?:short|medium|long)[- ]chain |\bfatty (?=acyl)", "", s)
+    s = re.sub(r"\((\d+)[RSrs]\)-(?!\d)", r"\1-", s)
+    s = re.sub(r"(?<![A-Za-z])sn-|(?<=\d-)O-", "", s)
+    s = re.sub(r"(?i)glycerol(?=[- ]\d[- ]phosph)", "glycero", s)
     s = re.sub(r"(?i)acyl[- ]carrier[- ]protein", "acp", s)
     s = re.sub(r"(?i)yl-[\[(]?acp[\])]?$", "ate", s)
     return LOCANT_LIST.sub(lambda m: ",".join(sorted(m[0].split(","), key=lambda x: (int(x.rstrip("'")), x))), s)
@@ -159,7 +166,9 @@ LIPID_CLASS = {"mg": ("monoacylglycerol", "1-acylglycerol"), "dg": ("diacylglyce
                "pg": ("phosphatidylglycerol",), "cl": ("cardiolipin",), "cdp-dg": ("cdp-diacylglycerol",),
                "sm": ("sphingomyelin",), "ce": ("cholesterol ester",), "lysopa": ("lysophosphatidate",),
                "lysopc": ("lysophosphatidylcholine",), "lysope": ("lysophosphatidylethanolamine",)}
-ACYL_COA = ("acyl-coa", "fatty acyl-coa", "long-chain acyl-coa", "long-chain fatty acyl-coa")
+# a fatty acyl-CoA is a member of acyl-CoA; a chain stem gives way to "acyl" and keeps what stands before it (3-oxo-)
+FATTY_COA = re.compile(r"(?i)(?:oyl|(?<!mal)onyl)-coa$")
+STEM = re.compile(r"(?i)(?:but|hex|oct|dec|dodec|tetradec|hexadec|octadec|eicos|docos|tetracos|hexacos)anoyl(?=-coa$)")
 
 
 def classes(name: str) -> list[str]:
@@ -167,7 +176,9 @@ def classes(name: str) -> list[str]:
     out = [PRENYL.sub("polyprenyl", name)] if PRENYL.search(name) else []
     m = LIPID.match(name.strip())
     out += LIPID_CLASS[m[1].lower()] if m else []
-    return out + list(ACYL_COA) if re.search(r"(?i)oyl-coa$", name.strip()) else out
+    if FATTY_COA.search(name.strip()):
+        out += ["acyl-coa"] + ([STEM.sub("acyl", name.strip())] if STEM.search(name) else [])
+    return out
 
 
 def classed(gold: dict) -> dict:
@@ -219,7 +230,8 @@ def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
 def gold_steps(gold: dict, loose: bool = False, keep_all: bool = False, strict: bool = False) -> list[tuple[set[str], set[str]]]:
     """(input keys, output keys) of each gold step. Job 42: a CO_PRODUCT key is left out of its side, unless that would
     empty the side (a step whose only molecule is IPP keeps it). keep_all returns the keys before anything is left out.
-    Co-substrates are left out the same way. strict (the other-direction pass) empties a side that has nothing else."""
+    Co-substrates are left out the same way. strict (the other-direction pass) empties a side whose only non-currency
+    molecule is one; a side that is all currency is matched on all of it, as everywhere."""
     out = []
     for g in gold.get("steps", []):
         sides = []
@@ -230,7 +242,7 @@ def gold_steps(gold: dict, loose: bool = False, keep_all: bool = False, strict: 
             # by name: the ids of a side's water or NAD must not count as "another molecule" and empty it
             main = any(n.lower().strip() not in CURRENCY and norm(n) not in co for n in names)
             side = gold_side(names, g.get(ik, []), loose, full & co if main and not keep_all else frozenset())
-            if strict and not main:  # other direction: a currency or co-substrate name alone matches nothing
+            if strict and not main and any(norm(n) in co for n in names):  # other direction: a co-substrate alone is nothing
                 side = set()
             sides.append(side)
         out.append((sides[0], sides[1]))
@@ -274,17 +286,17 @@ def match(pw: dict, gold: dict) -> tuple[dict, set, int]:
 
 
 def reverse_hits(pw: dict, gold: dict) -> set[int]:
-    """Gold steps a solid run step writes the other way round: a main compound of each side, never a co-substrate, and ATP
-    in both or in neither (a kinase or ligase is not its phosphatase or hydrolase run backwards)."""
+    """Gold steps a solid run step writes the other way round: a main compound of each side, never a co-substrate, and a nucleoside
+    triphosphate in both or in neither (a kinase or ligase is not its phosphatase or hydrolase run backwards)."""
     steps = run_steps(pw, True)
     name = {c["id"]: c.get("name", "").lower() for c in pw.get("compounds", [])}
-    atp = [any(name.get(p["ref"]) in ATP for k in ("inputs", "outputs") for p in r.get(k, []))
+    ntp = [any(name.get(p["ref"]) in NTP for k in ("inputs", "outputs") for p in r.get(k, []))
            for r in pw.get("reactions", []) if r.get("status") != "possible"]
     out = set()
     for gi, (gin, gout) in enumerate(gold_steps(gold, True, strict=True)):
         g = gold["steps"][gi]
-        gatp = any(n.lower().strip() in ATP for n in g.get("inputs", []) + g.get("outputs", []))
-        if any(gatp == has and gout & rin and gin & rout for (rin, rout), has in zip(steps, atp)):
+        gntp = any(n.lower().strip() in NTP for n in g.get("inputs", []) + g.get("outputs", []))
+        if any(gntp == has and gout & rin - WATER and gin & rout - WATER for (rin, rout), has in zip(steps, ntp)):
             out.add(gi)
     return out
 
