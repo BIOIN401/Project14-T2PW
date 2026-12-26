@@ -13,7 +13,7 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
 A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
-Job 187, last (``join_repeats``): a solid step that is another solid step once more joins it, so one reaction is not solid twice. Two charge
+Job 187, at the end of the run (``join_repeats``): a solid step that is another solid step once more joins it, so one reaction is not solid twice. Two charge
 forms of one molecule (InChIKey without the last letter) count as one. The places must fit, the enzymes must not differ by EC, and the main
 molecules are the same on each side, or one database record is on both and all of the step's molecules are in the fuller one.
 Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept element. Compounds: ``join_unmarked``.
@@ -214,8 +214,10 @@ def _again(pw: Pathway, a, b) -> str:
     return ""
 
 
-def join_repeats(pw: Pathway) -> list[dict]:
-    """Job 187: join every solid step that repeats another. A step with no place that could be a step of two places joins neither."""
+def join_repeats(pw: Pathway) -> None:
+    """Job 187: join every solid step that repeats another, after the last rule that dashes or raises a step: the scope rules count how many
+    solid steps use a compound, so joining earlier changed what else stayed solid. A step with no place that could be a step of two places
+    joins neither."""
     done: list[dict] = []
     while True:
         solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
@@ -231,7 +233,8 @@ def join_repeats(pw: Pathway) -> list[dict]:
                 continue  # a step converts one form into the other, so they stay two
             break
         else:
-            return done
+            pw.run["rejoined"] = pw.run.get("rejoined", []) + done
+            return
         for a, b in forms:
             _one_compound(pw, pw.compound(a), pw.compound(b))
         done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": why})
@@ -372,7 +375,6 @@ def rejoin_late(pw: Pathway) -> None:
     stages and from the joins themselves, so they are joined after it."""
     pw.run["rejoined"] = pw.run.get("rejoined", []) + merge_steps(pw, late=True)
     join_side_names(pw)
-    pw.run["rejoined"] += join_repeats(pw)
 
 
 def rejoin_and_mark(pw: Pathway) -> None:
