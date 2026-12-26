@@ -24,7 +24,7 @@ def test_the_route_is_prose_and_the_lists_go_last():
     assert "- Bee also becomes Eff (R4)." in text and "water" not in text
     assert text.rstrip().endswith("## Details\n\n- Dashed, not confirmed: R5.\n- Place not known: R1 to R5.")
     assert {(e["name"], e["kind"]) for e in loose_ends(pw)} == {
-        ("Aye", "start"), ("Zed", "unknown"), ("Dee", "end"), ("Eff", "continues")}
+        ("Aye", "open"), ("Zed", "open"), ("Dee", "open"), ("Eff", "continues")}
 
 
 def test_a_loop_and_two_names_for_one_molecule():
@@ -35,11 +35,23 @@ def test_a_loop_and_two_names_for_one_molecule():
     assert "one molecule under two names, Aye and Why." in text
 
 
-def test_a_repeating_chain_is_told_once():
-    chain = ["hexanoyl", "3-oxooctanoyl", "octanoyl", "3-oxodecanoyl", "decanoyl", "3-oxododecanoyl", "dodecanoyl"]
-    text = describe(_pw([([a], [b]) for a, b in zip(chain, chain[1:])]))
-    assert "repeats 2 more times on chains of other lengths (R3 to R6), reaching dodecanoyl." in text
-    assert "R5)" not in text
+def test_a_carrier_joins_no_two_steps_unless_the_pathway_is_about_it():
+    steps = [(["Aye", "Acceptor"], ["Bee", "Reduced acceptor"]), (["Reduced acceptor", "Cee"], ["Eff", "Acceptor"])]
+    text = describe(_pw(steps))
+    assert "It is in 2 separate pieces." in text and "starts from Aye and ends in Bee." in text
+    assert "Feeding in" not in text and "Another way" not in text and "acceptor," not in text.split("## Where it stops")[1].lower()
+    about = _pw(steps)
+    about.name = "Acceptor biosynthesis"
+    assert "passes through Acceptor and" in describe(about)
+    fmn = _pw([(["riboflavin"], ["FMN"]), (["FMN"], ["Dee"])])
+    next(c for c in fmn.compounds if c.name == "FMN").kegg = "C00061"  # a carrier, but here the source of the product
+    assert "passes through FMN and ends in Dee." in describe(fmn)
+
+
+def test_what_stops_is_said_as_the_file_has_it():
+    text = describe(_pw([(["Aye"], ["Bee"]), (["Bee"], ["Cee"], "possible"), (["Zed"], ["Bee"])]))
+    assert "Waiting on unconfirmed steps: Bee (R2)." in text and "the main place it waits on an unconfirmed step is Bee (R2)." in text
+    assert "Nothing in this file makes: Aye, Zed." in text and "do not know" not in text and "gap" not in text
 
 
 def test_a_long_route_keeps_to_the_budget():

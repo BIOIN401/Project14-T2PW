@@ -1,0 +1,96 @@
+"""The words of description.md for one Pathway: names, main molecules, general carriers, step tags."""
+from __future__ import annotations
+
+import itertools
+import re
+from typing import Any
+
+from ..llm.second_look import target_ids
+from ..lookup.kegg_split import CARRIERS
+from ..model import Pathway, Reaction, clean
+from ..vendor.currency import CURRENCY, family, is_currency
+
+# words that only say which of its two forms a carrier is in (reduced/oxidized, ferro/ferri, quinone/quinol, dithiol/disulfide)
+FORM = re.compile(r"\b(reduced|oxidi[sz]ed|disulfide|dithiol)\b|ferr[oi](?=cyt)|hydro(?=quinone)|(?<=quin)(?:one|ol)\b|[\W_]")
+
+
+def _solid(r: Reaction) -> bool:
+    return r.status != "possible" and r.scope == "core"
+
+
+def _and(words: list[str]) -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def _carriers(pw: Pathway) -> set[str]:
+    """By KEGG id (kegg_split.CARRIERS), or by shape: taken in one form and given back in the other beside another change, or the
+    tail of a currency molecule that is taken in (ATP, triphosphate)."""
+    comp = {c.id: c for c in pw.compounds}
+    found = {c.id for c in pw.compounds if c.kegg in CARRIERS}
+    for r in pw.reactions:
+        ins, outs = ([comp[p.ref] for p in side if p.ref in comp] for side in (r.inputs, r.outputs))
+        for a, b in itertools.product(ins, outs):
+            fam = family(a.name, chebi=a.chebi, kegg=a.kegg)
+            tail = b.name.lower()
+            if fam and tail.endswith("phosphate") and any(x.endswith(" " + tail) and family(x) == fam for x in CURRENCY):
+                found.add(b.id)
+            if a.id != b.id and len(ins) > 1 and len(outs) > 1 and FORM.sub("", a.name.lower()) == FORM.sub("", b.name.lower()):
+                found |= {a.id, b.id}
+    return found
+
+
+def _spans(ids: list[str]) -> str:  # four or more numbers in a row become "R5 to R9"
+    runs = [[x.upper() for _, x in g] for _, g in itertools.groupby(enumerate(ids), lambda p: int(p[1][1:]) - p[0])]
+    return _and([w for r in runs for w in ([f"{r[0]} to {r[-1]}"] if len(r) > 3 else r)])
+
+
+class _Text:
+    def __init__(self, pw: Pathway):
+        self.pw, self.targets = pw, target_ids(pw)
+        found = _carriers(pw)
+        # a pathway about one still tells it, and so does one that turns it into what it is named for (FMN to FAD)
+        source = {p.ref for r in pw.reactions if self.targets & {p.ref for p in r.outputs}
+                  and not found & {p.ref for p in r.outputs} for p in r.inputs}
+        self.carriers = found - self.targets - source
+        self.comp = {c.id: c for c in pw.compounds}
+        self.prot = {p.id: p for p in pw.proteins}
+        self.places = {p.key: clean(p.name) for p in pw.places}
+
+    def name(self, cid: str) -> str:
+        return clean(self.comp[cid].name if cid in self.comp else cid)
+
+    def names(self, ids) -> str:
+        return _and([self.name(i) for i in ids])
+
+    def place(self, key: str | None) -> str:
+        return self.places.get(key, key) if key else "a place not known"
+
+    def currency(self, cid: str) -> bool:
+        return is_currency(self.comp[cid].name, chebi=self.comp[cid].chebi, kegg=self.comp[cid].kegg)
+
+    def main(self, parts: list[Any]) -> list[str]:
+        """What a sentence names: the participants that are not side molecules (all of them when every one is)."""
+        ids = list(dict.fromkeys(p.ref for p in parts))
+        return [i for i in ids if not (i in self.comp and self.comp[i].side)] or ids
+
+    def real(self, ids: list[str]) -> list[str]:  # without the carriers, unless nothing else is there
+        return [i for i in ids if i not in self.carriers] or ids
+
+    def link(self, parts: list[Any]) -> set[str]:
+        """What joins two steps: the main molecules without carriers, and without currency ones unless nothing else is left."""
+        free = {i for i in self.main(parts) if i not in self.carriers}
+        return {i for i in free if i in self.targets or not self.currency(i)} or free
+
+    def tag(self, r: Reaction) -> str:
+        """(short enzyme name, step id): the shortest gene or name that is not an EC number."""
+        said = [clean(x.split(";")[0].strip()) for e in r.enzymes if e in self.prot
+                for x in (self.prot[e].gene, self.prot[e].name) if x]
+        short = [x for x in said if x and not re.match(r"EC[ :]?\d", x)]
+        words = [min(short, key=len)] if short else (said or [f"EC {e}" for e in r.ec])[:1]
+        flags = [] if _solid(r) else ["dashed" if r.status == "possible" else "neighbour pathway"]
+        return f"({', '.join(words + [r.id.upper()] + flags + ['both ways'] * bool(r.reversible))})"
+
+    def does(self, r: Reaction, carry: str) -> str:
+        others = [i for i in self.main(r.inputs) if i != carry]
+        how = f"joins {self.names(others)} to make" if others else "becomes"
+        return f"{how} {self.names(self.main(r.outputs))} {self.tag(r)}"
