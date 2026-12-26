@@ -63,7 +63,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 34 | 183: two molecules joined on a shared short name (own_names), on slim/loop alone | B, wrong steps | running |
 | 35 | 184: a cause for every gap of 3 steps or more (28 rows, a count) | the gaps | DONE, labels not reviewed. 27 rows, 146 steps. See "Every gap gets a cause" and `shape/gap_causes.csv` |
 | 36 | 185: when the chain breaks, search the databases for 1 to 3 reactions from the first molecule to the second | the gaps | STOPPED by a safety filter on 2026-12-26 while its coder read saved database answers, before any count. Not retried, not reworded, not moved to another model. Nothing measured, nothing built. The papers half is not started: it is the same line |
-| 37 | 186: the own KEGG map is not recognised when KEGG calls it "X metabolism" | the gaps | running |
+| 37 | 186: the own KEGG map is not recognised when KEGG calls it "X metabolism" | the gaps | CLOSED, nothing built. 4 rows have such a map (63 steps). Best rule: 9 right, 4 repeats, and only biotin gains (mark: 3 rows). Labels not reviewed |
+| 38 | 187: one reaction solid twice (rest of A170) | clearness | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
