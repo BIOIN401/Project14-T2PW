@@ -86,9 +86,21 @@ class _Text:
         said = [clean(x.split(";")[0].strip()) for e in r.enzymes if e in self.prot
                 for x in (self.prot[e].gene, self.prot[e].name) if x]
         short = [x for x in said if x and not re.match(r"EC[ :]?\d", x)]
-        words = [min(short, key=len)] if short else (said or [f"EC {e}" for e in r.ec])[:1]
+        numbers = {clean(p.name.split(";")[0].strip()): f"EC {x.accession}" for e in r.enzymes if (p := self.prot.get(e))
+                   for x in p.evidence if x.db == "ENZYME"}
+        own = [x for x in short if x not in numbers]  # a gene or a name from a paper leads, not a shorter one we looked up
+        words = [min(own or short, key=len)] if short else (said or [f"EC {e}" for e in r.ec])[:1]
+        words += [numbers[w] for w in words if w in numbers]  # job 214: a name we looked up keeps its number beside it
         flags = [] if _solid(r) else ["dashed" if r.status == "possible" else "neighbour pathway"]
         return f"({', '.join(words + [r.id.upper()] + flags + ['both ways'] * bool(r.reversible))})"
+
+    def uncounted(self, text: str) -> str:
+        """For the word budget: a looked-up name and its number count as the bare number did, so no step is grouped away for them."""
+        for p in self.prot.values():
+            for x in p.evidence:
+                if x.db == "ENZYME":
+                    text = text.replace(f"{clean(p.name.split(';')[0].strip())}, EC {x.accession}", f"EC {x.accession}")
+        return text
 
     def does(self, r: Reaction, carry: str) -> str:
         others = [i for i in self.main(r.inputs) if i != carry]
