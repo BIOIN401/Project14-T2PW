@@ -300,10 +300,14 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     Above DRAW_MAX steps only the solid and the unconfirmed steps (job 126, dashed) are drawn, in the one style the renderer
     picks from counts. A problem line says how many dashed steps were left out, and so does a notice on the picture (pathway.json holds every step;
     the SBML holds only the steps that are not possible)."""
+    import contextlib
     import copy
     import re
 
     from ..vendor import diagram
+    from .overview import write_overview
+    with contextlib.suppress(OSError):  # an old one is not this drawing's; one held open must not cost the drawing
+        (out_dir / "overview.svg").unlink(missing_ok=True)
     problems: list[str] = []
     style, title, cap = None, pw.name, ""
     steps = [r for r in pw.reactions if shown(r)]
@@ -359,4 +363,9 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
                                                     svg, count=1), encoding="utf-8")
     except Exception as e:  # the drawing must never stop the run
         problems.append(f"drawing failed: {e.__class__.__name__}: {e}")
+        return problems
+    try:
+        write_overview(pw, out_dir)
+    except Exception as e:  # costs the overview, never the run or the full drawing
+        problems.append(f"overview not written: {e.__class__.__name__}: {e}")
     return problems

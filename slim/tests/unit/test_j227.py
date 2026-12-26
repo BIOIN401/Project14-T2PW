@@ -1,0 +1,113 @@
+"""Job 227: overview.svg is the main route as a plain chain: its order, where it wraps, and what is named at each step."""
+import re
+import xml.etree.ElementTree as ET
+
+from t2pw_slim.model import Compound, Participant, Pathway, Protein, Reaction
+from t2pw_slim.out.overview import amounts, chains, route_steps, sides, svg
+
+NS = "{http://www.w3.org/2000/svg}"
+
+
+def _r(i, ins, outs, **kw):
+    return Reaction(id=i, inputs=[Participant(c) for c in ins.split()], outputs=[Participant(c) for c in outs.split()], **kw)
+
+
+def _pw(steps, routes, shape="line", names=None):
+    ids = dict.fromkeys(p.ref for r in steps for p in r.inputs + r.outputs)
+    comps = [Compound(c, (names or {}).get(c, f"mol {c}")) for c in ids]
+    return Pathway(name="p", organism="o", compounds=comps, reactions=steps, run={"main_route": {"routes": routes, "shape": shape}})
+
+
+def _chain(n, **kw):
+    return [_r(f"r{i}", f"m{i} atp", f"m{i + 1} adp", **kw) for i in range(n)]
+
+
+def _texts(pw, routes):
+    root = ET.fromstring(svg(pw, routes, "cap"))
+    return root, [t.text for t in root.iter(NS + "text")]
+
+
+def test_overview_needs_more_than_25_solid_steps_and_2_route_steps():
+    assert route_steps(_pw(_chain(25), [["r1", "r2"]])) is None
+    assert route_steps(_pw(_chain(26), [["r1", "gone"]])) is None
+    routes, cap = route_steps(_pw(_chain(26), [["r2", "gone", "r3"]]))
+    assert routes == [["r2", "r3"]]
+    assert cap.startswith("Main route only: 2 of 26 confirmed steps.")
+
+
+def test_chain_is_in_route_order_and_joins_by_what_the_next_step_takes():
+    pw = _pw([_r("r1", "atp a", "adp b"), _r("r2", "b atp", "adp c")], [["r1", "r2"]], names={"atp": "ATP", "adp": "ADP"})
+    [[(steps, mols, closed)]] = chains(pw, [["r1", "r2"]])
+    assert ([r.id for r in steps], mols, closed) == (["r1", "r2"], ["a", "b", "c"], False)
+    assert sides(steps[0], "a", "b") == [("+", "atp", None), ("-", "adp", None)]
+
+
+def test_a_reversible_step_is_read_the_way_the_route_runs():
+    pw = _pw([_r("r1", "a", "b"), _r("r2", "c", "b", reversible=True)], [["r1", "r2"]])
+    [[(steps, mols, _)]] = chains(pw, [["r1", "r2"]])
+    assert mols == ["a", "b", "c"]
+    assert [p.ref for p in steps[1].inputs] == ["b"]
+
+
+def test_a_break_starts_a_new_chain_and_says_so():
+    pw = _pw([_r("r1", "a", "b"), _r("r2", "x", "y")], [["r1", "r2"]])
+    assert [m for _, m, _ in chains(pw, [["r1", "r2"]])[0]] == [["a", "b"], ["x", "y"]]
+    assert "No molecule joins R1 to R2: a new start." in _texts(pw, [["r1", "r2"]])[1]
+
+
+def test_nine_steps_wrap_into_rows_that_repeat_the_last_molecule():
+    pw = _pw(_chain(9), [[f"r{i}" for i in range(9)]])
+    root, texts = _texts(pw, [[f"r{i}" for i in range(9)]])
+    boxes = [g.get("data-mol") for g in root.findall(NS + "g") if g.get("class") == "mol"]
+    assert boxes == ["m0", "m1", "m2", "m3", "m4", "m4", "m5", "m6", "m7", "m8", "m8", "m9"]
+    assert texts.count("carried on from above") == 2 and texts.count("continues below") == 2
+    assert [g.get("data-k") for g in root.findall(NS + "g") if g.get("class") == "step"] == [f"rxn_r{i}" for i in range(9)]
+
+
+def test_every_other_input_and_output_is_named_and_long_names_are_whole_and_escaped():
+    long = "1-(5'-Phosphoribosyl)-5-amino-4-(N-succinocarboxamide)-imidazole <b> & more"
+    steps = [Reaction(id="r1", inputs=[Participant("a"), Participant("atp", 2), Participant("w")],
+                      outputs=[Participant("b"), Participant("c")], status="possible"), _r("r2", "b", "d", reversible=True)]
+    pw = _pw(steps, [["r1", "r2"]], names={"c": long})
+    root, texts = _texts(pw, [["r1", "r2"]])
+    step = next(g for g in root.iter(NS + "g") if g.get("data-k") == "rxn_r1")
+    said = {g.get("data-ref"): "".join(t.text for t in g.findall(NS + "text")) for g in step.findall(NS + "g")}
+    assert said["atp"] == "+ 2 mol atp" and said["w"] == "+ mol w"
+    assert re.sub(r"\s", "", said["c"]) == re.sub(r"\s", "", "- " + long)
+    assert "dash" in step.find(NS + "path").get("class") and "not confirmed" in texts
+    both = next(g for g in root.iter(NS + "g") if g.get("data-k") == "rxn_r2")
+    assert len(both.findall(NS + "path")) == 3  # the line and a head at each end
+    assert any("two heads" in s for s in texts)
+
+
+def test_two_routes_say_what_they_share():
+    pw = _pw([_r("r1", "a", "b"), _r("r2", "b", "c"), _r("r3", "x", "b")], [["r1", "r2"], ["r3", "r2"]])
+    texts = _texts(pw, [["r1", "r2"], ["r3", "r2"]])[1]
+    assert "Route 1 of 2: mol a to mol c" in texts and "Route 2 of 2: mol x to mol c" in texts
+    assert "Also on route 1: R2; mol b; mol c" in texts
+
+
+def test_a_cycle_ends_on_the_molecule_it_returns_to():
+    pw = _pw([_r("r1", "a x", "b"), _r("r2", "b", "c"), _r("r3", "c", "a")], [["r1", "r2", "r3"]], shape="cycle")
+    [[(_, mols, closed)]] = chains(pw, [["r1", "r2", "r3"]])
+    assert (mols, closed) == (["a", "b", "c", "a"], True)
+    assert "back to the first box (cycle): mol a" in _texts(pw, [["r1", "r2", "r3"]])[1]
+
+
+def test_the_one_enzyme_shown_is_a_name_before_a_number():
+    pw = _pw([_r("r1", "a", "b", enzymes=["p1", "p2", "p3"]), _r("r2", "b", "c")], [["r1", "r2"]])
+    pw.proteins = [Protein("p1", "EC 2.3.1.-"), Protein("p2", "EC 4.2.1.59"), Protein("p3", "dehydratase")]
+    texts = _texts(pw, [["r1", "r2"]])[1]
+    assert "dehydratase" in texts and "+2 more" in texts and "EC 2.3.1.-" not in texts
+
+
+def test_the_amount_of_a_boxed_molecule_is_said_on_either_side():
+    step = Reaction(id="r1", inputs=[Participant("a", 4), Participant("w", 1)], outputs=[Participant("b", 2), Participant("a")])
+    assert amounts(step, "a", "b") == [("uses", "a", 4), ("makes", "b", 2)]
+    assert amounts(step, "w", "a") == []
+    pw = _pw([step, _r("r2", "b", "c")], [["r1", "r2"]])
+    pw.run["needs_pdf"] = {"1": {}}
+    texts = _texts(pw, [["r1", "r2"]])[1]
+    assert "(amount: uses 4 mol a)" in texts and "(amount: makes 2 mol b)" in texts
+    assert "p [main route] [ABSTRACT ONLY, needs PDF: PMID 1]" in texts
+    assert not any("two heads" in s for s in texts)

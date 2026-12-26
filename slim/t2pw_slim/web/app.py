@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import parse_qs
 
-FILES = {"pathway.json": "application/json", "pathway.sbml": "application/xml", "pathway.svg": "image/svg+xml",
+FILES = {"pathway.json": "application/json", "pathway.sbml": "application/xml", "pathway.svg": "image/svg+xml", "overview.svg": "image/svg+xml",
          "pathway.html": "text/html", "description.md": "text/plain", "checks.md": "text/plain", "notes.md": "text/plain",
          "summary.json": "application/json", "search.json": "application/json",
          "pwml_ready.json": "application/json", "changes.md": "text/plain", "pathway.pwml": "application/xml"}
