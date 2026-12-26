@@ -8,7 +8,8 @@ already gave is joined (evidence added, the paper's status kept; a dashed databa
 nothing is ever `stated`.
 A reaction whose inputs and outputs are the same molecules in two compartments is a transport.
 A black box event and a set of small molecules (under the set's own name, with no ChEBI id) are steps too. A step is dashed
-when no catalyst it names has a gene of the organism, or when it is a black box that names none. A plain reaction that names
+when no catalyst it names has a gene of the organism, when it is a black box that names none, or when its outputs hold more carbon than
+its inputs. A plain reaction that names
 no enzyme stays as it was.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ from . import compounds as C, sources as S
 from .http import FetchError
 
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
+NAD = re.compile(r"C21H\d+N7O1[47]P[23]")  # NAD(P)(H): a record may leave one of the pair out
 MAX_STEPS = 60  # reactions of one pathway (job 29: the whole list of most pathways)
 HUMAN = 9606
 TURNS = ("Reaction", "BlackBoxEvent")  # the event types that turn or move molecules
@@ -82,11 +84,27 @@ def has_gene(d: dict, get: Any) -> bool:
     return any(has_gene(get(x), get) for k in ("hasComponent", "hasMember", "hasCandidate") for x in d.get(k) or [])
 
 
-def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any) -> str:
+def carbons(ents: list[dict], record: Any) -> Optional[int]:
+    """The carbons of one side of a record, NAD(P)(H) left out. None when a formula is missing or has an R group."""
+    n = 0
+    for d in [record(e["chebi"]) if e["chebi"] else None for e in ents]:
+        m = (d or {}).get("formula") or ""
+        if not d or d["is_r_group"] or not re.fullmatch(r"(?:(?!R(?![a-z]))[A-Z][a-z]?\d*)+", m):
+            return None
+        n += 0 if NAD.fullmatch(m) else sum(int(x or 1) for x in re.findall(r"C(?![a-z])(\d*)", m))
+    return n
+
+
+def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any, ins: list = (), outs: list = (), record: Any = None) -> str:
     """"" when the record's step may be solid, else why not. ``cats``: the catalyst records."""
     if cats and not any(c.get("speciesName") == r.get("speciesName") and has_gene(c, get) for c in cats):
         return f"none of the enzymes it names ({', '.join(c.get('displayName', '?') for c in cats)}) has a gene of the organism"
-    return "it is a black box record that names no enzyme" if black_box and not cats else ""
+    if black_box and not cats:
+        return "it is a black box record that names no enzyme"
+    a, b = carbons(ins, record), carbons(outs, record)
+    if a and b and b > a:  # a side with no carbon counted is one we cannot check, not proof of a gain
+        return f"its outputs hold more carbon than its inputs ({b} against {a})"
+    return ""
 
 
 def _entity(f: Any, base: str, x: Any) -> dict:
@@ -164,17 +182,18 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
     left = [f"{i} (a {t} event)" for i, t in events.items() if t not in TURNS] + [f"{i} (past the first {MAX_STEPS})" for i in plain[MAX_STEPS:]]
     rows = []
     get = lambda x: _get(f, base, x)  # noqa: E731
+    record = lambda c: S.chebi_compound(f, c)  # noqa: E731
     for rid in [i for i, t in events.items() if t in TURNS and i not in over]:
         r = _get(f, base, rid)
         ins, outs = ([_entity(f, base, x) for x in r.get(k) or []] for k in ("input", "output"))
         coef = {k: Counter(e["id"] for e in es) for k, es in (("in", ins), ("out", outs))}
         cats = [get(ca["physicalEntity"]) for ca in r.get("catalystActivity") or []
                 if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
-        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get) if all(e["simple"] for e in ins + outs) else ""
+        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get, ins, outs, record) if all(e["simple"] for e in ins + outs) else ""
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef, cats, why))
     rows.sort(key=lambda row: bool(row[-1]))  # a record with no doubt is taken first, so it is not held back by one that has
     ents = [e for _, _, i, o, *_ in rows for e in list(i.values()) + list(o.values())]
-    own_names(ents, [(c.name, c.synonyms) for c in pw.compounds], lambda c: S.chebi_compound(f, c))
+    own_names(ents, [(c.name, c.synonyms) for c in pw.compounds], record)
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
     joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
     m = Merger(pw, joins)
