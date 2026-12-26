@@ -128,6 +128,10 @@ def why_none(taxon: Any, ecs: list[str], answers: list[dict[str, list[str]] | No
     entries = {acc: values for a in answers for acc, values in a.items()}
     if not entries:
         return f"UniProt has no reviewed entry of {of} in this organism"
+    stated = [values for values in entries.values() if values]
+    if stated and one_place(stated) is None:
+        return (f"the UniProt reviewed entries of {of} that state a location do not give one known compartment: "
+                + ", ".join(sorted({v for values in stated for v in values})))
     silent = [acc for acc, values in entries.items() if not values]
     return f"UniProt states no location for {len(silent)} of {len(entries)} reviewed entries of {of} ({_named(silent)})"
 
