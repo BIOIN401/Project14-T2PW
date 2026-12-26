@@ -239,9 +239,9 @@ def join_repeats(pw: Pathway) -> None:
             _one_compound(pw, pw.compound(a), pw.compound(b))
         done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": why})
         pw.note(keep.id, "info", f"{drop.id} was joined into this step, one reaction is one step: {why}.")
-        said = (keep.place, False, keep.place_from) if keep.place and not keep.place_inferred and drop.place_inferred else None
+        said = (keep.place, False, keep.place_from) if keep.place and not keep.place_inferred and drop.place_inferred and (drop.place_from or "the steps").startswith("the ") else None
         _absorb(pw, keep, drop)
-        if said:  # a guessed place, even an inner one, never overrides a stated one
+        if said:  # a neighbour guess, even an inner one, never overrides a stated place; a database's inner place does, as in _absorb
             keep.place, keep.place_inferred, keep.place_from = said
 
 

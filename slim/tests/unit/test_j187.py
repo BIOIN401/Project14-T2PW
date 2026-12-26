@@ -65,3 +65,8 @@ def test_short_copy_needs_the_same_record():
     assert ids(run(step("r1", ["a"], ["b"], evidence=[db("R00001")]), step("r2", ["a", "c"], ["b", "d"], evidence=[db("R00001")]))) == ["r2"]
     lumped = step("r2", ["a"], ["b", "d"], evidence=[db("R00001"), db("R00002")])
     assert ids(run(step("r1", ["a"], ["b"], evidence=[db("R00001")]), lumped)) == ["r1", "r2"]
+
+
+def test_a_database_inner_place_is_the_more_exact_one():
+    pw = run(step("r1", ["a"], ["b"], place="plastid"), step("r2", ["a"], ["b"], place="chloroplast_stroma", place_inferred=True, place_from="Plant Reactome X"))
+    assert ids(pw) == ["r1"] and pw.reactions[0].place == "chloroplast_stroma"
