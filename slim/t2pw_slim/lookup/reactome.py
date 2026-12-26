@@ -108,15 +108,7 @@ def two_molecules(a: str, b: str, record: Any) -> bool:
 def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]], record: Any = lambda chebi: None) -> None:
     """A105: cut from each entry the listed names that would make it another molecule. ``compounds`` are (name, synonyms) of the
     pathway. The full name of an entry with another ChEBI id is that entry's. So is a compound whose name another entry lists and
-    this one does not: this one reaches it by its own full name only. A name two molecules list is neither's."""
-    ids: dict[str, set] = {}
-    for e, n in [(e, n) for e in ents if e["chebi"] for n in [e["name"], *e["syns"]]]:
-        ids.setdefault(name_key(n), set()).add(e["chebi"])
-    split = {k for k, v in ids.items() if any(a < b and two_molecules(a, b, record) for a in v for b in v)}
-    for e in [e for e in ents if e["chebi"]]:
-        if name_key(e["name"]) in split:  # its next name of its own, never an id or HTML
-            e["name"] = next((s for s in e["syns"] if name_key(s) not in split and not re.search(r"CHEBI:|https?:|HMDB\d|<[a-z/]", s)), e["name"])
-        e["syns"] = [e["name"] if name_key(s) in split else s for s in e["syns"]]
+    this one does not: this one reaches it by its own full name only. A name two molecules still list after that is neither's."""
     of: dict[str, set] = {}
     full: dict[str, set] = {}
     for e in ents:
@@ -130,6 +122,14 @@ def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]], record: 
                   - {name_key(name) for name, _ in compounds})  # a compound's own name is never lost to another's wrong synonym
         e["syns"] = [s if mine in full.get(name_key(s), {mine}) and name_key(s) not in theirs else e["name"]  # its place is kept:
                      for s in e["syns"]]  # the join below takes the first few, and a later name must not move up into them
+    ids: dict[str, set] = {}
+    for e, n in [(e, n) for e in ents if e["chebi"] for n in [e["name"], *e["syns"]]]:
+        ids.setdefault(name_key(n), set()).add(e["chebi"])
+    split = {k for k, v in ids.items() if any(a < b and two_molecules(a, b, record) for a in v for b in v)}
+    for e in [e for e in ents if e["chebi"]]:
+        if name_key(e["name"]) in split:  # its next name of its own, never an id or HTML
+            e["name"] = next((s for s in e["syns"] if name_key(s) not in split and not re.search(r"CHEBI:|https?:|HMDB\d|<[a-z/]", s)), e["name"])
+        e["syns"] = [e["name"] if name_key(s) in split else s for s in e["syns"]]
 
 
 def frame(pw: Pathway, f: Any) -> dict:

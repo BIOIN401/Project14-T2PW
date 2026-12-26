@@ -66,3 +66,9 @@ def test_a_name_two_molecules_list_is_neithers():
     own_names([acid, coa, one, two], [], _rec)
     assert acid["syns"] == ["LINA", "linoleate", "linoleate"] and coa["syns"] == ["LA-CoA", "LA-CoA"]
     assert (one["name"], two["name"]) == ("(6Z)-TPA-CoA", "(9Z)-TPA-CoA")
+
+
+def test_the_entry_whose_full_name_it_is_keeps_it():
+    owner, other = _e("4,4-diMe", "1", "4,4-diMe", "long one"), _e("other sterol", "2", "other sterol", "4,4-diMe")
+    own_names([owner, other], [], _rec)
+    assert owner["name"] == "4,4-diMe" and other["syns"] == ["other sterol", "other sterol"]
