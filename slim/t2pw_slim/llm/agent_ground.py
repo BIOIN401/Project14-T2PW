@@ -68,6 +68,9 @@ class Verdict:
     evidence: list[Evidence] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)             # why a part of the source failed
     tags: set[str] = field(default_factory=set)                  # which new check failed: organism, currency, table
+    record: str = ""                                             # the database id that passed check_id
+    ec: list[str] = field(default_factory=list)                  # job 222: the record's EC numbers, when the step took them
+    note: str = ""                                               # and what it says about that
 
 
 def term_ids(entry: str, into: dict[str, str]) -> dict[str, str]:
@@ -159,6 +162,40 @@ def _names_step(st: Step, parts: list[str], subject: frozenset) -> bool:
     return bool(subject & (left ^ right)) and held(p.name for p in st.inputs + st.outputs) == held(parts)
 
 
+FULL_EC = re.compile(r"\d+\.\d+\.\d+\.n?\d+")
+NUMBER = re.compile(r"(?i)EC\s*[\d.\-n]+")  # an enzyme "name" that is only a number
+
+
+def _same_ends(st: Step, sides: tuple[list[str], list[str]]) -> bool:
+    """A main input is on one side of the record and a main output on the other, by name. check_id asks for one shared compound, and
+    a record that shares only one can be another reaction's (a neighbour of this step), whose EC says nothing about this one."""
+    a, b = ({_bare(n) for n in side} for side in sides)
+    x, y = ({_bare(p.name) for p in side if not is_currency(p.name)} for side in (st.inputs, st.outputs))
+    return bool(x & a and y & b or x & b and y & a)
+
+
+def take_ec(st: Step, v: Verdict, seen: Seen, ecs: Callable[[str], list[str]]) -> None:
+    """Job 222: the model writes EC numbers from memory. When the record the step cites is this step's reaction and has EC numbers,
+    none of them the step's or printed in a passage a tool showed (a paper's number stays), the step takes the record's (``v.ec``, set
+    on the reaction at the merge). ``ecs`` reads a record's numbers.
+    Only an enzyme the model gave a number takes the record's too, and a name that is only that number goes. An enzyme without one gets
+    none: one protein serves several steps, and a number put on it changes what the lookups ask for all of them."""
+    if not _same_ends(st, seen.sides.get(v.record, ([], []))):
+        return
+    full = [e for e in ecs(v.record) if FULL_EC.fullmatch(e)]
+    held = [(e, x) for e in st.enzymes if (x := FULL_EC.findall(f"{e.ec or ''} {e.name if NUMBER.fullmatch(e.name) else ''}"))]
+    own = list(dict.fromkeys(x for _, xs in held for x in xs))
+    printed = {x for passages in seen.shown.values() for p in passages for x in FULL_EC.findall(p)}
+    if not full or set(own) & (set(full) | printed):
+        return
+    for e, _ in held:
+        if NUMBER.fullmatch(e.name):
+            e.name = f"EC {full[0]}"
+        e.ec = " ".join(full)
+    v.ec, v.note = full, (f"Search loop: {v.record} is filed under EC {' '.join(full)}, so the step takes that"
+                          + (f" and the model's EC {' '.join(own)} is dropped." if own else "; the model gave none."))
+
+
 def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     """('', '') when a tool returned the id, its equation (never the enzyme's name) names a compound of the step, the reaction has a compound that is not
     currency (or is the pathway's subject) and the organism check passes; else (reason, tag)."""
@@ -187,6 +224,7 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
     ev: list[Evidence] = []
     held: list[Evidence] = []
     stated = filled = False
+    record = ""
     if src.get("quote"):
         bad, tag = check_quote(st, pmid, str(src["quote"]), seen.shown)
         if bad and (strict or tag != "table"):
@@ -206,13 +244,13 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
                 held.append(Evidence(kind="db", db=db, accession=ident,    # holds it, so say what the tool said, not "common sense"
                                      note=f"{db} reaction {ident}, {LOOP}, held: {bad}: {seen.lines[ident][:200]}"))
         else:
-            filled = True
+            filled, record = True, ident
             ev.append(Evidence(kind="db", db=db, accession=ident, note=f"{db} reaction {ident}, {LOOP}: {seen.lines[ident][:200]}"))
     if not (src.get("quote") or ident):
         why.append("the step names no source")
     if not filled and (st.certainty == "possible" or not stated):  # job 40: an id a tool returned and every check passed outweighs the model's "possible"
         return Verdict("possible", ev or held or [Evidence(kind="common_sense", note=f"proposed by the search loop; {'; '.join(why) or 'the model calls it possible'}")], why, tags)
-    return Verdict("stated" if stated else "filled", ev, why, tags | ({"k4"} if filled and not stated and st.certainty == "possible" else set()))
+    return Verdict("stated" if stated else "filled", ev, why, tags | ({"k4"} if filled and not stated and st.certainty == "possible" else set()), record)
 
 
 def copy_of_solid(pw: Pathway, r: Reaction) -> str:

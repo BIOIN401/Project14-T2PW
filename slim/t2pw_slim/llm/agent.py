@@ -29,10 +29,11 @@ from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
 from ..build.scope import GO, LOOP, mark, restore
 from ..inputs.target import target_of
+from ..lookup.http import FetchError
 from ..model import Evidence, Pathway
 from ..run import _scrub
 from .agent_free import blank, joined, search_alone, wanted
-from .agent_ground import Verdict, copy_of_solid, ground, split_amounts
+from .agent_ground import Verdict, copy_of_solid, ground, split_amounts, take_ec
 from .agent_memory import Memory, is_empty, key_of
 from .agent_pick import pick_up
 from .agent_tools import Out, Tools
@@ -234,6 +235,11 @@ def _take(pw: Pathway, raw: Any, tools: Tools, items: list, keys: dict[str, int]
     split_amounts(step, [ln for k, ln in tools.seen.lines.items() if not k.startswith("R-")])  # before the source check: "2 H2O" is water. Reactome prints no amounts
     key = " + ".join(sorted(name_key(p.name) for p in step.inputs)) + ">" + " + ".join(sorted(name_key(p.name) for p in step.outputs))
     v = ground(step, src, tools.seen)
+    if v.record and not v.record.startswith("R-"):  # job 222, before the merge, so every later lookup reads the record's EC
+        try:
+            take_ec(step, v, tools.seen, tools._ecs)
+        except FetchError:
+            pass  # this step keeps the model's numbers
     text = " + ".join(p.name for p in step.inputs) + " -> " + " + ".join(p.name for p in step.outputs)
     if key in keys:
         old = items[keys[key]]
@@ -357,6 +363,9 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
                     "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
                     "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])
                                 + "), so it stays possible: dashed, not in SBML."}[v.status])
+        if v.note and new is not None:  # a step that was already there keeps its own numbers, so nothing is said of it
+            r_.ec = list(v.ec)
+            pw.note(r_.id, "info", v.note)
         if r_.id in links:  # a repeated step repeats its join
             links[r_.id] += [j for j in step.joins if j not in links[r_.id]]
         for e in evs[1:]:

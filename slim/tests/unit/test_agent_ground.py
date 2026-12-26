@@ -1,5 +1,6 @@
 """The grounding check of the search loop: pure functions on literal strings (no network, no model, no fakes)."""
-from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts, subject_groups, term_ids
+from t2pw_slim.llm.agent_ground import Seen, Verdict, canon_id, ground, is_table, split_amounts, subject_groups, take_ec, term_ids
+from t2pw_slim.llm.agent_tools import entry_fields
 from t2pw_slim.llm.schema import step_from
 
 QUOTE = "Hypotaurine is oxidised to taurine by flavin-containing monooxygenase 1 in the liver."
@@ -215,3 +216,28 @@ def test_a_cofactor_the_pathway_is_named_for_is_a_main_compound_except_where_it_
     assert ground(step(["NADP+", "H2O"], ["NAD+", "phosphate"]), {"id": "RHEA:4"}, s).status == "possible"  # the kinase is not its phosphatase
     assert ground(step(["NADP+"], ["NAD+"]), {"id": "RHEA:4"}, s).status == "possible"  # nor with the phosphate left out
 
+
+
+def test_a_step_takes_the_ec_of_its_own_record_only():
+    s = Seen(sides={"RHEA:5": (["L-kynurenine", "H2O"], ["anthranilate", "L-alanine"])})
+    taken = lambda st, ecs: (take_ec(st, v := Verdict("filled", record="RHEA:5"), s, lambda _: ecs), v)[1]  # noqa: E731
+    mine = lambda ec, name="kynureninase": step_from({"inputs": ["kynurenine", "H2O"], "outputs": ["anthranilate", "alanine"],  # noqa: E731
+                                                      "enzymes": [{"name": name, "ec": ec}]})[0]
+    st = mine("EC 1.13.11.1")
+    v = taken(st, ["3.7.1.3"])
+    assert (st.enzymes[0].name, st.enzymes[0].ec, v.ec) == ("kynureninase", "3.7.1.3", ["3.7.1.3"]) and "1.13.11.1" in v.note
+    assert taken(st := mine(None, "EC 1.1.1.1"), ["3.7.1.3"]).ec and st.enzymes[0].name == "EC 3.7.1.3"
+    for ec, record in (("3.7.1.3", ["3.7.1.3", "1.1.1.1"]), ("1.13.11.1", []), ("1.13.11.1", ["3.7.1.-"])):
+        assert not taken(st := mine(ec), record).ec and st.enzymes[0].ec == ec
+    st = mine(None)
+    assert taken(st, ["3.7.1.3"]).ec == ["3.7.1.3"] and st.enzymes[0].ec is None  # the reaction takes it, the protein does not
+    paper = Seen(sides=s.sides, shown={"1": ["Kynureninase (EC 1.13.11.1) was assayed."]})
+    take_ec(st := mine("1.13.11.1"), v := Verdict("stated", record="RHEA:5"), paper, lambda _: ["3.7.1.3"])
+    assert not v.ec and st.enzymes[0].ec == "1.13.11.1"  # printed in a shown passage: the paper's, not the model's
+    neighbour = step_from({"inputs": ["anthranilate"], "outputs": ["catechol"], "enzymes": [{"name": "x", "ec": "1.14.12.1"}]})[0]
+    assert not taken(neighbour, ["3.7.1.3"]).ec  # one shared compound: the record is another reaction
+
+
+def test_the_kegg_tool_reads_every_enzyme_number():
+    d = entry_fields("ENTRY       R00001  Reaction\nNAME        a\nENZYME      2.3.1.24        2.3.1.291\n            2.3.1.299\nPATHWAY     rn00600\n            rn01100")
+    assert d["ENZYME"] == "2.3.1.24 2.3.1.291 2.3.1.299" and d["NAME"] == "a" and d["ENTRY"] == "R00001 Reaction"
