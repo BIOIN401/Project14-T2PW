@@ -22,7 +22,7 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_cpd import also_named, between as between_modules, ortho_steps, other_isomer
+from .kegg_cpd import also_named, between as between_modules, ortho_steps, other_isomer, with_subject
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
@@ -171,7 +171,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or (same_way(pw.name, n) and m not in skip))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
-    for cand in [given] if given else named:
+    for cand in with_subject(pw, f, [given] if given else named, between):
         if not between and other_isomer(f, pw.name, "get/" + cand[0]):  # job 102: gaps between our own steps cannot be another isomer's
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: it is about another stereoisomer than the name writes.")
             continue

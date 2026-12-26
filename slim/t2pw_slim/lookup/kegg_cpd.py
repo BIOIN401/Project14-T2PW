@@ -78,6 +78,30 @@ def other_isomer(f: Any, pathway: str, path: str) -> bool:
     return False
 
 
+def holds(goal: set, text: str) -> bool:
+    """A module (``text``: its KEGG entry) has one of the compounds ``goal`` (KEGG ids) on a side of its reaction chain."""
+    from .kegg_parse import parse_module
+    return any(goal & {*left, *right} for _, left, right in parse_module(text)[0])
+
+
+def with_subject(pw: Pathway, f: Any, cands: Any, between: bool) -> Iterator[tuple]:
+    """Job 179: the candidate modules ``_frame`` may take. An abstract-only paper says little, so the skipped-step check then takes
+    steps only from a module that holds the pathway's subject; where no subject is known, from none."""
+    if not between or all(p.text_source != "abstract_only" for p in pw.papers):
+        yield from cands
+        return
+    from ..checks.off_route import _goal
+    goal = {pw.compound(i).kegg for i in _goal(pw)} - {"", None}
+    if not goal:
+        pw.note("pathway", "info", "KEGG check: no module was tried for skipped steps: the paper is an abstract only and the pathway's subject has no known KEGG id.")
+        return
+    for c in cands:
+        if holds(goal, _get(f, "get/" + c[0])):
+            yield c
+        else:
+            pw.note("pathway", "info", f"KEGG check: module {c[0]} ({c[1]}) was skipped: the paper is an abstract only and the module does not hold the pathway's subject.")
+
+
 def ortho_steps(f: Any, code: str, mid: str) -> dict[str, bool]:
     """{reaction id: does the organism have a gene for any ortholog the module lists for it}. Only for steps with orthologs
     listed (the caller falls back to the EC check for the rest). The EC check alone says yes to a bacterial-only step whose
