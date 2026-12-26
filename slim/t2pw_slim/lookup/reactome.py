@@ -1,6 +1,6 @@
 """A Reactome (human) or Plant Reactome (plants) frame for a name-only run (ERRORS.md A9).
 
-The pathway is found by name in the species' event hierarchy (one call; the ContentService search is down on Plant
+The pathway is found by name (find_pathway) in the species' event hierarchy (one call; the ContentService search is down on Plant
 Reactome and answers HTTP 500). Its reactions come from the ContentService; each gives inputs, outputs, catalysts and
 compartments. A compound's names and its ChEBI reference come from its own record. Same shape as lookup/kegg.py: every
 step is `filled`, the db evidence names the database and the reaction id (R-HSA-..., R-ATH-...), a step the paper
@@ -28,6 +28,7 @@ MAX_STEPS = 60  # reactions of one pathway (job 29: the whole list of most pathw
 HUMAN = 9606
 TURNS = ("Reaction", "BlackBoxEvent")  # the event types that turn or move molecules
 IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
+GLOSS = re.compile(r"(?<!\S)\([^()]*\)(?!\S)")  # a bracket that stands alone; "(R)-mevalonate" is no gloss
 
 
 def site_for(pw: Pathway) -> Optional[str]:
@@ -37,7 +38,7 @@ def site_for(pw: Pathway) -> Optional[str]:
 
 
 def goes_solid(x: Any, ev: Evidence) -> bool:
-    """Job 66: the dashed step ``x``, which the exactly named pathway also gives (``ev``), goes solid: a dashed database copy that came
+    """Job 66: the dashed step ``x``, which the pathway of the run's name also gives (``ev``), goes solid: a dashed database copy that came
     first does not hold it back. A paper's hedge holds it, and so does a database that wrote why it is "only possible" (no organism gene,
     the enzyme class, the paper states the reverse step)."""
     return x.status == "possible" and ev in x.evidence and all(e.kind == "db" and "only possible" not in (e.note or "") for e in x.evidence)
@@ -50,8 +51,14 @@ def _walk(nodes: Any):
 
 
 def find_pathway(tree: list, name: str) -> Optional[dict]:
-    """The pathway named exactly like the run. A near name ("Glutathione conjugation" for "Glutathione biosynthesis") is another pathway."""
-    return next((n for n in _walk(tree) if n.get("type") == "Pathway" and n["name"].casefold() == name.casefold()), None)
+    """The pathway named exactly like the run, else the only one with the same set of words once bracketed glosses are dropped. A near
+    name ("Glutathione conjugation" for "Glutathione biosynthesis") is another pathway."""
+    words = lambda s: set(re.findall(r"\w+", GLOSS.sub(" ", s.casefold())))  # noqa: E731
+    paths = [n for n in _walk(tree) if n.get("type") == "Pathway"]
+    if exact := next((n for n in paths if n["name"].casefold() == name.casefold()), None):
+        return exact
+    near = {n["stId"]: n for n in paths if words(n["name"]) == words(name)}  # one pathway may sit under two parents
+    return next(iter(near.values())) if len(near) == 1 else None
 
 
 def _get(f: Any, base: str, x: Any) -> dict:
