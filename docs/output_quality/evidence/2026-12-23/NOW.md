@@ -68,6 +68,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 39 | 188: a place we hold from a record is lost (reviewed entry tied, Rhea id comes late, Reactome place dropped on a join) | the output itself | running |
 | 40 | 189 (TOP): why the gap filler already in the code searched nothing on 85 of 103 open rows, then repair it | the gaps | running. Part 1 is the cause only, no code change. The pass mark for part 2 is in its brief, set before part 1 was seen |
 | 41 | 190: show every recorded place of a step, marked as recorded | the output itself | brief written, waits for 178 and 188 (same files) |
+| 42 | 191: the place of a step from the enzyme in the Reactome record it cites (39 unplaced steps, found by the review of 178) | the output itself | brief written, waits for a free slot |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -124,7 +125,7 @@ Largest single decider: the 20 reactions a KEGG map shows, 13 steps on 6 rows. T
 
 Places, same ruling: when a step's enzyme is recorded in several places, the drawing shows all of them, marked as recorded and not chosen. No place is guessed where none is recorded. The SBML keeps it unset (job 190).
 
-What the 13% got wrong (job 178, rule "the one place every enzyme record names", coder's labels): 10 wrong of 79 decided. 7: an enzyme is recorded in several places and the rule kept a minor one they share. 3: one enzyme's record is blank or says only "membrane", so another enzyme decided alone. Leaving out either kind removes more right answers than wrong ones (59 right to 7 wrong, or 10 to 3), so there is no narrower form at 90%. Showing all places answers the 7. A lead for the neighbour rule, seen after the fact: where the neighbour already has a place, 24 right, 1 wrong, 9 unclear of 34. It needs a test on steps not used to find it.
+What the 13% got wrong (job 178, rule "the one place every enzyme record names", coder's labels): 10 wrong of 79 decided. 7: an enzyme is recorded in several places and the rule kept a minor one they share. 3: one enzyme's record is blank or says only "membrane", so another enzyme decided alone. Leaving out either kind removes more right answers than wrong ones (59 right to 7 wrong, or 10 to 3), so there is no narrower form at 90%. Showing all places answers the 7. The neighbour rule has no lead: the review settled the unclear ones, and where the neighbour already has a place it is 24 right, 7 wrong, 3 unclear of 34 (all 67: 73% right). The rule "every enzyme record names it" is 89% to 91% after the same check, depending on whether the place where the enzyme sits is enough; not called passed.
 
 Cache note, 2026-12-26: job 185 added about 2,548 KEGG reaction records to the shared `slim/.cache` before it stopped. A cache-only replay made after that can see records an earlier one could not. Compare only replays made on the same side of it.
 
