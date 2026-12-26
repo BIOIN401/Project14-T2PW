@@ -69,7 +69,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 40 | 189 (TOP): why the gap filler already in the code searched nothing on 85 of 103 open rows, then repair it | the gaps | PART 1 DONE, in review; nothing built. Cause: the filler only knows a break on one route to one molecule named like the pathway, and it runs before the search loop. 85 rows: 18 had no solid step yet when it ran, 29 have a name with no single target, 10 have the target under another name or not in the file yet, 28 counted the target as reached (8 of them because it is the first step's input). A general repair picks a gap on 60 of 62 rows, but 29 of 158 picks touch a known step we lack (lower bound, mark 80%). Where it did search, 18 rows and 50 searches gave 1 step. The review labels 40 picks from records before the mark is read |
 | 41 | 190: show every recorded place of a step, marked as recorded | the output itself | running |
 | 42 | 191: the place of a step from the enzyme in the Reactome record it cites (39 unplaced steps, found by the review of 178) | the output itself | running |
-| 43 | 192: 181 and 183 as one change (omega-3 found in Reactome) | the gaps | in review, then one paid run of omega-3. Strictly it still breaks fresh24_211 into more pieces, so a merge needs Angad's yes on the looser rule for connected |
+| 43 | 192: 181 and 183 as one change (omega-3 found in Reactome) | the gaps | in review, then one paid run of omega-3. The looser rule for connected is settled (see below). No wrong step may come in; fresh24_211 still counts as in pieces |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -105,6 +105,8 @@ Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because
 ## Assumption under test (after 181 and 182 built nothing)
 
 "A pathway that gains many right steps from a database record also stays in one piece by our measure." It does not: cofactor-only steps and steps written on a class of molecules (one a member of the other) count as loose. No third mark is written for the Reactome name match. `shape/pieces2.py` counts pieces both ways (old rule, and a reader's rule: a currency-only step is no piece, a class and its member are one node by ChEBI is_a). Report both. All 103 open rows (label j165, `shape/pieces2_j165.csv`): 197 and 192 pieces, in one piece 59 and 60, in 4 or more 13 and 13. So the breaks are in the pathways and hardly in the measure. Job 181's three rows: omega-3 1 and 1, citric acid cycle 2 and 1, very long chain fatty acids 6 and 5 (7 of 11 steps in the biggest). The looser rule is a choice of the sessions, not a ruling by Angad: the other session chose it and says Angad delegated such calls on Dec 23, which this session has not seen in Angad's own words. Both counts are reported. Nothing that passes only by the looser rule is merged before Angad says yes to it.
+
+Settled 2026-12-26: asked about the looser rule, Angad left the choice to the sessions, on the data and with the goal in mind. The choice: it stands. A step that only moves NAD or NADP is part of the chain, and a step on a class and one on its member are the same join. Both counts are still reported. It loosens nothing else: no wrong step comes in on it, and a pathway in real pieces stays in pieces (very long chain fatty acids, 7 of 11 in the biggest).
 
 ## Every gap gets a cause (Angad, 2026-12-26)
 
