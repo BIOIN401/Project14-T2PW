@@ -273,7 +273,7 @@ def describe(pw: Pathway) -> str:
         for keep in (0, 4, 3, 2, 1):  # the first that fits the word budget
             route.at = None
             said = route.tell(path, keep=keep)
-            if len(" ".join([glance] + said).split()) < BUDGET:
+            if len(t.uncounted(" ".join([glance] + said)).split()) < BUDGET:
                 break
         cut = (len(said) + 1) // 2 if len(said) > 5 else len(said)  # one or two paragraphs
         out += ["", "## Follow it", "", " ".join(said[:cut]), "", " ".join(said[cut:]), ""] + route.branches(path)

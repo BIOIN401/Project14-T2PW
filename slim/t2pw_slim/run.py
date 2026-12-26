@@ -364,6 +364,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         from .build.scope import join_neighbours; timer.run("scope", lambda: _soft(pw, "connected steps", lambda: join_neighbours(pw, f) and (uniprot_place(), place_guess())))  # noqa: E702  job 148: last, so the search loop never sees a raised step; the raised ones get a place
         from .build.rejoin import join_repeats; timer.run("late joins", lambda: _soft(pw, "repeated steps", lambda: join_repeats(pw)))  # noqa: E702  job 187: after the last rule that dashes or raises
         from .lookup.db_place import record; timer.run("uniprot place", lambda: _soft(pw, "recorded places", lambda: record(pw, f)))  # noqa: E702  job 190: last, on the steps as they stay
+        from .lookup.enzyme_names import fill as enzyme_names; timer.run("enzyme names", lambda: _soft(pw, "enzyme names", lambda: enzyme_names(pw, f)))  # noqa: E702  job 214: last, nothing matches on these names
         for p in pw.check(): pw.note("pathway", "warn", f"Model problem: {p}")  # noqa: E701
         if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports): pw.note("pathway", "warn", NOSTEP)
     except Stop as e:
