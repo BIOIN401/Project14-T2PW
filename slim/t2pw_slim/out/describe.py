@@ -8,11 +8,11 @@ import html
 import itertools
 import re
 from pathlib import Path
-from typing import Any
 
 from ..llm.second_look import gaps
 from ..model import Pathway, Reaction, clean
 from .describe_terms import _Text, _and, _solid, _spans
+from .drawing import DRAW_MAX
 from .sbml import shown
 
 BUDGET = 200  # words of the glance and the main route together; a longer route has its middle named as a group
@@ -50,19 +50,24 @@ class _Route:
         groups: list[set] = []  # molecules of each piece
         for i in self.by:
             mols = self.ins[i] | self.outs[i]
+            if self.idle(i):
+                continue
             joined = [g for g in groups if g & mols]
             groups = [g for g in groups if not g & mols] + [mols.union(*joined)]
-        return len(groups)
+        return max(len(groups), 1)
+
+    def idle(self, i: str) -> bool:  # only carriers or currency turn over: no piece of the pathway
+        return all(m in self.t.comp and self.t.currency(m) and m not in self.t.targets for m in self.ins[i] | self.outs[i])
 
     def carried(self, a: str, b: str) -> str | None:
         both = self.outs[a] & self.ins[b]
         return next((i for i in self.t.main(self.by[a].outputs) if i in both), None)
 
     def where(self, r: Reaction) -> str:
-        if not r.place or r.place == self.at:
+        if r.place == self.at:
             return ""
         self.at = r.place
-        return f"In {self.t.place(r.place)}, "
+        return f"In {self.t.place(r.place)}, " if r.place else "At a place not known, "
 
     def chain(self, path: list[str], carry: str | None = None, lead: str = "then") -> list[str]:
         t, out, n, prev = self.t, [], 0, None
@@ -105,6 +110,7 @@ class _Route:
         """Every step off the main route once: chains as paragraphs, single steps one line per molecule they hang on."""
         t, by, ins, outs = self.t, self.by, self.ins, self.outs
         left = [x for x in by if x not in told]
+        self.at = None
         singles: dict[tuple, list[Reaction]] = {}
         chains, lines, alone = [], [], []
         while left:
@@ -119,7 +125,7 @@ class _Route:
             if len(path) == 1 and hit:
                 singles.setdefault((back, m, by[hit].place, "" if where == "into" else lead), []).append(by[hit])
             elif len(path) == 1:
-                alone.append(f"- {self.chain(path)[0]}")
+                alone.append(f"- {'Carriers only' if self.idle(path[0]) else 'A separate piece'}: {self.chain(path)[0]}")
             else:
                 said = self.tell(path, None if back else m, lead)
                 if hit is None:
@@ -127,13 +133,17 @@ class _Route:
                 elif back:
                     said[0] = f"{'Feeding in at' if where == 'into' else 'Another way to'} {t.name(m)}: {said[0]}"
                 chains += [" ".join(said), ""]
+            self.at = None  # each paragraph and line says its own place
             told = told + path
             left = [x for x in left if x not in path]
         for (back, m, _, lead), rs in singles.items():
+            self.at = None
             place = self.where(rs[0])
             if back:
                 # every input, side ones too: "dADP is made from Thioredoxin" alone would be false
-                froms = "; ".join(f"from {t.names(dict.fromkeys(p.ref for p in r.inputs))} {t.tag(r)}" for r in rs)
+                froms = "; ".join(f"from {t.names(dict.fromkeys(p.ref for p in r.inputs))}"
+                                  + (f", with {t.names(more)}" if (more := [i for i in t.main(r.outputs) if i != m]) else "")
+                                  + f" {t.tag(r)}" for r in rs)
                 lines.append(f"- {place}{t.name(m)} is {'also ' * bool(lead)}made {froms}.")
             else:
                 lines.append(f"- {place}{t.name(m)} {lead} {'; and '.join(t.does(r, m) for r in rs)}.")
@@ -200,11 +210,11 @@ def _glance(route: _Route, path: list[str], confirmed: bool, ends: list[dict]) -
         stop = "nothing in it is confirmed"
     elif t.targets and not t.targets & made and re.search(r"(?i)synthesis", t.pw.name):
         stop = f"no confirmed step makes {_and(sorted({t.name(i) for i in t.targets}))}"
-    elif wait:  # on the main route first, then where the route ends, then the one most steps touch
-        on_route = set().union(*(ins[x] | outs[x] for x in path))
-        e = max(wait, key=lambda e: (e["compound"] in on_route, path[-1] in e["at"], len(e["at"])))
-        stop = f"the main place it waits on an unconfirmed step is {e['name']} ({_spans(e['dashed'])})"
-    state = "It is whole" if n == 1 else f"It is in {n} separate pieces"
+    elif here := [e for e in wait if e["compound"] in first + last]:
+        stop = "an unconfirmed step would carry the route on at " + _and([f"{e['name']} ({_spans(e['dashed'])})" for e in here])
+    elif not t.targets and re.search(r"(?i)synthesis", t.pw.name):
+        stop = "no molecule in the file has the name of its product"
+    state = "Its steps are all joined" if n == 1 else f"It is in {n} separate pieces"
     return f"{name} in {organism} {how}{_and(parts)}.{where} {state}{f', and {stop}' if stop else ''}."
 
 
@@ -237,6 +247,8 @@ def _details(t: _Text, steps: list[Reaction]) -> list[str]:
               ("Place recorded but not chosen", [r for r in steps if not r.place and r.id in unsure]),
               ("Place not known", [r for r in steps if not r.place and r.id not in unsure]))
     out = [f"- {head}: {_spans([r.id for r in rs])}." for head, rs in groups if rs]
+    if len(steps) + len(t.pw.transports) > DRAW_MAX and any(r.status == "possible" and not r.unconfirmed for r in steps):
+        out.append(f"- The drawing has more than {DRAW_MAX} steps to show, so it leaves out most dashed ones; pathway.json lists them.")
     for x in t.pw.transports:
         known = x.from_place or x.to_place
         way = f"from {t.place(x.from_place)} to {t.place(x.to_place)}" if known else "between places not known"

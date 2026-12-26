@@ -257,7 +257,7 @@ def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
     try:
         write_description(pw, run_dir)  # after draw: it goes at the top of pathway.html
     except Exception as e:  # noqa: BLE001
-        failed.append(f"description: {type(e).__name__}: {e}")
+        pw.note("pathway", "warn", f"Description not written: {type(e).__name__}: {e}")  # reading help only: the run still stands
     return failed
 
 

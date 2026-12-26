@@ -38,7 +38,7 @@ def test_a_loop_and_two_names_for_one_molecule():
 def test_a_carrier_joins_no_two_steps_unless_the_pathway_is_about_it():
     steps = [(["Aye", "Acceptor"], ["Bee", "Reduced acceptor"]), (["Reduced acceptor", "Cee"], ["Eff", "Acceptor"])]
     text = describe(_pw(steps))
-    assert "It is in 2 separate pieces." in text and "starts from Aye and ends in Bee." in text
+    assert "It is in 2 separate pieces" in text and "starts from Aye and ends in Bee." in text
     assert "Feeding in" not in text and "Another way" not in text and "acceptor," not in text.split("## Where it stops")[1].lower()
     about = _pw(steps)
     about.name = "Acceptor biosynthesis"
@@ -50,7 +50,7 @@ def test_a_carrier_joins_no_two_steps_unless_the_pathway_is_about_it():
 
 def test_what_stops_is_said_as_the_file_has_it():
     text = describe(_pw([(["Aye"], ["Bee"]), (["Bee"], ["Cee"], "possible"), (["Zed"], ["Bee"])]))
-    assert "Waiting on unconfirmed steps: Bee (R2)." in text and "the main place it waits on an unconfirmed step is Bee (R2)." in text
+    assert "Waiting on unconfirmed steps: Bee (R2)." in text and "an unconfirmed step would carry the route on at Bee (R2)." in text
     assert "Nothing in this file makes: Aye, Zed." in text and "do not know" not in text and "gap" not in text
 
 

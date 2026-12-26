@@ -11,7 +11,7 @@ from ..model import Pathway, Reaction, clean
 from ..vendor.currency import CURRENCY, family, is_currency
 
 # words that only say which of its two forms a carrier is in (reduced/oxidized, ferro/ferri, quinone/quinol, dithiol/disulfide)
-FORM = re.compile(r"\b(reduced|oxidi[sz]ed|disulfide|dithiol)\b|ferr[oi](?=cyt)|hydro(?=quinone)|(?<=quin)(?:one|ol)\b|[\W_]")
+FORM = re.compile(r"\b(reduced|oxidi[sz]ed|disulfide|dithiol)\b|ferr[oi](?=cyt)|(?<=quin)(?:one|ol)\b|[\W_]")
 
 
 def _solid(r: Reaction) -> bool:
@@ -79,7 +79,7 @@ class _Text:
     def link(self, parts: list[Any]) -> set[str]:
         """What joins two steps: the main molecules without carriers, and without currency ones unless nothing else is left."""
         free = {i for i in self.main(parts) if i not in self.carriers}
-        return {i for i in free if i in self.targets or not self.currency(i)} or free
+        return {i for i in free if i in self.targets or i not in self.comp or not self.currency(i)} or free
 
     def tag(self, r: Reaction) -> str:
         """(short enzyme name, step id): the shortest gene or name that is not an EC number."""
