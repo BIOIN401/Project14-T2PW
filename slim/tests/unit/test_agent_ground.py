@@ -228,5 +228,7 @@ def test_a_step_takes_the_ec_of_its_own_record_only():
     assert taken(st := mine(None, "EC 1.1.1.1"), ["3.7.1.3"]).ec and st.enzymes[0].name == "EC 3.7.1.3"
     for ec, record in (("3.7.1.3", ["3.7.1.3", "1.1.1.1"]), ("1.13.11.1", []), ("1.13.11.1", ["3.7.1.-"])):
         assert not taken(st := mine(ec), record).ec and st.enzymes[0].ec == ec
+    st = mine(None)
+    assert taken(st, ["3.7.1.3"]).ec == ["3.7.1.3"] and st.enzymes[0].ec is None  # the reaction takes it, the protein does not
     neighbour = step_from({"inputs": ["anthranilate"], "outputs": ["catechol"], "enzymes": [{"name": "x", "ec": "1.14.12.1"}]})[0]
     assert not taken(neighbour, ["3.7.1.3"]).ec  # one shared compound: the record is another reaction

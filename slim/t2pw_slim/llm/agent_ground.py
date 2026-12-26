@@ -163,6 +163,7 @@ def _names_step(st: Step, parts: list[str], subject: frozenset) -> bool:
 
 
 FULL_EC = re.compile(r"\d+\.\d+\.\d+\.n?\d+")
+NUMBER = re.compile(r"(?i)EC\s*[\d.\-n]+")  # an enzyme "name" that is only a number
 
 
 def _same_ends(st: Step, sides: tuple[list[str], list[str]]) -> bool:
@@ -175,15 +176,18 @@ def _same_ends(st: Step, sides: tuple[list[str], list[str]]) -> bool:
 
 def take_ec(st: Step, v: Verdict, seen: Seen, ecs: Callable[[str], list[str]]) -> None:
     """Job 222: the model writes EC numbers from memory. When the record the step cites is this step's reaction and has EC numbers,
-    none of them the step's, the step's enzymes take the record's. ``ecs`` reads a record's numbers. A name that is only the old number goes too."""
+    none of them the step's, the step takes the record's (``v.ec``, set on the reaction at the merge). ``ecs`` reads a record's numbers.
+    Only an enzyme the model gave a number takes the record's too, and a name that is only that number goes. An enzyme without one gets
+    none: one protein serves several steps, and a number put on it changes what the lookups ask for all of them."""
     if not _same_ends(st, seen.sides.get(v.record, ([], []))):
         return
     full = [e for e in ecs(v.record) if FULL_EC.fullmatch(e)]
-    own = list(dict.fromkeys(x for e in st.enzymes for x in FULL_EC.findall(e.ec or "")))
+    held = [(e, x) for e in st.enzymes if (x := FULL_EC.findall(f"{e.ec or ''} {e.name if NUMBER.fullmatch(e.name) else ''}"))]
+    own = list(dict.fromkeys(x for _, xs in held for x in xs))
     if not full or set(own) & set(full):
         return
-    for e in st.enzymes:
-        if re.fullmatch(r"(?i)EC\s*[\d.\-n]+", e.name):
+    for e, _ in held:
+        if NUMBER.fullmatch(e.name):
             e.name = f"EC {full[0]}"
         e.ec = " ".join(full)
     v.ec, v.note = full, (f"Search loop: {v.record} is filed under EC {' '.join(full)}, so the loop's step takes that"
