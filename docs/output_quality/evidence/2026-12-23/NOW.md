@@ -62,7 +62,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 33 | 182: two molecules joined on a shared short name; Reactome frames in pieces (on top of 181) | the gaps | STOPPED after the causes, nothing built: the pieces mark cannot be met. pb36_3's loose step holds only cofactors (NAD and NADP); fresh24_211 joins a class of molecules to its members, 5 of 11 steps in the biggest piece |
 | 34 | 183: two molecules joined on a shared short name (own_names), on slim/loop alone | B, wrong steps | running |
 | 35 | 184: a cause for every gap of 3 steps or more (28 rows, a count) | the gaps | running |
-| 36 | 185: when the chain breaks, search the databases for 1 to 3 reactions from the first molecule to the second | the gaps | running, part 1 a count. The papers half comes after |
+| 36 | 185: when the chain breaks, search the databases for 1 to 3 reactions from the first molecule to the second | the gaps | STOPPED by a safety filter on 2026-12-26 while its coder read saved database answers, before any count. Not retried, not reworded, not moved to another model. Nothing measured, nothing built. The papers half is not started: it is the same line |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -102,7 +102,9 @@ Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because
 ## Every gap gets a cause (Angad, 2026-12-26)
 
 A gap means nothing in the literature, something missing from our sources, or a fault in the pipeline. Only the first is allowed. Small gaps are to be closed too, and knowing where a gap is should help fill it. Some gaps will stay: they are marked, never filled with a made-up step.
-Angad said yes on 2026-12-26 to a new two-ended gap search, and to small paid tests of about $0.15 each. Jobs 128 and 152 stay stopped and are not reopened. If a filter stops the new job, it stays stopped.
+Angad said yes on 2026-12-26 to a new two-ended gap search, and to small paid tests of about $0.15 each. Jobs 128 and 152 stay stopped and are not reopened. If a filter stops the new job, it stays stopped. It was stopped (job 185), so the line is closed.
+
+Cache note, 2026-12-26: job 185 added about 2,548 KEGG reaction records to the shared `slim/.cache` before it stopped. A cache-only replay made after that can see records an earlier one could not. Compare only replays made on the same side of it.
 
 ## Known steps, corrected (job 176, 2026-12-25)
 
@@ -162,4 +164,4 @@ Limits: the gap needs a known list, faults included until 176 is in; a gap at th
 
 Keep a change only if it adds more right steps than wrong ones, or removes wrong ones, and no right step is lost without a reason. Known steps are reported, never the only reason to keep or drop. General code only. Sonnet codes, a fresh Opus reviews.
 Coder prompt test, the next ten new jobs: odd numbers go to `slim-coder-old`, even to `slim-coder` (`PROMPT_TEST.md`).
-Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, 173, and the check of why thin plant rows are thin.
+Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, 173, 185, and the check of why thin plant rows are thin.
