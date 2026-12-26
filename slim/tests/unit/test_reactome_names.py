@@ -1,5 +1,6 @@
 """A105: a Reactome entry is not joined to another molecule's compound through its list of names."""
-from t2pw_slim.lookup.reactome import own_names
+from t2pw_slim.lookup.http import FetchError
+from t2pw_slim.lookup.reactome import own_names, two_molecules
 
 
 def _e(name, chebi, *syns):
@@ -38,3 +39,36 @@ def test_a_wrong_synonym_on_a_compound_does_not_take_another_compounds_name():
     cera = _e("N-acylsphingoid", "CHEBI:2", "CERA", "ceramide")
     own_names([dhce, cera], [("dihydroceramide", ["ceramide"]), ("ceramide", [])])
     assert cera["syns"] == ["CERA", "ceramide"]
+
+
+def _rec(i, r=False, base=None):
+    return {"id": i, "is_r_group": r, "relations": [{"type": "is conjugate base of", "id": base}] if base else []}
+
+
+def test_two_molecules_are_two_structures():
+    recs = {"1": _rec("1"), "2": _rec("2"), "a": _rec("a", base="1"), "b": _rec("b", base="1"), "R": _rec("R", r=True)}
+    assert two_molecules("1", "2", recs.get)
+    assert not two_molecules("1", "a", recs.get) and not two_molecules("a", "b", recs.get)
+    assert not two_molecules("1", "R", recs.get) and not two_molecules("1", "unknown", recs.get)
+
+
+def test_a_record_that_cannot_be_read_splits_nothing():
+    def down(chebi):
+        raise FetchError("down")
+    assert not two_molecules("1", "2", down)
+
+
+def test_a_name_two_molecules_list_is_neithers():
+    acid = _e("linoleate", "1", "LINA", "linoleate", "18:2(n-6)")
+    coa = _e("LA-CoA", "2", "LA-CoA", "18:2(n-6)")
+    one = _e("TPA-CoA", "3", "TPA-CoA", "CHEBI:3", "(6Z)-TPA-CoA")
+    two = _e("TPA-CoA", "4", "TPA-CoA", "(9Z)-TPA-CoA")
+    own_names([acid, coa, one, two], [], _rec)
+    assert acid["syns"] == ["LINA", "linoleate", "linoleate"] and coa["syns"] == ["LA-CoA", "LA-CoA"]
+    assert (one["name"], two["name"]) == ("(6Z)-TPA-CoA", "(9Z)-TPA-CoA")
+
+
+def test_the_entry_whose_full_name_it_is_keeps_it():
+    owner, other = _e("4,4-diMe", "1", "4,4-diMe", "long one"), _e("other sterol", "2", "other sterol", "4,4-diMe")
+    own_names([owner, other], [], _rec)
+    assert owner["name"] == "4,4-diMe" and other["syns"] == ["other sterol", "other sterol"]

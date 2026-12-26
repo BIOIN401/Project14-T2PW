@@ -21,6 +21,7 @@ from ..build.merge import Merger, name_key
 from ..build.name_join import pairs
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
+from . import compounds as C, sources as S
 from .http import FetchError
 
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
@@ -101,10 +102,20 @@ def _entity(f: Any, base: str, x: Any) -> dict:
             "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
 
-def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]]) -> None:
+def two_molecules(a: str, b: str, record: Any) -> bool:
+    """Two structures: neither a class (R group), neither the other's ChEBI acid, base or tautomer. A record not read is no proof."""
+    try:
+        x, y = record(a), record(b)
+    except FetchError:
+        return False
+    return bool(x and y) and x["id"] != y["id"] and not (x["is_r_group"] or y["is_r_group"]) and y["id"] not in C.family_near(
+        {z["id"]: {r["id"] for r in z["relations"] if r["type"] in S.CHEBI_FAMILY_RELATIONS} for z in (x, y)}, x["id"])
+
+
+def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]], record: Any = lambda chebi: None) -> None:
     """A105: cut from each entry the listed names that would make it another molecule. ``compounds`` are (name, synonyms) of the
     pathway. The full name of an entry with another ChEBI id is that entry's. So is a compound whose name another entry lists and
-    this one does not: this one reaches it by its own full name only."""
+    this one does not: this one reaches it by its own full name only. A name two molecules still list after that is neither's."""
     of: dict[str, set] = {}
     full: dict[str, set] = {}
     for e in ents:
@@ -118,6 +129,14 @@ def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]]) -> None:
                   - {name_key(name) for name, _ in compounds})  # a compound's own name is never lost to another's wrong synonym
         e["syns"] = [s if mine in full.get(name_key(s), {mine}) and name_key(s) not in theirs else e["name"]  # its place is kept:
                      for s in e["syns"]]  # the join below takes the first few, and a later name must not move up into them
+    ids: dict[str, set] = {}
+    for e, n in [(e, n) for e in ents if e["chebi"] for n in [e["name"], *e["syns"]]]:
+        ids.setdefault(name_key(n), set()).add(e["chebi"])
+    split = {k for k, v in ids.items() if any(a < b and two_molecules(a, b, record) for a in v for b in v)}
+    for e in [e for e in ents if e["chebi"]]:
+        if name_key(e["name"]) in split:  # its next name of its own, never an id or HTML
+            e["name"] = next((s for s in e["syns"] if name_key(s) not in split and not re.search(r"CHEBI:|https?:|HMDB\d|<[a-z/]", s)), e["name"])
+        e["syns"] = [e["name"] if name_key(s) in split else s for s in e["syns"]]
 
 
 def frame(pw: Pathway, f: Any) -> dict:
@@ -155,7 +174,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef, cats, why))
     rows.sort(key=lambda row: bool(row[-1]))  # a record with no doubt is taken first, so it is not held back by one that has
     ents = [e for _, _, i, o, *_ in rows for e in list(i.values()) + list(o.values())]
-    own_names(ents, [(c.name, c.synonyms) for c in pw.compounds])
+    own_names(ents, [(c.name, c.synonyms) for c in pw.compounds], lambda c: S.chebi_compound(f, c))
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
     joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
     m = Merger(pw, joins)
