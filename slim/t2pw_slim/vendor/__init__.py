@@ -9,4 +9,6 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
   dicts, and arrowhead distances are measured only where two lines cross (job 97).
 - diagram/: render returns the first view; the toggle's view is routed (model.whole) only for a candidate that would win on the rest of
   its score, and for the ring gate, because the score counts the texts of both views (job 97).
-- diagram/render.py and selfcheck.py, the legend line of a marked transport also covers one no database confirms (job 126)."""
+- diagram/render.py and selfcheck.py, the legend line of a marked transport also covers one no database confirms (job 126).
+- diagram/render.py and diagram.css, a step with no place lists under it every place recorded for its enzymes, at most 6 (all in the
+  hover text), with a legend line (slim job 190)."""

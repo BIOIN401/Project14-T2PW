@@ -11,6 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from ..lookup.db_place import place_names
 from ..model import Pathway, clean
 from .sbml import RECORDS, shown
 
@@ -135,6 +136,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rec["possible"] = True
         if r.place_from:  # who gave the place, shown in the hover text
             rec["place_from"] = r.place_from
+        if not r.place and r.status != "possible" and len(names := place_names(r.recorded_places)) > 1:
+            rec["recorded"] = names  # job 190: shown on the step; the step stays where it is
         if db is not None:  # F19: the step itself is from a database, not from the paper
             rec["db_step"] = {"source": db.db, "accession": f"{db.accession}, {(db.note or '').split(' (')[0]}"}
         if r.scope == "neighbour":

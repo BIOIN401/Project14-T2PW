@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from ..lookup import db_place
 from ..model import Pathway
 from . import evidence, gaps, identity, off_route, rhea, shape
 
@@ -31,6 +32,7 @@ def run_checks(pw: Pathway, f: Any, texts: Optional[dict[str, str]] = None) -> d
         ("junk_name", lambda: shape.junk_name(pw)),
         ("route_scope", lambda: shape.route_scope(pw)),
         ("off_route", lambda: off_route.run(pw)),
+        ("recorded_places", lambda: db_place.record(pw, f)),  # job 190: data for the drawing; no place is set
     ):
         try:
             fn()

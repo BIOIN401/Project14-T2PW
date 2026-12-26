@@ -20,6 +20,7 @@ A GO request that fails leaves a note on the step and nothing else.
 Every stated location read for a step (not a GO term) is also kept in run["uniprot_places"], so no neighbour's place is
 spread against it (build/place_infer.py).
 Job 178: a solid step this stage cannot place gets one note that says why (a later stage may still place it).
+Job 190: record() keeps every recorded place of a step still without one, as data, for the drawing. It chooses none.
 """
 from __future__ import annotations
 
@@ -215,3 +216,46 @@ def fill(pw: Pathway, f: Any) -> list[str]:
                               f"annotated in {P.display(key, key)}.")
         done.append(r.id)
     return done
+
+
+def record(pw: Pathway, f: Any) -> None:
+    """Job 190: on each step with no place, what each enzyme entry records (the same entries and GO rule as fill()).
+    A lookup that fails, or a cut EC answer, costs its own entries only."""
+    def ask(call: Any, *args: Any) -> Any:
+        try:
+            return call(f, *args)
+        except FetchError:
+            return None
+
+    for r in pw.reactions:
+        r.recorded_places = []
+        if r.place or r.summary_of:
+            continue
+        rows: dict[str, tuple[str, str, list[str]]] = {}  # accession -> (protein id or "" for an EC entry, source, values)
+        if ids := {p.uniprot: e for e in r.enzymes if (p := pw.protein(e)) and p.uniprot}:
+            rows = {a: (e, "UniProt", ask(locations, a) or []) for a, e in ids.items()}
+            if not any(values for _, _, values in rows.values()):
+                rows = {a: (e, "GO", ask(go_places, a) or []) for a, e in ids.items()}
+        elif pw.taxon and (ecs := step_ecs(pw, r)):
+            answers = [ask(ec_entries, e, pw.taxon) for e in ecs]
+            stated = [v for a in answers if a for v in a.values() if v]
+            open_ = not stated or one_place(stated)  # as in fill(): GO is not asked where the entries already disagree
+            for e, a in zip(ecs, answers):
+                go = (ask(ec_go, e, pw.taxon) if open_ and a and not all(a.values()) else None) or {}
+                rows.update({acc: ("", "UniProt", v) if v else ("", "GO", go.get(acc, [])) for acc, v in (a or {}).items()})
+        r.recorded_places = [{"enzyme": e, "accession": acc, "source": source, "places": values}
+                             for acc, (e, source, values) in rows.items() if values]
+
+
+def place_names(recorded: list[dict]) -> list[list[str]]:
+    """[[place, source]] of a step's recorded places, each place once: the known name, else the database's own words.
+    "GO" marks a place only GO component terms give."""
+    out: dict[str, list[str]] = {}
+    for x in recorded:
+        for value in x["places"]:
+            key = _key(value)
+            name = P.KNOWN[key][0] if key in P.KNOWN else value
+            row = out.setdefault(name.casefold(), [name, x["source"]])
+            if x["source"] == "UniProt":
+                row[1] = "UniProt"
+    return list(out.values())
