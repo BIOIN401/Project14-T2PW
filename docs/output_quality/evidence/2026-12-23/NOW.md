@@ -59,7 +59,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 30 | 179: job 170 repaired, steps only from a module that holds the subject | A | in review. Coder: ergosterol 8 right, 2 pieces to 1; only that row gains; 18 rows not scored, the reviewer runs them |
 | 31 | 180: where the steps of the real large gaps are lost (10 rows, a count) | the gaps | DONE, not reviewed. 73 gap steps: 47 in no source the run opened, 7 in an opened source and not proposed, 0 proposed and dropped, 16 dashed, 3 no gap. No single cause a function decides: 30 have no record found (16 of them dev24_122, a doubtful gap), 14 are in KEGG with a gene on a map never opened (5 pathways), 8 dashed for the map, 7 for no record. Over all open rows the largest group of missed real steps, 57 on 11 rows, is past the 20 reactions a map lists: that line was stopped by a safety filter and stays stopped |
 | 32 | 181: a Reactome pathway whose name has a gloss in brackets is not found (omega-3) | the gaps | CLOSED by its mark (coder's labels, not reviewed). Three names match, all the same pathway: 24 right gained, 3 wrong, 2 other pathway, 3 repeats, 0 lost; omega-3 1 to 20 solid steps, gap by stage 8 to 1; but fresh24_211 1 to 6 pieces and pb36_3 1 to 2. Replay incomplete: 16 model calls not cached |
-| 33 | 182: two molecules joined on a shared short name; Reactome frames in pieces (on top of 181) | the gaps | running |
+| 33 | 182: two molecules joined on a shared short name; Reactome frames in pieces (on top of 181) | the gaps | STOPPED after the causes, nothing built: the pieces mark cannot be met. pb36_3's loose step holds only cofactors (NAD and NADP); fresh24_211 joins a class of molecules to its members, 5 of 11 steps in the biggest piece |
+| 34 | 183: two molecules joined on a shared short name (own_names), on slim/loop alone | B, wrong steps | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -91,6 +92,10 @@ Baseline, label j165 (before job 168), 103 open rows, 102 with a solid step. Per
 
 Joined means a shared molecule that is no currency, by KEGG id or compound id. Currency on a side of its own counts, except water, H+, CO2, O2, ammonia, phosphate, diphosphate and peroxide.
 Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because of the rule that paper-only steps are dashed.
+
+## Assumption under test (after 181 and 182 built nothing)
+
+"A pathway that gains many right steps from a database record also stays in one piece by our measure." It does not: cofactor-only steps and steps written on a class of molecules (one a member of the other) count as loose. No third mark is written for the Reactome name match. Whether such steps may count as connected is asked of Angad.
 
 ## Known steps, corrected (job 176, 2026-12-25)
 
