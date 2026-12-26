@@ -137,6 +137,45 @@ def loose_name(name: str, relax: bool = False) -> str:
     return ALIAS.get(k, k)
 
 
+LOCANT_LIST = re.compile(r"(?<![\w'])\d+'?(?:,\d+'?)+(?=-)")  # "3,5,3'-" is "3,3',5-"
+
+
+def form(name: str) -> str:
+    """One form of a name, for the loose pass: no leading article, locants sorted, the carrier protein written "acp", and an
+    acyl group on it named as its acid ("Butyryl-[acp]" is butyrate: the same step with the acid on the carrier)."""
+    s = re.sub(r"(?i)^an? ", "", (name or "").strip())
+    s = re.sub(r"(?i)acyl[- ]carrier[- ]protein", "acp", s)
+    s = re.sub(r"(?i)yl-[\[(]?acp[\])]?$", "ate", s)
+    return LOCANT_LIST.sub(lambda m: ",".join(sorted(m[0].split(","), key=lambda x: (int(x.rstrip("'")), x))), s)
+
+
+PRENYL = re.compile(r"(?i)(?:mono|di|tri|tetra|penta|hexa|hepta|octa|nona|deca|undeca)prenyl")
+# the class words of the lipid shorthand, "DG(16:0/18:1)", and of a fatty acyl-CoA
+LIPID = re.compile(r"(?i)^(cdp-dg|lysop[ace]|mg|dg|tg|pa|pc|pe|ps|pi|pg|cl|sm|ce)\(.*\d:\d")
+LIPID_CLASS = {"mg": ("monoacylglycerol", "1-acylglycerol"), "dg": ("diacylglycerol", "1,2-diacyl-sn-glycerol"),
+               "tg": ("triacylglycerol",), "pa": ("phosphatidate", "phosphatidic acid"), "pc": ("phosphatidylcholine",),
+               "pe": ("phosphatidylethanolamine",), "ps": ("phosphatidylserine",), "pi": ("phosphatidylinositol",),
+               "pg": ("phosphatidylglycerol",), "cl": ("cardiolipin",), "cdp-dg": ("cdp-diacylglycerol",),
+               "sm": ("sphingomyelin",), "ce": ("cholesterol ester",), "lysopa": ("lysophosphatidate",),
+               "lysopc": ("lysophosphatidylcholine",), "lysope": ("lysophosphatidylethanolamine",)}
+ACYL_COA = ("acyl-coa", "fatty acyl-coa", "long-chain acyl-coa", "long-chain fatty acyl-coa")
+
+
+def classes(name: str) -> list[str]:
+    """The names of the classes a molecule is a member of, as far as its name says."""
+    out = [PRENYL.sub("polyprenyl", name)] if PRENYL.search(name) else []
+    m = LIPID.match(name.strip())
+    out += LIPID_CLASS[m[1].lower()] if m else []
+    return out + list(ACYL_COA) if re.search(r"(?i)oyl-coa$", name.strip()) else out
+
+
+def classed(gold: dict) -> dict:
+    """The gold with each molecule's classes named beside it: our step on the class then matches its member's step."""
+    add = lambda names: names + [c for n in names for c in classes(n)]  # noqa: E731
+    return {**gold, "steps": [{**g, "inputs": add(g.get("inputs", [])), "outputs": add(g.get("outputs", []))}
+                              for g in gold.get("steps", [])]}
+
+
 def gold_side(names, ids, loose: bool = False, drop=frozenset()) -> set[str]:
     """Match keys of one gold side: names of the non-currency molecules plus ids. When the side has a non-currency
     molecule, carrier ids are dropped (they would match every step that shares the carrier); when it is all
@@ -149,7 +188,7 @@ def gold_side(names, ids, loose: bool = False, drop=frozenset()) -> set[str]:
         keys -= CURRENCY_IDS
     use = [n for n in (main or names) if norm(n) not in drop]
     out = {norm(n) for n in use} | (keys - drop)
-    return out | {loose_name(n, r) for n in use for r in (False, True)} if loose else out
+    return out | {loose_name(x, r) for n in use for x in (n, form(n)) for r in (False, True)} if loose else out
 
 
 def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
@@ -158,7 +197,7 @@ def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
         syn = [] if c.get("is_class") else c.get("synonyms", [])
         keys = {norm(c.get("name", ""))} | {norm(x) for x in syn}  # job 27: a synonym matches too
         if loose:
-            keys |= {loose_name(x) for x in [c.get("name", "")] + syn}
+            keys |= {loose_name(y) for x in [c.get("name", "")] + syn for y in (x, form(x))}
         for f in ("chebi", "kegg", "pathbank"):  # gold ids: ChEBI, KEGG compound, PathWhiz compound
             if c.get(f):
                 keys.add(str(c[f]).upper())
@@ -250,13 +289,15 @@ def reverse_hits(pw: dict, gold: dict) -> set[int]:
 
 
 def classify(pw: dict, gold: dict) -> list[str]:
-    """One class per gold step, the first that holds (job 196). Only "found" counts as found; "other direction" is a solid
-    step written the other way; "dashed" is any of these with possible steps counted."""
-    found = match(pw, gold)[0]
-    back = reverse_hits(pw, gold)
+    """One class per gold step, the first that holds (job 196). Only "found" counts as found; "as a class" is a solid step
+    on a class of molecules for a member of it; "other direction" a solid step written the other way; "dashed" is any of
+    these with possible steps counted."""
+    found, wide = match(pw, gold)[0], classed(gold)
+    asclass = match(pw, wide)[0]
+    back = reverse_hits(pw, wide)
     solid = {**pw, "reactions": [{**r, "status": "filled"} if r.get("status") == "possible" else r for r in pw.get("reactions", [])]}
-    dashed = set(match(solid, gold)[0]) | reverse_hits(solid, gold)
-    return ["found" if i in found else "other direction" if i in back else "dashed" if i in dashed else "missing"
+    dashed = set(match(solid, wide)[0]) | reverse_hits(solid, wide)
+    return ["found" if i in found else "as a class" if i in asclass else "other direction" if i in back else "dashed" if i in dashed else "missing"
             for i in range(len(gold.get("steps", [])))]
 
 
