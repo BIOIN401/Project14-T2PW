@@ -1,8 +1,13 @@
 """Job 215: the check on the model's main route, and the description told along it. Literal inputs only."""
+import importlib
+
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
+from t2pw_slim.out.drawing import to_drawing_model
 from t2pw_slim.out.describe import describe
 from t2pw_slim.out.describe_terms import _Text
 from t2pw_slim.out.route import check
+
+render = importlib.import_module("t2pw_slim.vendor.diagram.render")
 
 
 def _pw(steps, both=()):
@@ -59,3 +64,16 @@ def test_two_routes_a_ring_and_a_step_run_backwards():
     back = _pw([(["Bee"], ["Aye"]), (["Bee"], ["Cee"])], both={"r1"})
     back.run["main_route"] = {"routes": [["r1", "r2"]], "shape": "line", "from": "model"}
     assert "starts from Aye, passes through Bee and ends in Cee." in describe(back)
+
+
+def test_the_drawing_takes_the_route_as_its_main_chain():
+    pw = _pw(CHAIN)
+
+    def main_row(route):
+        pw.run["main_route"] = {"routes": [route], "shape": "line", "from": "model"}
+        m = render.build(to_drawing_model(pw))
+        render.assign_layers(m)
+        return [j.merged[0]["key"] for j in render.main_chain(m)]
+
+    assert main_row(["r1", "r4"]) == ["rxn_r1", "rxn_r4"]
+    assert len(main_row([])) == 4  # no route: the longest chain, as before

@@ -11,4 +11,5 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
   its score, and for the ring gate, because the score counts the texts of both views (job 97).
 - diagram/render.py and selfcheck.py, the legend line of a marked transport also covers one no database confirms (job 126).
 - diagram/render.py, the place badge of a step with no place names the places recorded for its enzymes (all in the hover text), with a
-  legend line (slim job 190)."""
+  legend line (slim job 190).
+- diagram/render.py, build() and main_chain: a given main route (the model input's "main_route") is the main chain (slim job 215)."""

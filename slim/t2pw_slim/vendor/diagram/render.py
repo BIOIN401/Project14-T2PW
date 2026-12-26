@@ -204,6 +204,7 @@ def ent_family(e, pathway_name):
 
 def build(ir):
     m = Model()
+    m.route = ir.get("main_route") or []  # slim job 215: the reaction keys of the pathway's own main route, in order
     ent = {}
     for t, k in ENT_KEYS.items():
         for e in ir["entities"].get(k, []):
@@ -2159,8 +2160,14 @@ def own_enzyme_rows(nodes, pin):
 
 
 def main_chain(m):
-    """Longest chain of processes (junctions) linked by a shared molecule instance. Data only."""
+    """The given main route (slim job 215), else the longest chain of processes (junctions) linked by a shared molecule instance."""
     J = [n for n in m.nodes.values() if n.kind == "junction"]
+    at = {r["key"]: n for n in J for r in getattr(n, "merged", [])}
+    runs = []  # the longest run of the route that goes left to right: two steps of one column cannot both sit on the main row
+    for n in dict.fromkeys(at[k] for k in m.route if k in at):
+        runs.append(max((c for c in runs if c[-1].layer < n.layer), key=len, default=[]) + [n])
+    if runs:
+        return max(runs, key=len)
     outs = defaultdict(list)
     ins = defaultdict(list)
     for e in m.edges:
