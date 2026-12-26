@@ -233,7 +233,7 @@ def _no_gene(note: str) -> bool:
 
 
 def dash_unconfirmed(pw: Pathway) -> list[str]:
-    """Product owner, 2026-12-23: a solid step with no database record and no Rhea match is `possible`. Run once, after the last
+    """Product owner, 2026-12-23: a solid step with no database record and no Rhea match is `possible`. Run after the last
     mark(): inside it the search loop's turns would see these steps dashed, and a database step they link would fall with them.
     A summary step a database backs is shown again when a step it sums up is dashed here. Returns the dashed ids."""
     dashed = []
@@ -254,6 +254,9 @@ def dash_unconfirmed(pw: Pathway) -> list[str]:
                         and not n.text.startswith(f"This regulation points at the summary step {r.id},")]
             pw.note(r.id, "info", f"This summary step carries a database record and there is none on {', '.join(gone)}, which it sums up, "
                                   "so it is shown as a step of its own again.")
+    if dashed and any(r.scoped for r in pw.reactions) and all(s.status == "possible" for s in pw.reactions + pw.transports):
+        mark(pw)  # job 235: the steps it linked to are the ones dashed here; it ends, a step dashed here is never raised by mark()
+        return dashed + dash_unconfirmed(pw)
     return dashed
 
 
