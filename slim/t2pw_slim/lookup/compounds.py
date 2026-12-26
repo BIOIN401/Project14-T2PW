@@ -135,7 +135,11 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
             if (mine := chebi_pick.unguessed(name, hits)) and len(hits) == 1:
                 h = hits[0]
                 kid = _structured_child(f, h["id"])
-                if kid:  # job 27: ChEBI's structureless parent entry loses to its one structured child
+                if kid and S.chebi_compound(f, h["id"])["is_r_group"]:  # job 218: a class is not its one listed member
+                    c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + kid]))
+                    pw.note(c.id, "info", f'"{name}" is CHEBI:{h["id"]} in ChEBI, a class with an R group; its one structured '
+                                          f"child CHEBI:{kid} is one member of it and was kept as a suggestion.")
+                elif kid:  # job 27: ChEBI's structureless parent entry loses to its one structured child
                     pw.note(c.id, "info", f'"{name}" is CHEBI:{h["id"]} in ChEBI, an entry with no structure; its one structured '
                                           f"child CHEBI:{kid} was taken instead.")
                     h = {**h, "id": kid, "match_type": h["match_type"] + ", the one structured child of the structureless exact hit"}
