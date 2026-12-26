@@ -21,6 +21,8 @@ Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept e
 """
 from __future__ import annotations
 
+import re
+
 from ..lookup.compounds import _rewrite_refs
 from ..model import Pathway
 from ..vendor.currency import family, pair_group
@@ -244,6 +246,7 @@ def join_repeats(pw: Pathway) -> None:
 
 
 SAME = "the same main molecules on each side"
+NOTE_EC = re.compile(r"\b\d+\.\d+\.\d+\.(?:n?\d+|-)")  # the EC numbers a record's note gives
 
 
 def _within(pw: Pathway, drop, keep) -> bool:
@@ -261,9 +264,11 @@ def _tied(pw: Pathway, drop, keep) -> bool:
 
 def fold_dashed(pw: Pathway) -> list[dict]:
     """Job 219: a dashed step that is a solid step once more, the same way round, goes into it as evidence. The solid step's chemistry,
-    place, status, enzymes and EC numbers stay as they are: a dashed step's enzyme is often one the organism has no gene for. Its notes,
-    checks and regulations move, the notes and checks under its id (its gaps checks go: they are of its own fields). A step with no
-    place that fits solid steps of two places stays."""
+    place, status, enzymes and EC numbers stay as they are: a dashed step's enzyme is often one the organism has no gene for. Its notes
+    (under its id) and regulations move. Its checks judged its own fields and equation, so they go to ``rejoined`` only, and so does a
+    database record whose EC numbers are all another enzyme's than the solid step's: it is another reaction. So
+    does a paper's quote when the solid step has none. A step with no place that
+    fits solid steps of two places stays."""
     solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
     # all pairs first: folded evidence never ties the next pair
     hits = [(d, [s for s in solid if _again(pw, d, s) == SAME and not _forms(pw, s, d) and _within(pw, d, s) and _tied(pw, d, s)])
@@ -277,15 +282,17 @@ def fold_dashed(pw: Pathway) -> list[dict]:
         for n in pw.notes:
             if n.about == drop.id:
                 n.text = f"Of the folded dashed step {drop.id}: {n.text}"
-        for c in pw.checks:
-            if c.about == drop.id:
-                c.detail = f"Of the folded dashed step {drop.id}: {c.detail}"
         pw.note(keep.id, "info", f"The dashed step {drop.id} was folded into this step, the same main molecules the same way round. "
                                  f"Its enzyme ({', '.join(names) or 'none named'}; EC {', '.join(drop.ec) or 'none'}; "
                                  f"place {drop.place or 'none'}) is not added to this step.")
+        own = _ecs(pw, keep)
+        other = [e for e in drop.evidence if e.kind == "db" and own and (said := set(NOTE_EC.findall(e.note or ""))) and not said & own]
+        # a dashed step's quote does not make a database step one that the paper states
+        quotes = [e for e in drop.evidence if e.kind == "paper"] if not any(e.kind == "paper" for e in keep.evidence) else []
         done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": "a dashed copy of a solid step",
-                     "enzymes": names, "ec": drop.ec})
-        _fold_ev(keep.evidence, drop.evidence)
+                     "enzymes": names, "ec": drop.ec, "other_records": [f"{e.db} {e.accession}" for e in other], "quotes": [f"{e.paper}: {e.quote}" for e in quotes],
+                     "checks": [f"{c.name} {c.verdict}: {c.detail}" for c in pw.checks if c.about == drop.id]})
+        _fold_ev(keep.evidence, [e for e in drop.evidence if e not in other + quotes])
         for g in pw.regulations:
             if g.target == drop.id:
                 g.target = keep.id
@@ -293,8 +300,7 @@ def fold_dashed(pw: Pathway) -> list[dict]:
             if drop.id in r.summary_of:
                 r.summary_of[:] = list(dict.fromkeys(keep.id if x == drop.id else x for x in r.summary_of))
         (pw.run.get("rhea_matches") or {}).pop(drop.id, None)
-        # a gap is a field the removed step lacked, and the solid step may well have it
-        pw.checks[:] = [c for c in pw.checks if (c.about, c.name) != (drop.id, "gaps")]
+        pw.checks[:] = [c for c in pw.checks if c.about != drop.id]
         _repoint_notes_checks(pw, drop.id, keep.id)
         pw.reactions.remove(drop)
     return done

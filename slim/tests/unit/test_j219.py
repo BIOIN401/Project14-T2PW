@@ -23,13 +23,25 @@ def run(*steps):
 
 
 def test_folded_and_the_solid_step_unchanged():
-    ev = Evidence(kind="paper", paper="P", quote="q")
+    ev = Evidence(kind="db", db="KEGG", accession="R9")
     pw = run(step("r1", ["a", "w"], ["b"], place="plastid", enzymes=["p1"], ec=["1.1.1.1"]), dashed(evidence=[ev]))
     r, = pw.reactions
     assert (r.status, r.place, r.enzymes, r.ec, [p.ref for p in r.inputs]) == ("filled", "plastid", ["p1"], ["1.1.1.1"], ["a", "w"])
     assert r.evidence == [ev] and pw.regulations[0].target == "r1"
     assert pw.run["rejoined"][0]["joined"] == "r2"
-    assert [(c.name, c.about) for c in pw.checks] == [("paper", "r1")]
+    assert pw.checks == [] and len(pw.run["rejoined"][0]["checks"]) == 2
+
+
+def test_a_record_of_another_enzyme_does_not_reach_the_solid_step():
+    ev = [Evidence(kind="db", db="KEGG", accession=a, note=f"reaction {a}, EC {ec}") for a, ec in (("R1", "1.1.1.1"), ("R2", "2.2.2.2"))]
+    pw = run(step("r1", ["a"], ["b"], ec=["1.1.1.1"]), dashed(evidence=ev))
+    assert pw.reactions[0].evidence == ev[:1] and pw.run["rejoined"][0]["other_records"] == ["KEGG R2"]
+
+
+def test_a_quote_does_not_make_a_database_step_a_stated_one():
+    quote, db = Evidence(kind="paper", paper="PMID:1", quote="b is made from a"), Evidence(kind="db", db="KEGG", accession="R1", note="")
+    pw = run(step("r1", ["a"], ["b"], evidence=[db]), dashed(evidence=[quote]))
+    assert pw.reactions[0].evidence == [db] and pw.run["rejoined"][0]["quotes"] == ["PMID:1: b is made from a"]
 
 
 def test_kept_apart():
