@@ -98,8 +98,8 @@ def _absorb(pw: Pathway, keep, drop) -> None:
     rank = {"stated": 0, "filled": 1, "possible": 2}
     if rank[drop.status] < rank[keep.status]:
         keep.status = drop.status
-    if drop.scope == "core":
-        keep.scope = "core"
+    if drop.scope == "core" or not keep.scope:
+        keep.scope = drop.scope
     for g in pw.regulations:
         if g.target == drop.id:
             g.target = keep.id

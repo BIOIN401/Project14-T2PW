@@ -194,8 +194,8 @@ class Merger:
             dup.reversible = r.reversible
         if status == "stated":
             dup.status = "stated"
-        if st.scope == "core":
-            dup.scope = "core"
+        if st.scope == "core" or not dup.scope:
+            dup.scope = st.scope
         _add_ev(dup.evidence, ev)
         return dup
 
