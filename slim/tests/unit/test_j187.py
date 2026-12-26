@@ -44,6 +44,16 @@ def test_kept_apart():
                    step("r3", ["a"], ["b"]))) == ["r1", "r2", "r3"]
 
 
+def test_no_join_of_two_kegg_molecules_or_of_a_step_with_a_molecule_on_both_sides():
+    pw = Pathway(name="x", organism="y", reactions=[step("r1", ["a"], ["b"]), step("r2", ["a"], ["c"])])
+    pw.compounds = [Compound("a", "alpha"), Compound("b", "cellulose", inchikey=A + "N", kegg="C00760"),
+                    Compound("c", "callose", inchikey=A + "N", kegg="C00965")]
+    join_repeats(pw)
+    assert ids(pw) == ["r1", "r2"] and len(pw.compounds) == 3
+    both = step("r2", ["a", "c"], ["b", "c"], evidence=[db("R00001")])
+    assert ids(run(step("r1", ["a"], ["b"], evidence=[db("R00001")]), both)) == ["r1", "r2"]
+
+
 def test_short_copy_needs_the_same_record():
     full = step("r2", ["a", "c"], ["b", "d"], evidence=[db("R00001")])
     assert ids(run(step("r1", ["a"], ["b"]), full)) == ["r1", "r2"]

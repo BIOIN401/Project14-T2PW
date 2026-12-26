@@ -161,19 +161,38 @@ def _mol(pw: Pathway, ref: str) -> str:
     return k[:25] if len(k) == 27 else ref
 
 
+def _forms(pw: Pathway, keep, drop) -> set[tuple[str, str]]:
+    """(``drop``'s compound, ``keep``'s) for each molecule the two steps write as two compounds."""
+    mine = {_mol(pw, p.ref): p.ref for p in keep.inputs + keep.outputs}
+    return {(p.ref, mine[m]) for p in drop.inputs + drop.outputs if (m := _mol(pw, p.ref)) in mine and mine[m] != p.ref}
+
+
+def _two(pw: Pathway, x: str, y: str) -> bool:
+    """Two KEGG ids are two molecules, whatever the InChIKeys say (cellulose and callose share one)."""
+    a, b = pw.compound(x), pw.compound(y)
+    return bool(a.kegg and b.kegg and a.kegg != b.kegg)
+
+
+def _both_sides(pw: Pathway, r) -> bool:
+    """A step with a molecule on both sides is no reading of one reaction, so nothing joins it or is joined to it."""
+    return any((c := pw.compound(i)) is None or family(c.name, kegg=c.kegg) not in ("h2o", "h+")
+               for i in {p.ref for p in r.inputs} & {p.ref for p in r.outputs})
+
+
 def _records(r, db: str) -> set[str]:
     return {e.accession for e in r.evidence if e.kind == "db" and e.db == db} | ({r.rhea} if db == "Rhea" and r.rhea else set())
 
 
 def _again(pw: Pathway, a, b) -> str:
     """Why solid step ``a`` is step ``b`` once more, else "". Never two steps with different records of one database, different places,
-    NAD against NADP, or an enzyme whose EC numbers the other step's do not include."""
+    NAD against NADP, an enzyme whose EC numbers the other step's do not include, two KEGG molecules, or a molecule on both sides."""
     pair = lambda r: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))  # noqa: E731
                       and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")}
     records = {db: (_records(a, db), _records(b, db)) for db in ("KEGG", "Rhea")}
     foreign = lambda x, y: bool(_ecs(pw, y)) and any((p := pw.protein(i)) and p.ec and not set(p.ec) & _ecs(pw, y) for i in x.enzymes)  # noqa: E731
     if (any(x and y and not x & y for x, y in records.values()) or pair(a) and pair(b) and pair(a) != pair(b)
-            or not (_place_ok(a.place, b.place) or _place_ok(b.place, a.place)) or other_enzyme(pw, a, b) or foreign(a, b) or foreign(b, a)):
+            or not (_place_ok(a.place, b.place) or _place_ok(b.place, a.place)) or other_enzyme(pw, a, b) or foreign(a, b) or foreign(b, a)
+            or _both_sides(pw, a) or _both_sides(pw, b) or any(_two(pw, x, y) for x, y in _forms(pw, a, b))):
         return ""
 
     def sides(r, main: bool) -> list[frozenset]:  # a side of side molecules alone is read whole, but water and H+ tell no two reactions apart
@@ -207,8 +226,7 @@ def join_repeats(pw: Pathway) -> list[dict]:
             if drop.id in torn or not found:
                 continue
             keep, why = found[0]
-            mine = {_mol(pw, p.ref): p.ref for p in keep.inputs + keep.outputs}
-            forms = {(p.ref, mine[m]) for p in drop.inputs + drop.outputs if (m := _mol(pw, p.ref)) in mine and mine[m] != p.ref}
+            forms = _forms(pw, keep, drop)
             if any({a, b} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions for a, b in forms):
                 continue  # a step converts one form into the other, so they stay two
             break
