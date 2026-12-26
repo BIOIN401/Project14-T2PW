@@ -97,7 +97,7 @@ Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because
 
 ## Assumption under test (after 181 and 182 built nothing)
 
-"A pathway that gains many right steps from a database record also stays in one piece by our measure." It does not: cofactor-only steps and steps written on a class of molecules (one a member of the other) count as loose. No third mark is written for the Reactome name match. `shape/pieces2.py` counts pieces both ways (old rule, and a reader's rule: a currency-only step is no piece, a class and its member are one node by ChEBI is_a). Report both. Job 181's three rows: omega-3 1 and 1, citric acid cycle 2 and 1, very long chain fatty acids 6 and 5 (7 of 11 steps in the biggest). Angad was shown the looser rule on 2026-12-26 and did not object; it is not a separate yes.
+"A pathway that gains many right steps from a database record also stays in one piece by our measure." It does not: cofactor-only steps and steps written on a class of molecules (one a member of the other) count as loose. No third mark is written for the Reactome name match. `shape/pieces2.py` counts pieces both ways (old rule, and a reader's rule: a currency-only step is no piece, a class and its member are one node by ChEBI is_a). Report both. Job 181's three rows: omega-3 1 and 1, citric acid cycle 2 and 1, very long chain fatty acids 6 and 5 (7 of 11 steps in the biggest). The looser rule is a choice of the sessions, not a ruling by Angad: the other session chose it and says Angad delegated such calls on Dec 23, which this session has not seen in Angad's own words. Both counts are reported. Nothing that passes only by the looser rule is merged before Angad says yes to it.
 
 ## Every gap gets a cause (Angad, 2026-12-26)
 
