@@ -228,6 +228,13 @@ def enzyme_key(records: list[tuple[set, set]]) -> Optional[str]:
     return next(iter(keys)) if len(keys) == 1 and all(len(mols - {None}) != 1 for mols, _ in records) else None
 
 
+def own_record(step: list[set], record: list[set]) -> bool:
+    """(names and ChEBI ids of the inputs, of the outputs): the record holds a molecule of each side of the step, either way round. The
+    search loop may cite the record of the next reaction, whose enzyme is another one."""
+    (a, b), (x, y) = step, record
+    return bool(a & x and b & y or a & y and b & x)
+
+
 def place_from_enzyme(pw: Pathway, f: Any) -> list[str]:
     """Job 191: a solid step still without a place takes the enzyme's compartment from the Reactome record it cites (the
     frame's or the search loop's). Runs after every other place rule, so it changes no place and none spreads from it."""
@@ -236,22 +243,29 @@ def place_from_enzyme(pw: Pathway, f: Any) -> list[str]:
         cited = {e.accession: e.db for e in r.evidence if e.db in SITES and (e.accession or "").startswith("R-")}
         if r.place or r.summary_of or r.status == "possible" or not cited:
             continue
-        records, names = [], set()
+        records, names, own = [], set(), []
+        keys = lambda name, syns, chebi: {name_key(n) for n in [name, *syns]} | ({chebi} if chebi else set())  # noqa: E731
+        step = [{k for p in ps if (c := pw.compound(p.ref)) is not None and not c.side for k in keys(c.name, c.synonyms, c.chebi)}
+                for ps in (r.inputs, r.outputs)]
         try:
             for rid, db in cited.items():
                 base = SITES[db]
                 rec = _get(f, base, rid)
+                sides = [[_entity(f, base, x) for x in rec.get(k) or []] for k in ("input", "output")]
+                if not own_record(step, [{k for e in es for k in keys(e["name"], e["syns"], e["chebi"])} for es in sides]):
+                    continue
+                own.append((rid, db))
                 cats = [_get(f, base, c["physicalEntity"]) for c in rec.get("catalystActivity") or []
                         if isinstance(c, dict) and isinstance(c.get("physicalEntity"), dict)]
                 held = {m[1] if (m := IN_BRACKET.search(c.get("displayName") or "")) else None for c in cats}
-                records.append(({_entity(f, base, x)["place"] for k in ("input", "output") for x in rec.get(k) or []}, held))
+                records.append(({e["place"] for es in sides for e in es}, held))
                 names |= held
         except FetchError as e:
             pw.note(r.id, "info", f"Reactome did not answer, so the enzyme's place was not read: {e}")
             continue
         if (key := enzyme_key(records)) is None:
             continue
-        rid, db = next(iter(cited.items()))
+        rid, db = own[0]
         if pw.place(key) is None:
             pw.places.append(Place(key=key, name=P.display(key, min(names)), go=P.seed_go(key),
                                    evidence=[Evidence(kind="db", db=db, accession=rid, note=f"place of the enzyme in {db} {rid}")]))
