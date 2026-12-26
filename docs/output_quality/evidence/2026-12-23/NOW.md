@@ -61,8 +61,9 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 32 | 181: a Reactome pathway whose name has a gloss in brackets is not found (omega-3) | the gaps | CLOSED by its mark (coder's labels, not reviewed). Three names match, all the same pathway: 24 right gained, 3 wrong, 2 other pathway, 3 repeats, 0 lost; omega-3 1 to 20 solid steps, gap by stage 8 to 1; but fresh24_211 1 to 6 pieces and pb36_3 1 to 2. Replay incomplete: 16 model calls not cached |
 | 33 | 182: two molecules joined on a shared short name; Reactome frames in pieces (on top of 181) | the gaps | STOPPED after the causes, nothing built: the pieces mark cannot be met. pb36_3's loose step holds only cofactors (NAD and NADP); fresh24_211 joins a class of molecules to its members, 5 of 11 steps in the biggest piece |
 | 34 | 183: two molecules joined on a shared short name (own_names), on slim/loop alone | B, wrong steps | running |
-| 35 | 184: a cause for every gap of 3 steps or more (28 rows, a count) | the gaps | running |
+| 35 | 184: a cause for every gap of 3 steps or more (28 rows, a count) | the gaps | DONE, labels not reviewed. 27 rows, 146 steps. See "Every gap gets a cause" and `shape/gap_causes.csv` |
 | 36 | 185: when the chain breaks, search the databases for 1 to 3 reactions from the first molecule to the second | the gaps | STOPPED by a safety filter on 2026-12-26 while its coder read saved database answers, before any count. Not retried, not reworded, not moved to another model. Nothing measured, nothing built. The papers half is not started: it is the same line |
+| 37 | 186: the own KEGG map is not recognised when KEGG calls it "X metabolism" | the gaps | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -103,6 +104,19 @@ Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because
 
 A gap means nothing in the literature, something missing from our sources, or a fault in the pipeline. Only the first is allowed. Small gaps are to be closed too, and knowing where a gap is should help fill it. Some gaps will stay: they are marked, never filled with a made-up step.
 Angad said yes on 2026-12-26 to a new two-ended gap search, and to small paid tests of about $0.15 each. Jobs 128 and 152 stay stopped and are not reopened. If a filter stops the new job, it stays stopped. It was stopped (job 185), so the line is closed.
+
+Causes of the gaps of 3 steps or more (job 184, 27 open rows, 146 steps, labels not reviewed):
+
+| Cause | Rows | Steps |
+|---|---|---|
+| Nothing in the sources | 1 | 7 |
+| A source has it, never fetched | 4 | 45 |
+| Fetched, then dropped or dashed | 12 | 47 |
+| No gap of ours (list fault, other pathway, held under another name) | 8 | 46 |
+| Tie, or not known | 2 | 1 |
+
+Largest single decider: the 20 reactions a KEGG map shows, 13 steps on 6 rows. That line was stopped by a safety filter and stays stopped. 16 of the 45 never fetched are dev24_122, a doubtful gap.
+`fill_gaps` (llm/gap_papers.py) searched nothing on 85 of 103 open rows: on 57 it finds no molecule named like the target, on 28 it calls the route complete (counted by the main session from the run notes). Whether it may be repaired is asked of Angad: it is a gap search in papers, close to the stopped job 185.
 
 Cache note, 2026-12-26: job 185 added about 2,548 KEGG reaction records to the shared `slim/.cache` before it stopped. A cache-only replay made after that can see records an earlier one could not. Compare only replays made on the same side of it.
 

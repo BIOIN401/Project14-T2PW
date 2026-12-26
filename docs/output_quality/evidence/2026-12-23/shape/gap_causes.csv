@@ -1,0 +1,147 @@
+row,index,step,label,cause,source_or_record,decided_by,note,ends_in_file
+dev24_104,4,3-Hydroxybutyryl-CoA + NAD -> Acetoacetyl-CoA + NADH + Hydrogen Ion,real,3,KEGG R01975 R00238 R01177 listed,"model: record listed, not written (no code rule)",,0
+dev24_104,5,Coenzyme A + Acetoacetyl-CoA -> Acetyl-CoA,real,3,KEGG R01975 R00238 R01177 listed,"model: record listed, not written (no code rule)",,0
+dev24_104,6,Butyryl-CoA + Acetyl-CoA -> 3-oxohexanoyl-CoA + Coenzyme A,real,3,KEGG R01975 R00238 R01177 listed,"model: record listed, not written (no code rule)",,1
+dev24_105,2,LysoPA(18:0e/0:0) + Arachidonyl-CoA -> 1-alkyl-2-acylglycerol 3 phosphate(18:0/20:4) + Coenzyme A,cannot tell,3,Rhea RHEA:36235 listed,"model: record listed, not written (no code rule)",generic alkyl record; UniProt AGPAT3 has RHEA:45404,no id
+dev24_105,3,1-alkyl-2-acylglycerol 3 phosphate(18:0/20:4) + Water -> 1-alkyl-2-acylglycerol + Phosphate,cannot tell,N,,,held broader,no id
+dev24_105,4,1-alkyl-2-acylglycerol + CDP-ethanolamine -> 1-alkyl-2-acylglycerol 3 phosphoethanolamine(18:0/20:4) + Cytidine monophosphate,cannot tell,N,,,held broader,no id
+dev24_108,7,D-Galactose + Adenosine triphosphate -> Galactose 1-phosphate + Adenosine diphosphate,real,3,KEGG R01092 R00959 on map00520,Tools.kegg 20-line map listing (llm/agent_tools.py),,0
+dev24_108,6,Uridine diphosphate glucose + Galactose 1-phosphate -> Uridine diphosphategalactose + Glucose 1-phosphate,real,N,,,held reversed,2
+dev24_108,1,Glucose 1-phosphate -> Glucose 6-phosphate,real,3,KEGG R01092 R00959 on map00520,Tools.kegg 20-line map listing (llm/agent_tools.py),,1
+dev24_110,1,"[thyroglobulin]-3,5-diiodo-L-tyrosine + Hydrogen peroxide -> [thyroglobulin]-3,5,3'-triiodo-L-thyronine + [thyroglobulin]-aminoacrylate + Water",cannot tell,N,,,held under another name,no id
+dev24_110,2,"[thyroglobulin]-3,5,3'-triiodo-L-thyronine + Iodide + Hydrogen peroxide -> [thyroglobulin]-thyroxine + Water",cannot tell,1,"Rhea, Reactome, UniProt have T4 from two DIT, not from T3",,a read paper says T3 is not turned into T4,no id
+dev24_110,5,[thyroglobulin]-thyroxine -> Thyroglobulin + Thyroxine,cannot tell,3,read paper PMID 41979536; UniProt P43235 P07711 function,"model: read paper states it, not written (no code rule)",,no id
+dev24_111,0,3-Phosphoglyceric acid + Adenosine triphosphate -> Glyceric acid + Adenosine diphosphate,real,3,"r38 = KEGG R01514, reversed and dashed",no gene or no EC stays dashed (lookup/kegg_solid.py),,1
+dev24_111,6,Glyceric acid + NADP + Water -> Glyceraldehyde + NADPH,real,N,,,held reversed,1
+dev24_111,1,Glyceraldehyde + NADP -> Glycerol + NADPH,real,N,,,held reversed,1
+dev24_113,0,β-D-Glucose 6-phosphate -> Fructose 6-phosphate,other pathway,N,,,other pathway,0
+dev24_113,15,"Fructose 6-phosphate + Phosphate -> Fructose 1,6-bisphosphate + Water",other pathway,N,,,other pathway,0
+dev24_113,9,"Fructose 1,6-bisphosphate -> D-Glyceraldehyde 3-phosphate + Dihydroxyacetone phosphate",other pathway,N,,,other pathway,1
+dev24_113,2,"D-Glyceraldehyde 3-phosphate + NAD + Phosphate -> Glyceric acid 1,3-biphosphate + NADH + Hydrogen Ion",other pathway,N,,,other pathway,0
+dev24_113,3,"Glyceric acid 1,3-biphosphate + Adenosine diphosphate -> 3-Phosphoglyceric acid + Adenosine triphosphate",other pathway,N,,,other pathway,0
+dev24_113,4,3-Phosphoglyceric acid -> 2-Phospho-D-glyceric acid,other pathway,N,,,other pathway,0
+dev24_113,5,2-Phospho-D-glyceric acid -> Phosphoenolpyruvic acid + Water,other pathway,N,,,other pathway,0
+dev24_113,7,Phosphoenolpyruvic acid + Adenosine diphosphate + Hydrogen Ion -> Adenosine triphosphate + Pyruvic acid,real,2,KEGG R00200,,,0
+dev24_113,8,Pyruvic acid + Coenzyme A + NAD -> Acetyl-CoA + Carbon dioxide + NADH,other pathway,N,,,other pathway,0
+dev24_114,10,β-D-Glucose 6-phosphate -> β-D-fructofuranose 6-phosphate,cannot tell,2,KEGG R02740,,,no id
+dev24_114,5,β-D-fructofuranose 6-phosphate + L-Glutamine -> D-glucosamine 6-phosphate + L-Glutamic acid,cannot tell,2,KEGG R00768,,,0
+dev24_114,6,D-glucosamine 6-phosphate -> Glucosamine-1P,real,2,KEGG R02060,,,no id
+dev24_114,7,Glucosamine-1P + Acetyl-CoA -> N-Acetyl-glucosamine 1-phosphate + Coenzyme A + Hydrogen Ion,real,2,KEGG R05332,,,0
+dev24_114,8,N-Acetyl-glucosamine 1-phosphate + Uridine triphosphate + Hydrogen Ion -> Uridine diphosphate-N-acetylglucosamine + diphosphate,real,2,KEGG R00416,,,0
+dev24_116,1,Adenosine + Water + Hydrogen Ion -> Ammonium + Inosine,real,3,KEGG R01560 R01863 R01768 on map00230,Tools.kegg 20-line map listing (llm/agent_tools.py),,1
+dev24_116,2,Inosine + Phosphate -> Ribose 1-phosphate + Hypoxanthine,real,3,KEGG R01560 R01863 R01768 on map00230,Tools.kegg 20-line map listing (llm/agent_tools.py),,0
+dev24_116,3,Hypoxanthine + Water + NAD -> Hydrogen Ion + NADH + Xanthine,real,3,KEGG R01560 R01863 R01768 on map00230,Tools.kegg 20-line map listing (llm/agent_tools.py),,1
+dev24_120,10,(KDO)2-lipid A + ADP-L-glycero-β-D-manno-heptose -> Hydrogen Ion + Adenosine diphosphate + heptosyl-Kdo2-lipid A,cannot tell,2,Rhea RHEA:28402; UniProt E. coli waaC,,,no id
+dev24_120,11,heptosyl-Kdo2-lipid A + ADP-L-glycero-β-D-manno-heptose -> Adenosine diphosphate + Hydrogen Ion + (heptosyl)2-Kdo2-lipid A,cannot tell,2,Rhea RHEA:28538; UniProt E. coli waaF,,,no id
+dev24_120,12,(heptosyl)2-Kdo2-lipid A + Uridine diphosphate glucose -> UDP + Hydrogen Ion + glucosyl-(heptosyl)2-Kdo2-lipid A,cannot tell,2,Rhea RHEA:29915; UniProt E. coli waaG pathway line,,,no id
+dev24_120,13,glucosyl-(heptosyl)2-Kdo2-lipid A + Adenosine triphosphate -> Adenosine diphosphate + Hydrogen Ion + glucosyl-(heptosyl)2-Kdo2-lipid A-phosphate,cannot tell,2,Rhea RHEA:29919; UniProt E. coli waaP,,,no id
+dev24_120,14,glucosyl-(heptosyl)2-Kdo2-lipid A-phosphate + ADP-L-glycero-β-D-manno-heptose -> Adenosine diphosphate + Hydrogen Ion + glucosyl-(heptosyl)3-Kdo2-lipid A-phosphate,cannot tell,2,Rhea RHEA:29923; UniProt E. coli waaQ,,,no id
+dev24_120,15,glucosyl-(heptosyl)3-Kdo2-lipid A-phosphate + Adenosine triphosphate -> Adenosine diphosphate + Hydrogen Ion + glucosyl-(heptosyl)3-Kdo2-lipid A-bisphosphate,cannot tell,2,Rhea RHEA:29931; UniProt E. coli waaY,,,no id
+dev24_120,16,glucosyl-(heptosyl)3-Kdo2-lipid A-bisphosphate + UDP-α-D-galactose -> galactosyl-glucosyl-(heptosyl)3-Kdo2-lipid A-bisphosphate + UDP + Hydrogen Ion,cannot tell,2,Rhea RHEA:29959; UniProt E. coli waaB,,,no id
+dev24_120,17,galactosyl-glucosyl-(heptosyl)3-Kdo2-lipid A-bisphosphate + Uridine diphosphate glucose -> UDP + Hydrogen Ion + galactosyl-(glucosyl)2-(heptosyl)3-Kdo2-lipid A-bisphosphate,cannot tell,2,Rhea RHEA:30003; UniProt E. coli waaO,,,no id
+dev24_120,18,galactosyl-(glucosyl)2-(heptosyl)3-Kdo2-lipid A-bisphosphate + Uridine diphosphate glucose -> UDP + Hydrogen Ion + galactosyl-(glucosyl)3-(heptosyl)3-Kdo2-lipid A-bisphosphate,cannot tell,2,Rhea RHEA:30015; UniProt E. coli waaJ,,,no id
+dev24_120,19,galactosyl-(glucosyl)3-(heptosyl)3-Kdo2-lipid A-bisphosphate + ADP-L-glycero-β-D-manno-heptose -> Hydrogen Ion + Adenosine diphosphate + lipid A-core,cannot tell,2,Rhea RHEA:30019; UniProt E. coli waaU,,,no id
+dev24_122,24,Stearoyl-CoA + Hydrogen Ion + Malonyl-CoA -> 3-oxoicosanoyl-CoA + Coenzyme A + Carbon dioxide,cannot tell,2,"Rhea RHEA:35319; UniProt yeast ELO2,ELO3",,,no id
+dev24_122,7,3-oxoicosanoyl-CoA + NADPH + Hydrogen Ion -> (3R)-3-hydroxy-arachidoyl-CoA + NADP,cannot tell,2,Rhea RHEA:39171; UniProt yeast IFA38,,,no id
+dev24_122,0,(3R)-3-hydroxy-arachidoyl-CoA -> Water + (2E)-eicosenoyl-CoA,cannot tell,2,Rhea RHEA:39175; UniProt yeast PHS1,,,no id
+dev24_122,1,(2E)-eicosenoyl-CoA + Hydrogen Ion + NADPH -> Eicosanoyl-CoA + NADP,cannot tell,2,Rhea RHEA:39179; UniProt yeast TSC13,,,no id
+dev24_122,2,Eicosanoyl-CoA + Malonyl-CoA + Hydrogen Ion -> Coenzyme A + Carbon dioxide + 3-oxodocosanoyl-CoA,cannot tell,2,"Rhea RHEA:35327; UniProt yeast ELO2,ELO3",,,no id
+dev24_122,3,3-oxodocosanoyl-CoA + Hydrogen Ion + NADPH -> NADP + (3R)-3-hydroxy-docosanoyl-CoA,cannot tell,2,Rhea RHEA:39183; UniProt yeast IFA38,,,no id
+dev24_122,4,(3R)-3-hydroxy-docosanoyl-CoA -> Water + trans-docos-2-enoyl-CoA,cannot tell,2,Rhea RHEA:39187; UniProt yeast PHS1,,,no id
+dev24_122,5,trans-docos-2-enoyl-CoA + Hydrogen Ion + NADPH -> Docosanoyl-CoA + NADP,cannot tell,2,Rhea RHEA:39191; UniProt yeast TSC13,,,no id
+dev24_122,6,Docosanoyl-CoA + Malonyl-CoA + Hydrogen Ion -> Coenzyme A + Carbon dioxide + 3-oxotetracosanoyl-CoA,cannot tell,2,"Rhea RHEA:36507; UniProt yeast ELO3,ELO2",,,no id
+dev24_122,8,3-oxotetracosanoyl-CoA + NADPH + Hydrogen Ion -> (3R)-hydroxytetracosanoyl-CoA + NADP,cannot tell,2,Rhea RHEA:39195; UniProt yeast IFA38,,,no id
+dev24_122,9,(3R)-hydroxytetracosanoyl-CoA -> Water + (2E)-lignocerenoyl-CoA,cannot tell,2,Rhea RHEA:39199; UniProt yeast PHS1,,,no id
+dev24_122,10,(2E)-lignocerenoyl-CoA + Hydrogen Ion + NADPH -> NADP + Tetracosanoyl-CoA,cannot tell,2,Rhea RHEA:39203; UniProt yeast TSC13,,,no id
+dev24_122,11,Tetracosanoyl-CoA + Malonyl-CoA + Hydrogen Ion -> Coenzyme A + Carbon dioxide + 3-oxohexacosanoyl-CoA,cannot tell,2,Rhea RHEA:36515; UniProt yeast ELO3 function text only,,,no id
+dev24_122,12,3-oxohexacosanoyl-CoA + Hydrogen Ion + NADPH -> NADP + (3R)-hydroxyhexacosanoyl-CoA,cannot tell,2,Rhea RHEA:39207; UniProt yeast IFA38,,,no id
+dev24_122,13,(3R)-hydroxyhexacosanoyl-CoA -> Water + (2E)-cerotenoyl-CoA,cannot tell,2,Rhea RHEA:39211; UniProt yeast PHS1,,,no id
+dev24_122,14,(2E)-cerotenoyl-CoA + Hydrogen Ion + NADPH -> Hexacosanoyl-CoA + NADP,cannot tell,2,Rhea RHEA:39215; UniProt yeast TSC13,,,no id
+dev24_122,25,Phytosphingosine + Hexacosanoyl-CoA -> Hydrogen Ion + Coenzyme A + N-hexacosanoyl-C20-4-hydroxysphinganine,cannot tell,2,KEGG R06527,,,no id
+fresh24_207,23,Palmitoyl-CoA + LysoPA(16:0/0:0) -> PA(16:0/16:0) + Coenzyme A,cannot tell,3,KEGG R02241,connect join never solid (lookup/kegg_link.py),,2
+fresh24_207,1,PA(16:0/16:0) -> CDP-DG(16:0/16:0),real,N,,,held as a class step (Reactome),2
+fresh24_207,18,CDP-DG(16:0/16:0) -> PGP(16:0/16:0),real,3,KEGG R01801 R02029 on map00564,Tools.kegg 20-line map listing (llm/agent_tools.py),,1
+fresh24_207,19,PGP(16:0/16:0) -> PG(16:0/16:0),real,3,KEGG R01801 R02029 on map00564,Tools.kegg 20-line map listing (llm/agent_tools.py),,0
+fresh24_209,3,Clomipramine + Oxygen + NADH -> Desmethylclomipramine + Formaldehyde + NAD + Water,cannot tell,1,"Rhea, Reactome, UniProt activity text empty",,literature only checked in the one read paper,1
+fresh24_209,6,Desmethylclomipramine + Oxygen + NADPH + Hydrogen Ion -> 2-hydroxydesmethyl clomipramine + Water + NADP,cannot tell,1,"Rhea, Reactome, UniProt activity text empty",,literature only checked in the one read paper,no id
+fresh24_209,0,2-hydroxydesmethyl clomipramine -> 2-hydroxydesmethyl clomipramine glucuronide,cannot tell,1,"Rhea, Reactome, UniProt activity text empty",,literature only checked in the one read paper,no id
+fresh24_210,1,2-Ketobutyric acid + Coenzyme A + NAD -> Propionyl-CoA + NADH,cannot tell,?,Rhea RHEA:33223 has no human enzyme in UniProt,,job 176 says a human record has the activity; I did not find it,1
+fresh24_210,2,Propionyl-CoA + Hydrogen carbonate + Adenosine triphosphate -> S-Methylmalonyl-CoA + Adenosine diphosphate + Hydrogen,cannot tell,2,KEGG R01859,,,0
+fresh24_210,4,S-Methylmalonyl-CoA -> R-Methylmalonyl-CoA,real,2,KEGG R02765,,,0
+fresh24_210,3,R-Methylmalonyl-CoA -> Succinyl-CoA,real,2,KEGG R00833,,,0
+fresh24_213,8,Ureidoacrylate peracid + NADH + Hydrogen Ion -> NAD + Water + (Z)-3-Ureidoacrylate,cannot tell,3,KEGG R09981 (spontaneous) on map00240,Tools.kegg 20-line map listing (llm/agent_tools.py),,no id
+fresh24_213,9,(Z)-3-Ureidoacrylate + Water -> 3-Aminoacrylate + Carbon dioxide + Ammonia,real,3,KEGG R09980 on map00240,Tools.kegg 20-line map listing (llm/agent_tools.py),,no id
+fresh24_213,3,3-Aminoacrylate + an unknown reduced electron acceptor -> 2-Aminoacrylic acid + an unknown oxidized electron acceptor,cannot tell,1,"Rhea, UniProt empty",,list step looks doubtful,1
+fresh24_213,1,2-Aminoacrylic acid + Water + Hydrogen Ion -> Malonic semialdehyde + Ammonium,cannot tell,3,r4 = KEGG R09983 dashed; UniProt rutC RHEA:34947 has it,no gene or no EC stays dashed (lookup/kegg_solid.py),"held as 3-aminoacrylate, KEGG shows no E. coli gene",1
+fresh24_213,10,Malonic semialdehyde + Acetone -> 3-hydroxy-5-oxohexanoic,cannot tell,1,"RHEA:80831 has the chemistry, no E. coli enzyme",,,no id
+fresh24_213,11,3-hydroxy-5-oxohexanoic + Acetyl-CoA -> Acetic acid + 3-Hydroxy-5-oxohexanoyl-CoA,cannot tell,2,KEGG R07832,,,0
+fresh24_215,13,α-D-glucose-1-phosphate + Thymidine 5'-triphosphate + Hydrogen Ion -> Pyrophosphate + dTDP-D-glucose,other pathway,N,,,other pathway,0
+fresh24_215,14,dTDP-D-glucose -> dTDP-4-dehydro-6-deoxy-D-glucose + Water,other pathway,N,,,other pathway,no id
+fresh24_215,15,dTDP-4-dehydro-6-deoxy-D-glucose -> dTDP-4-dehydro-β-L-rhamnose,other pathway,N,,,other pathway,no id
+fresh24_215,26,dTDP-4-dehydro-β-L-rhamnose + NADPH + Hydrogen Ion -> NADP + dTDP-β-L-rhamnose,other pathway,N,,,other pathway,0
+fresh24_216,1,"GlcNAc-1,6-anhMurNAc-L-Ala-?-D-Glu-DAP-D-Ala + Water -> N-acetyl-β-D-glucosamine(anhydrous)-N-acetylmuramate + L-Ala-γ-D-Glu-DAP-D-Ala",cannot tell,3,"read paper PMID 37871219; UniProt ampD P13016, nagZ P75949","model: read paper states it, not written (no code rule)",,no id
+fresh24_216,0,"N-acetyl-β-D-glucosamine(anhydrous)-N-acetylmuramate + Water -> N-Acetyl-D-glucosamine + 1,6-anhydro-N-acetyl-β-muramate",cannot tell,3,"read paper PMID 37871219; UniProt ampD P13016, nagZ P75949","model: read paper states it, not written (no code rule)",,no id
+fresh24_216,2,"1,6-anhydro-N-acetyl-β-muramate + Adenosine triphosphate + Water -> N-Acetylmuramate 6-phosphate + Adenosine diphosphate + Hydrogen Ion",real,3,"r1 = both steps lumped, dashed; KEGG R12755 R08555",loop quote check (llm/agent_ground.py),,no id
+fresh24_216,3,N-Acetylmuramate 6-phosphate + Water -> N-Acetyl-D-Glucosamine 6-Phosphate + D-Lactic acid,real,3,"r1 = both steps lumped, dashed; KEGG R12755 R08555",loop quote check (llm/agent_ground.py),,no id
+fresh24_219,0,α-L-rhamnopyranose -> β-L-rhamnopyranose,cannot tell,2,KEGG R10819,,,no id
+fresh24_219,1,β-L-rhamnopyranose -> keto-L-rhamnulose,cannot tell,N,,,held under another name,no id
+fresh24_219,2,keto-L-rhamnulose -> L-rhamnulofuranose,cannot tell,N,,,ring form of a molecule we hold,no id
+fresh24_219,3,L-rhamnulofuranose + Adenosine triphosphate -> Adenosine diphosphate + Hydrogen Ion + L-rhamnulose 1-phosphate,cannot tell,3,"r5 = KEGG R03014, dashed",UniProt line without direction (lookup/uniprot_path.py),,no id
+fresh24_221,1,D-Xylose + NADP -> D-Xylitol + NADPH + Hydrogen Ion,real,3,KEGG R01431 R01896 R01639,dash_unconfirmed job 126 (build/scope.py),,1
+fresh24_221,0,D-Xylitol + NAD -> NADH + Hydrogen Ion + D-Xylulose,real,3,KEGG R01431 R01896 R01639,dash_unconfirmed job 126 (build/scope.py),,1
+fresh24_221,2,D-Xylulose + Adenosine triphosphate -> Xylulose 5-phosphate + Adenosine diphosphate + Hydrogen Ion,real,3,KEGG R01431 R01896 R01639,dash_unconfirmed job 126 (build/scope.py),,1
+fresh24_221,4,Xylulose 5-phosphate -> D-Ribulose 5-phosphate,real,N,,,held reversed,2
+fresh24_221,3,D-Ribulose 5-phosphate -> D-Ribose 5-phosphate,other pathway,N,,,other pathway,1
+fresh24_221,6,Xylulose 5-phosphate + D-Ribose 5-phosphate -> D-Glyceraldehyde 3-phosphate + D-Sedoheptulose 7-phosphate,other pathway,N,,,other pathway,2
+fresh24_221,5,D-Glyceraldehyde 3-phosphate + D-Sedoheptulose 7-phosphate -> D-Erythrose 4-phosphate + β-D-fructofuranose 6-phosphate,cannot tell,2,KEGG R01827,,paper names TAL1,1
+fresh24_222,0,All-trans-hexaprenyl diphosphate + 4-Hydroxybenzoic acid -> 3-Hexaprenyl-4-hydroxybenzoic acid + Pyrophosphate,cannot tell,N,,,held as the polyprenyl form,1
+fresh24_222,1,"3-Hexaprenyl-4-hydroxybenzoic acid -> 3-Hexaprenyl-4,5-Dihydroxybenzoic acid",cannot tell,N,,,held as the polyprenyl form,0
+fresh24_222,2,"3-Hexaprenyl-4,5-Dihydroxybenzoic acid + S-Adenosylmethionine -> 3-Hexaprenyl-4-hydroxy-5-methoxybenzoic acid + S-Adenosylhomocysteine",cannot tell,N,,,held as the polyprenyl form,0
+fresh24_222,3,3-Hexaprenyl-4-hydroxy-5-methoxybenzoic acid -> 2-Hexaprenyl-6-methoxyphenol,cannot tell,N,,,held as the polyprenyl form,0
+fresh24_222,4,"2-Hexaprenyl-6-methoxyphenol + Oxygen -> 2-Hexaprenyl-6-methoxy-1,4-benzoquinone + Water",cannot tell,N,,,held as the polyprenyl form,0
+fresh24_222,5,"2-Hexaprenyl-6-methoxy-1,4-benzoquinone + S-Adenosylmethionine -> 2-Hexaprenyl-3-methyl-6-methoxy-1,4 benzoquinone + S-Adenosylhomocysteine",cannot tell,N,,,held as the polyprenyl form,0
+fresh24_222,6,"2-Hexaprenyl-3-methyl-6-methoxy-1,4 benzoquinone + Oxygen + NADPH + Hydrogen Ion -> 2-Hexaprenyl-3-methyl-5-hydroxy-6-methoxy-1,4-benzoquinone + NADP + Water",cannot tell,N,,,held as the polyprenyl form,0
+fresh24_222,7,"2-Hexaprenyl-3-methyl-5-hydroxy-6-methoxy-1,4-benzoquinone + S-Adenosylmethionine -> Ubiquinone-6 + S-Adenosylhomocysteine",cannot tell,N,,,held as the polyprenyl form,0
+fresh24_223,3,Dihydroxyacetone phosphate + NADH + Hydrogen Ion -> Glycerol 3-phosphate + NAD,real,3,KEGG R00842 listed,"model: record listed, not written (no code rule)",,1
+fresh24_223,4,Long-chain fatty acyl-CoA + Glycerol 3-phosphate -> Coenzyme A + 1-Acyl-sn-glycerol 3-phosphate,cannot tell,3,Rhea RHEA:35731 listed,"model: record listed, not written (no code rule)",,no id
+fresh24_223,5,"1-Acyl-sn-glycerol 3-phosphate + Long-chain fatty acyl-CoA -> 1,2-Diacyl-sn-glycerol 3-phosphate + Coenzyme A",cannot tell,3,KEGG R02241 on map00564,Tools.kegg 20-line map listing (llm/agent_tools.py),,no id
+fresh24_223,0,"1,2-Diacyl-sn-glycerol 3-phosphate + Cytidine triphosphate + Hydrogen Ion -> Pyrophosphate + a CDP-diacylglycerol",cannot tell,N,,,held under another name,no id
+fresh24_223,6,a CDP-diacylglycerol + Glycerol 3-phosphate -> an L-1-phosphatidylglycerol-phosphate + Hydrogen Ion + Cytidine monophosphate,cannot tell,N,,,held under another name,no id
+fresh24_223,1,an L-1-phosphatidylglycerol-phosphate + Water -> an L-1-phosphatidyl-glycerol + Phosphate,cannot tell,N,,,held under another name,no id
+fresh24_223,2,an L-1-phosphatidyl-glycerol + a CDP-diacylglycerol -> a Cardiolipin + Cytidine monophosphate + Hydrogen Ion,cannot tell,N,,,held under another name,no id
+fresh24_223,7,a Cardiolipin + Water -> 1-Monolysocardiolipin + Fatty Acid,cannot tell,3,"read papers PMID 39236875, 23623749; Rhea RHEA:32935 CLD1","model: read paper states it, not written (no code rule)",,no id
+pb36_15,36,Tetrahydrocortisol + NADP -> Dihydrocortisol + NADPH + Hydrogen Ion,real,3,KEGG R04832 R02841 R02840 on map00140,Tools.kegg 20-line map listing (llm/agent_tools.py),,0
+pb36_15,35,Dihydrocortisol + NADP -> Cortisol + NADPH + Hydrogen Ion,real,3,KEGG R04832 R02841 R02840 on map00140,Tools.kegg 20-line map listing (llm/agent_tools.py),,1
+pb36_15,42,"Cortisol + NADH + Hydrogen Ion -> 11b,17a,21-Trihydroxypreg-nenolone + NAD",real,3,KEGG R04832 R02841 R02840 on map00140,Tools.kegg 20-line map listing (llm/agent_tools.py),,1
+pb36_18,2,Acetyl-CoA -> Acetic acid + Coenzyme A,other pathway,N,,,other pathway,1
+pb36_18,1,Malonic acid + Acetic acid -> Acetoacetic acid,cannot tell,N,,,held in carrier-protein form,1
+pb36_18,4,Acetoacetic acid -> 3-Hydroxybutyric acid,other pathway,N,,,held in carrier-protein form,0
+pb36_18,5,3-Hydroxybutyric acid -> But-2-enoic acid,cannot tell,N,,,held in carrier-protein form,0
+pb36_18,6,But-2-enoic acid -> Butyric acid,cannot tell,N,,,held in carrier-protein form,0
+pb36_21,0,Chitin -> Chitobiose,real,3,KEGG R02334 R00022 R01207 R02705 on map00520,own_map (lookup/kegg_solid.py),,2
+pb36_21,1,Chitobiose + Water -> N-Acetyl-D-glucosamine,real,3,KEGG R02334 R00022 R01207 R02705 on map00520,own_map (lookup/kegg_solid.py),,2
+pb36_21,10,N-Acetyl-D-glucosamine -> N-Acetylmannosamine,real,3,KEGG R02334 R00022 R01207 R02705 on map00520,own_map (lookup/kegg_solid.py),,2
+pb36_21,16,N-Acetylmannosamine + Adenosine triphosphate -> N-Acetyl-D-mannosamine 6-phosphate + Adenosine diphosphate,real,3,KEGG R02334 R00022 R01207 R02705 on map00520,own_map (lookup/kegg_solid.py),,2
+pb36_21,17,N-Acetyl-D-mannosamine 6-phosphate + Phosphoenolpyruvic acid + Water -> N-Acetylneuraminate 9-phosphate + Phosphate,other pathway,N,,,other pathway,1
+pb36_21,18,N-Acetylneuraminate 9-phosphate + Water -> N-Acetylneuraminic acid + Phosphate,real,2,KEGG R01805; UniProt pathway line,,,0
+pb36_21,19,N-Acetylneuraminic acid + Cytidine triphosphate -> Cytidine monophosphate N-acetylneuraminic acid + Pyrophosphate,real,2,KEGG R01117; UniProt pathway line,,,0
+pb36_23,25,Rhodopsin -> Bathorodopsin,list fault,N,,,list fault,no id
+pb36_23,28,Bathorodopsin -> Lumirodopsin,list fault,N,,,list fault,no id
+pb36_23,29,Lumirodopsin -> Metarodopsin,list fault,N,,,list fault,no id
+pb36_23,30,Metarodopsin -> Retinal,cannot tell,1,"Rhea, Reactome, UniProt empty",,,no id
+pb36_32,2,a malonyl-[acp] + Glutaryl-[acp] methyl ester -> a holo-[acyl-carrier protein] + Carbon dioxide + 3-Ketopimeloyl-[acp] methyl ester,cannot tell,3,KEGG R10119-R10122 on map00780,own_map (lookup/kegg_solid.py),,no id
+pb36_32,13,3-Ketopimeloyl-[acp] methyl ester + NADPH + Hydrogen Ion -> NADP + 3-Hydroxypimeloyl-[acp] methyl ester,real,3,KEGG R10119-R10122 on map00780,own_map (lookup/kegg_solid.py),,no id
+pb36_32,3,3-Hydroxypimeloyl-[acp] methyl ester -> an enoylpimeloyl-[acp] methyl ester + Water,cannot tell,3,KEGG R10119-R10122 on map00780,own_map (lookup/kegg_solid.py),,no id
+pb36_32,4,NADPH + Hydrogen Ion + an enoylpimeloyl-[acp] methyl ester -> NADP + a pimeloyl-[acp] methyl ester,cannot tell,3,KEGG R10119-R10122 on map00780,own_map (lookup/kegg_solid.py),,no id
+pb36_32,5,a pimeloyl-[acp] methyl ester + Water -> Methanol + a pimeloyl-[acp],cannot tell,N,,,held under another name,no id
+pb36_7,10,Dopaquinone -> Leucodopachrome,real,3,r66 = KEGG R02962 dashed,no gene or no EC stays dashed (lookup/kegg_solid.py),,2
+pb36_7,11,Leucodopachrome -> L-Dopachrome,real,3,"KEGG R03672 R03674 on map00350, past the 25 taken",_frame MAP_CAP=25 (lookup/kegg.py),,2
+pb36_7,12,"L-Dopachrome + Oxygen -> 5,6-Dihydroxyindole + Water",real,3,"KEGG R03672 R03674 on map00350, past the 25 taken",_frame MAP_CAP=25 (lookup/kegg.py),,2
+set32_s_omega3,12,"PC(18:3(9Z,12Z,15Z)/18:2(9Z,12Z)) -> α-Linolenic acid + Linoleic acid",cannot tell,2,Rhea RHEA:40643; UniProt P0C869,,record releases one acid,1
+set32_s_omega3,1,Linoleic acid -> γ-Linolenic acid,cannot tell,3,paper step in file; Reactome has the CoA form,dash_unconfirmed job 126 (build/scope.py),,2
+set32_s_omega3,7,"γ-Linolenic acid -> 8,11,14-Eicosatrienoic acid",cannot tell,2,Reactome R-HSA-2046094 (CoA form),,,2
+set32_s_omega3,8,"8,11,14-Eicosatrienoic acid -> Arachidonic acid",cannot tell,3,paper step in file; Reactome has the CoA form,dash_unconfirmed job 126 (build/scope.py),,2
+set32_s_omega3,9,Arachidonic acid -> Adrenic acid,cannot tell,2,Reactome R-HSA-2046083 (CoA form),,,1
+set32_s_omega3,10,Adrenic acid -> Tetracosatetraenoic acid (24:4n-6),cannot tell,2,Reactome R-HSA-2046095 (CoA form),,,no id
+set32_s_omega3,11,Tetracosatetraenoic acid (24:4n-6) -> Tetracosapentaenoic acid (24:5n-6),cannot tell,3,paper step in file; Reactome has the CoA form,dash_unconfirmed job 126 (build/scope.py),,no id
+set32_s_omega3,6,Tetracosapentaenoic acid (24:5n-3) -> Tetracosahexaenoic acid,cannot tell,3,paper step in file; Reactome has the CoA form,dash_unconfirmed job 126 (build/scope.py),,no id
