@@ -107,10 +107,11 @@ CUR_KEYS = {norm(n) for n in CURRENCY} | CURRENCY_IDS
 # the oxidases' H2O2, and IPP, the chain extender of every prenyl-diphosphate elongation: GPP + IPP -> FPP). By name and id.
 CO_PRODUCT = {"formaldehyde", "hydrogenperoxide", "h2o2", "isopentenylpyrophosphate", "isopentenyldiphosphate", "ipp",
               "CHEBI:16842", "C00067", "PW_C001102", "CHEBI:16240", "C00027", "PW_C001783", "C00129", "CHEBI:16584", "CHEBI:128769", "PW_C001039"}
-# Co-substrates: they come along in many steps and say little about which reaction it is. By name and id.
-CO_SUBSTRATE = {"2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "alphaketoglutarate", "glutamate", "glutamine",
+# Co-substrates: they come along in many steps and say little about which reaction it is. By name and id. Glutamine and the
+# generic acceptor are not here: the first took a true find away, the second changed nothing (job 196).
+CO_SUBSTRATE = {"2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "glutamate", "reducedflavoprotein", "oxidizedflavoprotein",
                 "CHEBI:30915", "CHEBI:16810", "C00026", "PW_C000134", "PW_C108873", "CHEBI:16015", "CHEBI:29985", "C00025",
-                "PW_C000095", "PW_C108875", "CHEBI:18050", "CHEBI:58359", "C00064", "PW_C000500"}
+                "PW_C000095", "PW_C108875", "PW_C002919", "PW_C002016"}
 ATP = {"atp", "adenosine triphosphate"}
 LABEL = re.compile(r"\(\s*(?:[^()]*\s)?\d+:\d+[^()]*\)\s*$")  # "(24:5 n-3)": carbon:double bonds and n-3 / n-6 stay
 LOCANTS = re.compile(r"^\d+(?:,\d+)+-")  # what is left of "cis-8,11,14,17-" once cis- is gone
@@ -218,19 +219,19 @@ def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
 def gold_steps(gold: dict, loose: bool = False, keep_all: bool = False, strict: bool = False) -> list[tuple[set[str], set[str]]]:
     """(input keys, output keys) of each gold step. Job 42: a CO_PRODUCT key is left out of its side, unless that would
     empty the side (a step whose only molecule is IPP keeps it). keep_all returns the keys before anything is left out.
-    strict (the other-direction pass) leaves out co-products and co-substrates even when that empties the side."""
+    Co-substrates are left out the same way. strict (the other-direction pass) empties a side that has nothing else."""
     out = []
     for g in gold.get("steps", []):
         sides = []
         for nk, ik in (("inputs", "input_chebi"), ("outputs", "output_chebi")):
             names = g.get(nk, [])
             full = gold_side(names, g.get(ik, []))
-            drop = full & CO_PRODUCT
-            side = gold_side(names, g.get(ik, []), loose, drop if full - drop and not keep_all else frozenset())
-            if strict:  # a main compound must be there: a currency or co-substrate name alone matches nothing
-                co = CO_PRODUCT | CO_SUBSTRATE
-                main = any(n.lower().strip() not in CURRENCY and norm(n) not in co for n in names)
-                side = gold_side(names, g.get(ik, []), loose, co) if main else set()
+            co = CO_PRODUCT | CO_SUBSTRATE
+            # by name: the ids of a side's water or NAD must not count as "another molecule" and empty it
+            main = any(n.lower().strip() not in CURRENCY and norm(n) not in co for n in names)
+            side = gold_side(names, g.get(ik, []), loose, full & co if main and not keep_all else frozenset())
+            if strict and not main:  # other direction: a currency or co-substrate name alone matches nothing
+                side = set()
             sides.append(side)
         out.append((sides[0], sides[1]))
     return out
