@@ -40,6 +40,13 @@ def test_check_closes_a_ring_or_opens_it_at_the_break():
     assert _check(pw, {"shape": "cycle", "routes": [["r2", "r3", "r4"]]}) == {"routes": [["r2", "r3"]], "shape": "line"}
 
 
+def test_a_repeated_route_is_one_and_a_ring_is_said_only_of_rings():
+    pw = _pw(CHAIN)
+    assert _check(pw, {"shape": "line", "routes": [["r1", "r2"], ["r1", "r2"]]}) == {"routes": [["r1", "r2"]], "shape": "line"}
+    pw = _pw(CHAIN[:3] + [(["Kay"], ["Ell"]), (["Ell"], ["Emm"]), (["Emm"], ["Kay"])])
+    assert _check(pw, {"shape": "cycle", "routes": [["r1", "r2", "r3"], ["r4", "r5", "r6"]]})["shape"] == "line"
+
+
 def test_the_description_follows_the_stored_route_and_tells_each_step_once():
     pw = _pw(CHAIN)
     before = describe(pw)
@@ -66,14 +73,17 @@ def test_two_routes_a_ring_and_a_step_run_backwards():
     assert "starts from Aye, passes through Bee and ends in Cee." in describe(back)
 
 
-def test_the_drawing_takes_the_route_as_its_main_chain():
+def test_the_marked_row_is_the_whole_route_or_is_not_called_the_main_chain():
     pw = _pw(CHAIN)
 
     def main_row(route):
         pw.run["main_route"] = {"routes": [route], "shape": "line", "from": "model"}
         m = render.build(to_drawing_model(pw))
         render.assign_layers(m)
-        return [j.merged[0]["key"] for j in render.main_chain(m)]
+        row, name = render.main_row(m)
+        return [j.merged[0]["key"] for j in row], name
 
-    assert main_row(["r1", "r4"]) == ["rxn_r1", "rxn_r4"]
-    assert len(main_row([])) == 4  # no route: the longest chain, as before
+    assert main_row(["r1", "r4"]) == (["rxn_r1", "rxn_r4"], "main chain")
+    longest = main_row([])
+    assert len(longest[0]) == 4 and longest[1] == "main chain"  # no route: as before
+    assert main_row(["r2", "r4"]) == (longest[0], "longest chain")  # two steps of one column cannot share the row

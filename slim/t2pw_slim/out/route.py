@@ -46,7 +46,7 @@ def check(t: _Text, by: dict[str, Reaction], answer: Any) -> dict | None:
     if not isinstance(said, list):
         return None
     ins, outs = _links(t, by)
-    cycle, out, shape = str(answer.get("shape")).strip().lower() == "cycle", [], "line"
+    cycle, out, rings = str(answer.get("shape")).strip().lower() == "cycle", [], 0
     joins = lambda a, b: a in by and b in by and bool(outs[a] & ins[b])
     for raw in said[:2]:
         if not isinstance(raw, list):
@@ -55,7 +55,8 @@ def check(t: _Text, by: dict[str, Reaction], answer: Any) -> dict | None:
         if cycle and len(ids) > 2:
             broken = [k for k in range(len(ids)) if not joins(ids[k - 1], ids[k])]
             if not broken:
-                out, shape = out + [ids], "cycle"
+                if not out or not set(ids) <= set(out[0]):
+                    out, rings = out + [ids], rings + 1
                 continue
             ids = ids[broken[0]:] + ids[:broken[0]]
         parts: list[list[str]] = []
@@ -67,9 +68,10 @@ def check(t: _Text, by: dict[str, Reaction], answer: Any) -> dict | None:
             else:
                 parts.append([x])
         best = max(parts, key=len, default=[])
-        if len(best) > 1 or (best and len(ids) == 1):
+        # a second route with no step of its own is the first one again
+        if (len(best) > 1 or (best and len(ids) == 1)) and not (out and set(best) <= set(out[0])):
             out.append(best)
-    return {"routes": out, "shape": shape} if out else None
+    return {"routes": out, "shape": "cycle" if rings == len(out) else "line"} if out else None
 
 
 def question(t: _Text, by: dict[str, Reaction]) -> str:
