@@ -52,13 +52,18 @@ def generic(name: str) -> bool:
     return not words or all(w in GENERIC for w in words)
 
 
+def _genes(hit: dict[str, Any]) -> set[str]:
+    return {g.casefold() for g in hit.get("gene_names") or []}
+
+
 def pick(query: str, hits: list[dict[str, Any]]) -> tuple[Optional[dict[str, Any]], list[dict[str, Any]]]:
-    """(the accepted hit or None, ranked hits)."""
+    """(the accepted hit or None, ranked hits). An unreviewed entry of the reviewed top hit's own gene is no rival."""
     ranked = sorted(({**h, "score": score(query, h)} for h in hits), key=lambda h: (-h["score"], not h["reviewed"]))
     if not ranked:
         return None, []
     top = ranked[0]
-    nxt = ranked[1]["score"] if len(ranked) > 1 else 0.0
+    own = _genes(top) if top["reviewed"] else set()
+    nxt = next((h["score"] for h in ranked[1:] if h["reviewed"] or not own & _genes(h)), 0.0)
     if top["score"] >= ACCEPT and top["score"] - nxt >= LEAD:
         return top, ranked
     if top["reviewed"] and top["score"] >= ACCEPT_REVIEWED and top["score"] - nxt >= LEAD_REVIEWED:
