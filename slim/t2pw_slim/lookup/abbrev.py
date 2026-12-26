@@ -90,15 +90,15 @@ def pairs(text: str) -> list[tuple[str, str]]:
 
 def expansions(texts: Iterable[str]) -> dict[str, str]:
     """{short: long} over all papers. A short form the papers define two ways is left out (ambiguous)."""
-    seen: dict[str, set[str]] = {}
+    seen: dict[str, dict[str, None]] = {}  # in the order met: a set would change the pick from run to run
     for t in texts:
         for s, lf in pairs(t or ""):
-            seen.setdefault(s, set()).add(lf)
+            seen.setdefault(s, {})[lf] = None
     out = {}
     for s, longs in seen.items():
         keys = {key(x) for x in longs}
         if len(keys) == 1:
-            out[s] = min(longs, key=lambda x: (len(x), x))  # a set: without the name itself a tie changes from run to run
+            out[s] = min(longs, key=len)  # a tie: the spelling met first
     return out
 
 
