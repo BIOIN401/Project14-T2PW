@@ -92,7 +92,10 @@ def with_subject(pw: Pathway, f: Any, cands: Any, between: bool) -> Iterator[tup
         return
     from ..checks.off_route import _goal
     goal = {pw.compound(i).kegg for i in _goal(pw)} - {"", None}
-    for c in cands if goal else ():
+    if not goal:
+        pw.note("pathway", "info", "KEGG check: no module was tried for skipped steps: the paper is an abstract only and the pathway's subject has no known KEGG id.")
+        return
+    for c in cands:
         if holds(goal, _get(f, "get/" + c[0])):
             yield c
         else:

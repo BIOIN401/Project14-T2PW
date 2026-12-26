@@ -16,12 +16,6 @@ Job 116: a step the model called a neighbour, with no record but the paper's or 
 it supplies one: a main product of it (a hub counts here) is used by a step that belongs and is not itself called a
 neighbour. A database step tied only through a step dashed this way falls with it.
 
-Job 174: a hub stops a chain from spreading, not a supplier. A step that makes an input of a step with the subject, or of a paper's
-step, is tied through that compound, hub or not, so one more step on a compound does not dash the chain that feeds them.
-
-Job 174: a KEGG module found from the pathway's compounds, not from its name, is no record of this pathway. Its steps are tied
-by a shared compound like any other step, or dashed.
-
 Job 120: a part marked neighbour of such a step (its ``summary_of``) is judged as that step. A shared compound ties it only
 when the part or the step supplies one; with no reason it is dashed, ids or not. A part with a reason of its own keeps it.
 
@@ -54,20 +48,17 @@ from .orient import MAPNOTE, _cites, _verdict, module_lines, parse_kgml
 LOOP = "the search loop"  # in the note of every source the loop added
 GO = "the search loop (go list)"  # and of a source whose id the loop's go tool listed (llm/agent.py)
 RESIDUE = re.compile(r"(?i)^(protein|enzyme)\b")  # an amino acid of an enzyme on both sides: half a reaction
-MODULE = re.compile(r"KEGG module (M\d+)")
-FOUND = re.compile(r"module (M\d+) \(.*\) was found from the pathway's compounds")  # the note lookup/kegg.py writes
 
 
 def _curated(pw: Pathway, r: Reaction, asked: bool) -> str:
     """The database record of this pathway that the step already cites. ``asked``: the link rule covers the step, so the loop's
     own tool lines are no record; one a later stage added is."""
-    found = {m for n in pw.notes for m in FOUND.findall(n.text)}  # job 174: modules picked for our molecules, not by name
     for e in r.evidence:
         note = e.note or ""
         if asked and LOOP in note:
             continue
         if (e.db in ("Reactome", "Plant Reactome", "PlantCyc", "AraCyc") and " pathway " in note) or (
-                e.db == "KEGG" and (((k := MODULE.search(note)) and k[1] not in found) or ((m := MAP.search(note)) and own_map(pw, m[1])))):
+                e.db == "KEGG" and ("KEGG module M" in note or ((m := MAP.search(note)) and own_map(pw, m[1])))):
             return f"the {e.db} record of this pathway lists it ({e.accession})"
     return ""
 
@@ -151,15 +142,10 @@ def mark(pw: Pathway) -> list[str]:
     for p in (p for r in solid for p in r.inputs + r.outputs):
         uses[p.ref] = uses.get(p.ref, 0) + 1
     mains = {r.id: main_compounds(pw, r, goal, uses) for r in pw.reactions}
-    made = lambda r: main_compounds(pw, r, goal, {}) & {p.ref for p in r.outputs}  # noqa: E731  no hub limit (jobs 116, 174)
-    feeds: dict[str, str] = {}  # job 174: input of a solid step with the subject or from a paper -> that step
     for r in pw.reactions:
         stated = r.scope == "core" and any(e.kind == "paper" for e in r.evidence)
         r.why = (f"it has {pw.compound(min(mains[r.id] & goal)).name}, the pathway's subject" if mains[r.id] & goal else
                  _curated(pw, r, r.id in claims) or ("a paper states it; not marked as another pathway" if stated else ""))
-        if r in solid and (stated or mains[r.id] & goal):
-            for p in r.inputs:
-                feeds.setdefault(p.ref, f"step {r.id}")
     for r in solid:
         for c in mains[r.id] if r.why else ():
             link.setdefault(c, f"step {r.id}")
@@ -184,7 +170,8 @@ def mark(pw: Pathway) -> list[str]:
     if not any(map(ties, solid)) and not any(x.get("first") for i, ls in claims.items() if i in steps for x in ls):
         claims = {}  # nothing in the file to hang on: judged as in job 88, so this rule never empties a pathway
     def supplies(r: Reaction) -> bool:
-        return any(t.why and t.scope != "neighbour" and made(r) & {p.ref for p in t.inputs} for t in solid)
+        out = main_compounds(pw, r, goal, {}) & {p.ref for p in r.outputs}  # no hub limit: it stops chains, not a supplier
+        return any(t.why and t.scope != "neighbour" and out & {p.ref for p in t.inputs} for t in solid)
     found = True
     while found:  # walk out from what belongs, through solid steps only
         found = False
@@ -193,9 +180,8 @@ def mark(pw: Pathway) -> list[str]:
                 continue
             if r.id in claims:
                 r.why = joined(r)
-            elif (shared := sorted(mains[r.id] & set(link) or made(r) & set(feeds))) and (
-                    not _borrowed(judged(r)) or supplies(r) or supplies(judged(r))):
-                r.why = f"it shares {pw.compound(shared[0]).name} with {link.get(shared[0]) or feeds[shared[0]]}"
+            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(judged(r)) or supplies(r) or supplies(judged(r))):
+                r.why = f"it shares {pw.compound(shared[0]).name} with {link[shared[0]]}"
             if r.why:
                 if r.id in steps:
                     found = True

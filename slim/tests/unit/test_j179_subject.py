@@ -21,6 +21,8 @@ def _pw(source: str) -> Pathway:
 
 def test_the_limit_is_on_abstract_only_between_checks():
     cands = [("M00000", "m", [])]
-    assert list(with_subject(_pw("abstract_only"), None, cands, True)) == []  # no subject known: nothing
+    pw = _pw("abstract_only")
+    assert list(with_subject(pw, None, cands, True)) == []  # no subject known: nothing, and a note says so
+    assert ["no module was tried" in n.text for n in pw.notes] == [True]
     assert list(with_subject(_pw("abstract_only"), None, cands, False)) == cands  # the name's own frame
     assert list(with_subject(_pw("full_text"), None, cands, True)) == cands
