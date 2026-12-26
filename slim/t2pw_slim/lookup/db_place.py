@@ -19,6 +19,7 @@ Job 110: an entry that states no location is read by its GO component terms (go_
 A GO request that fails leaves a note on the step and nothing else.
 Every stated location read for a step (not a GO term) is also kept in run["uniprot_places"], so no neighbour's place is
 spread against it (build/place_infer.py).
+Job 178: a solid step this stage cannot place gets one note that says why (a later stage may still place it).
 """
 from __future__ import annotations
 
@@ -114,6 +115,23 @@ def one_place(enzymes: list[list[str]]) -> str | None:
     return next(iter(keys)) if len(keys) == 1 and keys <= set(P.KNOWN) else None
 
 
+def why_none(taxon: Any, ecs: list[str], answers: list[dict[str, list[str]] | None], named: bool) -> str:
+    """Why a step with no accessioned enzyme got nothing to read. ``answers`` as ec_entries() gives them, one per EC."""
+    if not ecs:
+        return ("no enzyme of the step has a UniProt accession or a complete EC number that can be trusted" if named
+                else "the step names no enzyme and no complete EC number")
+    if not taxon:
+        return "the organism has no taxon id, so no enzyme could be looked up"
+    of = f"EC {', '.join(ecs)}"
+    if any(a is None for a in answers):
+        return f"UniProt has too many reviewed entries of {of} to read them all"
+    entries = {acc: values for a in answers for acc, values in a.items()}
+    if not entries:
+        return f"UniProt has no reviewed entry of {of} in this organism"
+    silent = [acc for acc, values in entries.items() if not values]
+    return f"UniProt states no location for {len(silent)} of {len(entries)} reviewed entries of {of} ({_named(silent)})"
+
+
 def _keep(pw: Pathway, rid: str, values: list[list[str]]) -> None:
     if keys := sorted({_key(v) for own in values for v in own}):
         pw.run.setdefault("uniprot_places", {})[rid] = keys
@@ -136,6 +154,9 @@ def fill(pw: Pathway, f: Any) -> list[str]:
             return asked[what]
         pw.note(r.id, "info", f"UniProt did not answer for the GO terms of {what}, so they were not read: {asked[what]}")
         return None
+
+    def unplaced(r: Any, why: str) -> None:
+        pw.note(r.id, "info", f"No place from UniProt: {why}.")
 
     for r in pw.reactions:
         if r.place or r.summary_of or r.status == "possible":
@@ -165,13 +186,16 @@ def fill(pw: Pathway, f: Any) -> list[str]:
                 answers = [{acc: v or (go(r, f"EC {e}", ec_go, e, pw.taxon) or {}).get(acc, []) for acc, v in a.items()}
                            for e, a in zip(ecs, answers)]
             if not (entries := joined(answers)):
+                unplaced(r, why_none(pw.taxon, ecs, answers, True))
                 continue
             values, src = list(entries.values()), next(iter(entries))
             who = origin = f"UniProt reviewed entries of EC {', '.join(ecs)} ({_named(list(entries))}{how})"
         else:
+            unplaced(r, why_none(pw.taxon, step_ecs(pw, r), [], bool(r.enzymes)))
             continue
         locs = [v for own in values for v in own]
         if not locs:
+            unplaced(r, f"UniProt states no subcellular location for {_named(accs)}")
             continue
         key = one_place(values)
         if key is None:
