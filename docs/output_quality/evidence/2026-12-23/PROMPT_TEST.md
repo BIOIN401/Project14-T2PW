@@ -14,7 +14,12 @@ ones? Use the jobs that run anyway.
 | 168 | new | approve | 0 | 1 (h_134 r1, in a live run made after its report) | 249k |
 | 169 (count, no code) | old | approve, with conditions | 0 | 0 | 203k |
 | 170 | new | none: its coder reported the mark not met | - | - | 240k after round 1 |
+| 171 (count, no code) | old | assumption failed, closed | 0 | 0 | 198k |
 | 173 (count, no code) | old | none: stopped by a safety filter | - | - | 221k |
+| 172 | new | approve, one fix first | 1 (a right human step could be turned; no saved case) | 1 dashed (g_83 r1, listed as unclear) | 343k |
+| 174 | new | request changes, not merged | 1 (in job 170's code) | 0 (left out: places getting worse) | 292k |
+| 175 | old | approve, one fix first | 1 (a wrong enzyme moved onto a right step) | 0 | 214k |
+| 176 (count, no code) | new | approve, with conditions | 0 (33 labels to move) | 0 | 350k |
 
 Set before the first job, not changed after:
 
@@ -25,3 +30,9 @@ Set before the first job, not changed after:
 
 Starting point: of the 31 first reviews saved for jobs 58 to 97 (`../2026-12-21/fast/`), 2 were clean approvals, 24 had
 conditions and 5 asked for changes.
+
+
+## Result (2026-12-25)
+
+**No clear gap.** Old file, 2 code jobs reviewed: 3 HIGH or must-fix findings. New file, 3 code jobs reviewed: 2. Unreported losses: 0 old, 2 new. Mean tokens 230k old, 295k new (1.3 times).
+By the rule above: `effort` of `slim-coder.md` is back to medium and `slim-coder-old.md` is deleted. The verdicts from 172 on do not use the word HIGH, so a finding that had to be fixed before a merge was counted as one.
