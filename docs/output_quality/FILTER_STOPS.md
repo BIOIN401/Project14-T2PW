@@ -18,6 +18,7 @@ The filter never said what it objected to. Scratch folders `C:/t/slimfetch/jNNN/
 | 173 | Rhea reactions the model never wrote down | at the end | the counts, and an answer: no |
 | no number | why the thin plant pathways are thin | not recorded | the run table |
 | no number | Sonnet and Gemma compared | partway | seven of ten pathways |
+| 226, human part | blind reading of ten new human pathways, old code against new | start | the runs, the blind folders and the script counts |
 
 If only one is done by hand, the map listing (128 and 151) decides the most missing steps.
 Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in job 201).
@@ -43,6 +44,11 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Files: `slim/t2pw_slim/lookup/kegg_link.py` joins by one reaction today. Branch `slim/fetch-j185`, empty. Script `fetch.py` in the scratch folder.
 - Got to: the missing KEGG records are fetched and cached. No count was made.
 - Left: choose three saved cases, write down the tests, count, label, then build if the count is good. The half that searches papers was never started.
+
+**226, human part (2026-12-26).** A blind reader labels the steps of ten new human pathways and compares two builds of each. The runs themselves were not stopped.
+- Files: brief `C:/t/slimfetch/read10/JOB.md`, folders `h01` to `h10` beside it, key `C:/t/slimfetch/j226/key.json` (do not open it before labelling).
+- Got to: some reference pages were fetched. No label was written.
+- Left: all ten rows. Six of them have no solid step on either build, so only h01, h04, h08 and h09 hold steps to label.
 
 ## Stopped partway
 

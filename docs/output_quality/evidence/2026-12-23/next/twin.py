@@ -30,8 +30,8 @@ for d in dirs:
     use=[c for c in C if c["id"] in n and c["id"] not in cur]
     base=pieces(steps,{},cur)
     for a,b in combinations(use,2):
-        ia,ib=a.get("ids") or {},b.get("ids") or {}
-        low=lambda i:{k.lower():v for k,v in i.items() if v}
+        ia,ib=a,b
+        low=lambda i:{k:i[k] for k in ("kegg","chebi","inchikey") if i.get(k)}
         ia,ib=low(ia),low(ib); why=[]
         for k in ("kegg","chebi","inchikey"):
             va,vb=ia.get(k),ib.get(k)
