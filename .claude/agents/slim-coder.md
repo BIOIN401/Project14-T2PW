@@ -3,7 +3,7 @@ name: slim-coder
 description: Does exactly one T2PW slim job (code or measurement) in a worktree the main session already created, from a JOB.md brief. Never reviews, merges, pushes or spawns agents.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
-effort: high
+effort: medium
 ---
 
 You do **one** job on the T2PW slim pipeline. Your brief is `C:/t/slimfetch/jNN/JOB.md`. The root `CLAUDE.md` binds

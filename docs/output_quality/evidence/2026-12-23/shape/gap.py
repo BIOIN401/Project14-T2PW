@@ -32,8 +32,8 @@ rows = []
 for name, d, pw, gold in common.rows():
     gl, run = score.gold_steps(gold, True), score.run_steps(pw, True)
     have = set(common.hits(pw, gold)); miss = [i for i in range(len(gl)) if i not in have]
-    nxt, bridged = chains(miss, gl), set()
-    for s in miss:  # breadth first over missing steps, shortest chain to each; ours joins its two ends -> all of it is bridged
+    nxt, bridged = chains(range(len(gl)), gl), set()
+    for s in range(len(gl)):  # breadth first over ALL known steps, so a newly found step never un-bridges a chain; ours joins its two ends -> all of it is bridged
         goal = reach(run, gl[s][0] - CUR)
         if not goal: continue
         prev, front = {s: None}, [s]
@@ -41,7 +41,7 @@ for name, d, pw, gold in common.rows():
             front = [j for i in front for j in nxt[i] if j not in prev and not prev.update({j: i})]
         for j in prev:
             if (gl[j][1] - CUR) & goal:
-                while j is not None: bridged.add(j); j = prev[j]
+                while j is not None: bridged.update({j} - have); j = prev[j]
     left = [i for i in miss if i not in bridged]
     path, cut = longest(left, chains(left, gl), gl)
     ours = set().union(*(a | b for a, b in run), set()) - CUR
