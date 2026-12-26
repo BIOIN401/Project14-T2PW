@@ -386,6 +386,7 @@ def build(ir):
             late_regs.append((r, J0, ck))
             J0.csrcs.append((r.get("completion") or {}).get("source"))
             J0.pbs.append(r.get("place_basis") or "")
+            J0.recorded += r.get("recorded") or []
             J0.mism += [z for z in r.get("enzyme_mismatch") or [] if z not in J0.mism]
             J0.merged.append(r)
             if not r.get("possible"):  # a step the paper states plainly beside a possible copy: drawn plain
@@ -457,6 +458,7 @@ def build(ir):
         J.dq = d == "<>" and r.get("direction_stated") is False  # two-way without its quote (a model that does not say: as before, stated)
         cm = r.get("completion") or {}
         J.csrcs, J.pbs = [cm.get("source")], [r.get("place_basis") or ""]  # one entry per copy of the step (see decorate)
+        J.recorded = list(r.get("recorded") or [])  # slim job 190: [[place, source]] recorded for the step's enzymes, none chosen
         J.cinfo = cm
         J.mism = list(r.get("enzyme_mismatch") or [])
         if J.mism:
@@ -617,6 +619,21 @@ def _tbasis(t):
     return "not_stated" if "not_stated" in b else "pathway" if "pathway" in b else ""
 
 
+REC_W = 190  # px of the "recorded in" badge: it names every place or, when they do not all fit, none, so no place looks chosen
+
+
+def recorded_note(j):
+    """slim job 190: a step with no place says in its place badge where its enzymes are recorded; the hover text holds every place and its source."""
+    rows = {n.casefold(): (n, s) for n, s in sorted(getattr(j, "recorded", []), key=lambda x: x[1] == "UniProt")}  # UniProt wins over GO
+    if not rows:
+        return
+    every = sorted(rows.values(), key=lambda x: x[1] != "UniProt")
+    said = "recorded in: " + ", ".join(n for n, _ in every)
+    j.pbnote = said if tw(said, True) <= REC_W else f"recorded in {len(every)} places"
+    by = [(src, [n for n, s in every if s == src]) for src in ("UniProt", "GO")]
+    j.tip += " | recorded in, none chosen: " + "; ".join(f"{', '.join(ns)} ({src})" for src, ns in by if ns)
+
+
 def decorate(m, ir, ent):
     """OQ-60: what the drawing says about each step and participant besides its shape. Everything here reads fields the drawing model
     carried through (coefficient, database addition, provenance, alternatives, completion, place basis); nothing is derived."""
@@ -672,6 +689,7 @@ def decorate(m, ir, ent):
             j.pbnote = {"pathway": "place: from the pathway", "not_stated": "place: not stated"}.get(pb[0], "") if pb and all(p == pb[0] for p in pb) else ""
             if j.pbnote == "place: not stated" and getattr(j, "pwhy", ""):  # F25: the end names a state the data does not have
                 j.pbnote = "place: not a stated place"
+            recorded_note(j)
     # what the paper names and gives no step (OQ-20): a note under the legend, never nodes. A name already drawn is not repeated.
     keys = {(n.et, n.ent) for n in m.nodes.values() if n.kind != "junction"}
     keys |= {(t[0], t[1]) for n in m.nodes.values() if n.kind == "junction" for t in getattr(n, "trn_ents", [])}  # transporters (drawn as pills)
@@ -2692,12 +2710,14 @@ def place_captions(nodes, edges, W):
         def covered(dx, dy):
             rs = rects(dx, dy)
             off = 1000.0 if any(r[0] < 0 or r[2] > W or r[1] < 0 for r in rs) else 0.0
+            if getattr(n, "recorded", ()):  # slim job 190: a longer badge crosses a line before it covers a box
+                off += 1e6 * sum(max(0.0, ov(r, boxes) - 30) + ov(r, placed) for r in rs)
             return sum(ov(r, hz) + ov(r, placed) + max(0.0, ov(r, boxes) - 30) for r in rs) * 10 + sum(ov(r, foreign) for r in rs) * 25 + off
 
         best = (0.0, 0, 0)
         if covered(0, 0) > 0:  # the usual spot is clear of everything: nothing moves
             best = (covered(0, 0), 0, 0)
-            for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)):
+            for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)) + ((-60, 60, -90, 90) if getattr(n, "recorded", ()) else ()):
                 for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
                     sc = covered(dx, dy) + 0.01 * (abs(dx) + abs(dy))
                     if sc < best[0]:
@@ -3755,6 +3775,8 @@ def legend_plan(m, lay):
         items.append(("alt", "or = alternative enzymes, either one"))
     if any(getattr(n, "pbnote", "") for n in m.nodes.values() if n.kind == "junction"):
         items.append(("pb", "place: the paper does not say where the step happens"))
+    if any(getattr(n, "recorded", ()) for n in m.nodes.values() if n.kind == "junction"):
+        items.append(("pb", "recorded in: places the databases give for the step's enzymes, none chosen; the hover text names them"))
     rows, x, y, row_h = [], 16, 0, LEG_ROW
     pos = []
     for k, label in items:

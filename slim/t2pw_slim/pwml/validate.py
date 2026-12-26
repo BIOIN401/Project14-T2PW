@@ -79,6 +79,7 @@ def validate(path: Path, reference: Path | None = REFERENCE) -> list[str]:
     if tuple(order[len(PV_HEAD):]) != SECTIONS:
         problems.append("sections are missing or out of PathBank's order")
     ids = _ids(pv)
+    siblings = {child: list(parent) for parent in pv.iter() for child in parent}
     for sec in pv:
         if sec.tag not in SECTIONS:
             continue
@@ -92,7 +93,7 @@ def validate(path: Path, reference: Path | None = REFERENCE) -> list[str]:
                 problems.append(f"{el.tag} {el.text.strip()} points at nothing in {target}")
         if el.tag in ("element-id",):
             parent_type = None
-            for sib in _parent_map(pv).get(el, []):
+            for sib in siblings[el]:
                 if sib.tag == "element-type":
                     parent_type = (sib.text or "").strip()
             sec = ELEMENT_TYPE.get(parent_type or "")
@@ -122,14 +123,3 @@ OPTIONAL = {
     "protein-locations": {"label-type"},
     "compound-locations": {"font-size"},
 }
-
-_PARENTS: dict[int, dict] = {}
-
-
-def _parent_map(pv: ET.Element) -> dict:
-    """element -> its siblings (children of its parent), built once per tree."""
-    key = id(pv)
-    if key not in _PARENTS:
-        _PARENTS.clear()
-        _PARENTS[key] = {child: list(parent) for parent in pv.iter() for child in parent}
-    return _PARENTS[key]

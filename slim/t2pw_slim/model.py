@@ -140,6 +140,8 @@ class Reaction:
     summary_of: list[str] = field(default_factory=list)  # set: sums up these steps, which are shown instead
     place_inferred: bool = False  # place taken from the stated steps on either side (build/place_infer.py)
     place_from: Optional[str] = None  # a database gave the place, e.g. "UniProt P12345" (lookup/db_place.py)
+    # no place chosen: every place the enzymes' entries record, [{enzyme, accession, source: UniProt|GO, places}] (job 190)
+    recorded_places: list[dict] = field(default_factory=list)
     why: str = ""  # why it belongs to the named pathway, or why it was not judged (build/scope.py)
     scoped: str = ""  # set: the status it had before the scope rule made it possible
     unconfirmed: bool = False  # possible only because no database confirms it (build/scope.py): the drawing always keeps it

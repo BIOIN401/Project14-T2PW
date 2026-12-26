@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from ..llm.second_look import gaps
+from ..lookup.db_place import place_names
 from ..model import Pathway, Reaction, clean
 from .describe_terms import _Text, _and, _solid, _spans
 from .drawing import DRAW_MAX
@@ -238,15 +239,17 @@ def _twins(t: _Text) -> list[str]:
 
 
 def _details(t: _Text, steps: list[Reaction]) -> list[str]:
-    unsure = {n.about for n in t.pw.notes if "They are not one known compartment" in n.text}
+    unsure = {r.id: "; ".join(n for n, _ in names) for r in steps  # a place name may hold a comma
+              if not r.place and r.status != "possible" and len(names := place_names(r.recorded_places)) > 1}  # as out/drawing.py shows them
     groups = (("Dashed, not confirmed", [r for r in steps if r.status == "possible"]),
               ("From a neighbour pathway", [r for r in steps if r.status != "possible" and r.scope == "neighbour"]),
               ("In the file but not drawn, because no compound changes",
                [r for r in t.pw.reactions if not shown(r) and not r.summary_of]),
               ("Place inferred, not stated", [r for r in steps if r.place and r.place_inferred]),
-              ("Place recorded but not chosen", [r for r in steps if not r.place and r.id in unsure]),
               ("Place not known", [r for r in steps if not r.place and r.id not in unsure]))
     out = [f"- {head}: {_spans([r.id for r in rs])}." for head, rs in groups if rs]
+    for names in dict.fromkeys(unsure.values()):  # job 190: every place by name, the drawing may show only how many there are
+        out.append(f"- Place recorded but not chosen, {_spans([i for i in unsure if unsure[i] == names])}: {names}.")
     if len(steps) + len(t.pw.transports) > DRAW_MAX and any(r.status == "possible" and not r.unconfirmed for r in steps):
         out.append(f"- The drawing has more than {DRAW_MAX} steps to show, so it leaves out most dashed ones; pathway.json lists them.")
     for x in t.pw.transports:
