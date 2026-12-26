@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 from ..model import Evidence, Pathway, Protein
+from .cache import request_key
 from .http import FetchError
 
 URL = "https://enzyme.expasy.org/EC/{}.txt"
@@ -28,7 +29,11 @@ def accepted(f: Any, ec: str) -> tuple[str, str]:
     """(accepted name or "", the number it is filed under)."""
     number = ec
     for _ in range(3):  # a transferred entry may have moved twice
-        name, moved = read_entry(f.get_text(URL.format(number)) or "")
+        text = f.get_text(URL.format(number)) or ""
+        if text and not text.startswith("ID "):  # a web page with status 200: no such number, or the site is down. Never kept
+            f.cache.drop(request_key("text", URL.format(number), None))
+            raise FetchError(f"no entry for EC {number}")
+        name, moved = read_entry(text)
         if not moved:
             return name, number
         number = moved
@@ -53,11 +58,10 @@ def fill(pw: Pathway, f: Any) -> None:
             continue
         try:
             name, number = accepted(f, ec)
-            silent = 0
         except FetchError:
-            pw.note("pathway", "warn", "Enzyme names: enzyme.expasy.org did not answer, so some enzymes keep their EC number.")
+            pw.note("pathway", "warn", "Enzyme names: enzyme.expasy.org did not answer or gave no entry, so some enzymes keep their EC number.")
             silent += 1
-            if silent == 3:  # it is down, not one bad entry
+            if silent == 3:  # in all, not in a row: a host that answers now and then would cost minutes a number
                 return
             continue
         if not name:
