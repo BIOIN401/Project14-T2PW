@@ -36,7 +36,7 @@ def _name(pw: Pathway, cid: str) -> str:
 
 def gaps(pw: Pathway, all_ends: bool = False) -> tuple[list[str], list[str]]:
     """(unmade, unused) compound ids, main compounds only, in step order. ``all_ends`` keeps the start and the targets."""
-    steps = [r for r in pw.reactions if r.status != "possible" and r.scope == "core"]
+    steps = [r for r in pw.reactions if r.status != "possible" and r.scope != "neighbour"]
     main = lambda parts: [p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
     made = {x for r in steps for x in main(r.outputs)} | {c for t in pw.transports for c in t.cargo}
     used = {x for r in steps for x in main(r.inputs)} | {c for t in pw.transports for c in t.cargo}

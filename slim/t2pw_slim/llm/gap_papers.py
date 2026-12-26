@@ -58,7 +58,7 @@ def route_gaps(pw: Pathway, extra: Any = ()) -> list[Gap]:
     An unmade input is on the route when its step leads on to the target. An unused output is on the route when its
     step is a tip the start reaches: no other output of it is used or goes on to the target (otherwise it is a side
     product of a step that carries on)."""
-    steps = [r for r in pw.reactions if r.status != "possible" and r.scope == "core"]
+    steps = [r for r in pw.reactions if r.status != "possible" and r.scope != "neighbour"]
     main = lambda parts: [p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
     target = target_ids(pw, extra)
     if not steps or not target:

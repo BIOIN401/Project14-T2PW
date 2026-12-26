@@ -15,7 +15,7 @@ FORM = re.compile(r"\b(reduced|oxidi[sz]ed|disulfide|dithiol)\b|ferr[oi](?=cyt)|
 
 
 def _solid(r: Reaction) -> bool:
-    return r.status != "possible" and r.scope == "core"
+    return r.status != "possible" and r.scope != "neighbour"
 
 
 def _and(words: list[str]) -> str:

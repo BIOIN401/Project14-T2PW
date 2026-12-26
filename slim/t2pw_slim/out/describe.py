@@ -240,7 +240,7 @@ def _twins(t: _Text) -> list[str]:
 def _details(t: _Text, steps: list[Reaction]) -> list[str]:
     unsure = {n.about for n in t.pw.notes if "They are not one known compartment" in n.text}
     groups = (("Dashed, not confirmed", [r for r in steps if r.status == "possible"]),
-              ("From a neighbour pathway", [r for r in steps if r.status != "possible" and r.scope != "core"]),
+              ("From a neighbour pathway", [r for r in steps if r.status != "possible" and r.scope == "neighbour"]),
               ("In the file but not drawn, because no compound changes",
                [r for r in t.pw.reactions if not shown(r) and not r.summary_of]),
               ("Place inferred, not stated", [r for r in steps if r.place and r.place_inferred]),
