@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from ..build.rejoin import INSIDE
 from ..lookup.backbone import SOURCES
 from ..model import Compound, Pathway, Protein, Reaction, clean
 from . import sbo
@@ -21,6 +22,8 @@ from . import sbo
 NS = "https://t2pw.wishartlab.com/slim"  # our own annotation namespace
 NOWHERE = "not_stated"
 RECORDS = (*SOURCES, "Rhea")  # the databases a step can come from
+# job 209: the parts that share their molecules with the organelle around them (not an outer membrane or an intermembrane space)
+PART_OF = {k: INSIDE[k] for k in ("chloroplast_stroma", "mitochondrial_inner_membrane", "er_membrane", "golgi_membrane", "lysosomal_lumen")}
 
 
 def shown(r: Reaction) -> bool:
@@ -158,7 +161,14 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
                    "Made by t2pw_slim from pathway.json.", *unplaced])
     species: dict[tuple[str, str], str] = {}
 
+    # a compound written both in an organelle and in a part of it is one species, under the organelle's name (no record says
+    # otherwise; the steps keep their own place in pathway.json). Not a cargo of a transport between the two.
+    at = {(p.ref, r.place) for r in rx for p in r.inputs + r.outputs} | {(c, e) for t in tx for c in t.cargo for e in (t.from_place, t.to_place)}
+    moved = {c for t in tx for c in t.cargo if PART_OF.get(t.from_place) == t.to_place or PART_OF.get(t.to_place) == t.from_place}
+
     def sp(eid: str, place: Optional[str]) -> str:
+        if isinstance(elements[eid], Compound) and eid not in moved and (whole := PART_OF.get(place)) and (eid, whole) in at:
+            place = whole
         key = (eid, place or NOWHERE)
         if key in species:
             return species[key]
