@@ -166,9 +166,17 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     at = {(p.ref, r.place) for r in rx for p in r.inputs + r.outputs} | {(c, e) for t in tx for c in t.cargo for e in (t.from_place, t.to_place)}
     moved = {c for t in tx for c in t.cargo if PART_OF.get(t.from_place) == t.to_place or PART_OF.get(t.to_place) == t.from_place}
 
+    def home(eid: str, place: Optional[str]) -> Optional[str]:
+        whole = PART_OF.get(place)
+        return whole if whole and isinstance(elements[eid], Compound) and eid not in moved and (eid, whole) in at else place
+
+    def widened(refs: list[str], place: Optional[str]) -> list[str]:
+        names = list(dict.fromkeys(clean(elements[x].name) for x in refs if home(x, place) != place))
+        return [f"This step is in: {pw.place(place).name}. Written in the organelle around it ({pw.place(PART_OF[place]).name}), where other "
+                f"steps have the same molecule: {', '.join(names)}. This is no movement between the two."] if names else []
+
     def sp(eid: str, place: Optional[str]) -> str:
-        if isinstance(elements[eid], Compound) and eid not in moved and (whole := PART_OF.get(place)) and (eid, whole) in at:
-            place = whole
+        place = home(eid, place)
         key = (eid, place or NOWHERE)
         if key in species:
             return species[key]
@@ -255,6 +263,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         elif r.place_inferred:
             lines.append("Place inferred: the paper gives no place for this step; its compartment is the one of the "
                          "stated steps next to it.")
+        lines += widened([p.ref for p in r.inputs + r.outputs], r.place)
         if any(p.coef is None for p in r.inputs + r.outputs):
             lines.append("Stoichiometry 1 is written where the paper and Rhea gave none.")
         _notes(re_, lines)
@@ -289,6 +298,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         if t.inferred_side:
             lines.append(f"Place inferred: the paper names one side of this transport; the {t.inferred_side} side is the "
                          "other side of the membrane it crosses.")
+        lines += widened(t.cargo, t.from_place) + widened(t.cargo, t.to_place)
         _notes(re_, lines)
         _check_ann(libsbml, re_, checks_by.get(t.id, []), t.scope)
 

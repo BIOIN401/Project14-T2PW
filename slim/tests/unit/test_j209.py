@@ -15,12 +15,14 @@ def _species_of_b(tmp_path, first, second, transport=None):
                     Reaction(id="r2", inputs=[Participant("c2")], outputs=[Participant("c1")], place=second)]
     pw.regulations, pw.transports = [], [transport] if transport else []
     assert write_sbml(pw, tmp_path / "p.sbml") == []
-    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    doc = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml"))  # kept: the model dies with its document
+    m = doc.getModel()
     return sorted(m.getSpecies(i).getCompartment() for i in range(m.getNumSpecies()) if m.getSpecies(i).getName() == "B")
 
 
 def test_a_part_and_its_organelle_are_one_species(tmp_path):
     assert _species_of_b(tmp_path, "chloroplast_stroma", "plastid") == ["comp_plastid"]
+    assert "Written in the organelle around it (plastid)" in (tmp_path / "p.sbml").read_text("utf-8")
 
 
 def test_a_part_alone_keeps_its_name(tmp_path):
