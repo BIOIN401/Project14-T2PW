@@ -98,7 +98,7 @@ def expansions(texts: Iterable[str]) -> dict[str, str]:
     for s, longs in seen.items():
         keys = {key(x) for x in longs}
         if len(keys) == 1:
-            out[s] = sorted(longs, key=len)[0]
+            out[s] = min(longs, key=lambda x: (len(x), x))  # a set: without the name itself a tie changes from run to run
     return out
 
 
