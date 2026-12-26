@@ -16,18 +16,16 @@ A hedged (possible) step never joins a sure one, in any rule, and C1 needs exact
 Job 187, at the end of the run (``join_repeats``): a solid step that is another solid step once more joins it, so one reaction is not solid twice. Two charge
 forms of one molecule (InChIKey without the last letter) count as one. The places must fit, the enzymes must not differ by EC, and the main
 molecules are the same on each side, or one database record is on both and all of the step's molecules are in the fuller one.
-Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept element. Compounds: ``join_unmarked``.
+Job 219 (``fold_dashed``, after it): a dashed step that is a solid step once more goes into it as evidence.
+Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept element. Compounds: build/rejoin_names.py.
 """
 from __future__ import annotations
 
-import re
-
-from ..lookup.abbrev import COMMON, expand
-from ..lookup.compounds import _rewrite_refs, long_short
-from ..lookup.kegg_cpd import MARK
+from ..lookup.compounds import _rewrite_refs
 from ..model import Pathway
 from ..vendor.currency import family, pair_group
-from .merge import GREEK, followed, name_key, rivals
+from .merge import followed, rivals
+from .rejoin_names import _one_compound, join_defined, join_side_names, join_unmarked
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -233,7 +231,7 @@ def join_repeats(pw: Pathway) -> None:
                 continue  # a step converts one form into the other, so they stay two
             break
         else:
-            pw.run["rejoined"] = pw.run.get("rejoined", []) + done
+            pw.run["rejoined"] = pw.run.get("rejoined", []) + done + fold_dashed(pw)
             return
         for a, b in forms:
             _one_compound(pw, pw.compound(a), pw.compound(b))
@@ -243,6 +241,63 @@ def join_repeats(pw: Pathway) -> None:
         _absorb(pw, keep, drop)
         if said:  # a neighbour guess, even an inner one, never overrides a stated place; a database's inner place does, as in _absorb
             keep.place, keep.place_inferred, keep.place_from = said
+
+
+SAME = "the same main molecules on each side"
+
+
+def _within(pw: Pathway, drop, keep) -> bool:
+    """Every molecule of ``drop`` but water and H+ is in ``keep``, side by side: another donor or co-substrate is another step."""
+    said = lambda ps: {_mol(pw, p.ref) for p in ps  # noqa: E731
+                       if not ((c := pw.compound(p.ref)) and family(c.name, kegg=c.kegg) in ("h2o", "h+"))}
+    return said(drop.inputs) <= said(keep.inputs) and said(drop.outputs) <= said(keep.outputs)
+
+
+def _tied(pw: Pathway, drop, keep) -> bool:
+    """``drop`` names no enzyme of its own, or an EC number or a database record ties the two."""
+    return (set(drop.enzymes) <= set(keep.enzymes) or bool(_ecs(pw, drop) & _ecs(pw, keep))
+            or any(_records(drop, db) & _records(keep, db) for db in ("KEGG", "Rhea")))
+
+
+def fold_dashed(pw: Pathway) -> list[dict]:
+    """Job 219: a dashed step that is a solid step once more, the same way round, goes into it as evidence. The solid step's chemistry,
+    place, status, enzymes and EC numbers stay as they are: a dashed step's enzyme is often one the organism has no gene for. Its notes,
+    checks and regulations move, the notes and checks under its id (its gaps checks go: they are of its own fields). A step with no
+    place that fits solid steps of two places stays."""
+    solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
+    # all pairs first: folded evidence never ties the next pair
+    hits = [(d, [s for s in solid if _again(pw, d, s) == SAME and not _forms(pw, s, d) and _within(pw, d, s) and _tied(pw, d, s)])
+            for d in pw.reactions if d.status == "possible" and not d.summary_of]
+    done: list[dict] = []
+    for drop, found in hits:
+        if not found or drop.place is None and len({s.place for s in found}) > 1:
+            continue
+        keep = found[0]
+        names = [p.name for i in drop.enzymes if (p := pw.protein(i))]
+        for n in pw.notes:
+            if n.about == drop.id:
+                n.text = f"Of the folded dashed step {drop.id}: {n.text}"
+        for c in pw.checks:
+            if c.about == drop.id:
+                c.detail = f"Of the folded dashed step {drop.id}: {c.detail}"
+        pw.note(keep.id, "info", f"The dashed step {drop.id} was folded into this step, the same main molecules the same way round. "
+                                 f"Its enzyme ({', '.join(names) or 'none named'}; EC {', '.join(drop.ec) or 'none'}; "
+                                 f"place {drop.place or 'none'}) is not added to this step.")
+        done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": "a dashed copy of a solid step",
+                     "enzymes": names, "ec": drop.ec})
+        _fold_ev(keep.evidence, drop.evidence)
+        for g in pw.regulations:
+            if g.target == drop.id:
+                g.target = keep.id
+        for r in pw.reactions:
+            if drop.id in r.summary_of:
+                r.summary_of[:] = list(dict.fromkeys(keep.id if x == drop.id else x for x in r.summary_of))
+        (pw.run.get("rhea_matches") or {}).pop(drop.id, None)
+        # a gap is a field the removed step lacked, and the solid step may well have it
+        pw.checks[:] = [c for c in pw.checks if (c.about, c.name) != (drop.id, "gaps")]
+        _repoint_notes_checks(pw, drop.id, keep.id)
+        pw.reactions.remove(drop)
+    return done
 
 
 def merge_steps(pw: Pathway, late: bool = False) -> list[dict]:
@@ -275,94 +330,6 @@ def merge_steps(pw: Pathway, late: bool = False) -> list[dict]:
         pw.transports.remove(t)
         done.append({"kind": "transport", "kept": dup.id, "joined": t.id})
     return done
-
-
-ANOMER = re.compile(r"\b(?:alpha|beta)-(?=(?:dl|d|l)-)")  # never "beta-alanine"
-MARKS = (re.compile(r"(?<![a-z0-9])(d|l)-(?=\w)"), re.compile(r"\b(alpha|beta)-(?=[dl]-)"), re.compile(r"\(([rs])\)-"))
-SHORT_P = re.compile(r"(?<=\d)[\s-]*p$", re.I)  # "ribulose 5-P"
-
-
-def _read(name: str) -> tuple[str, set[str]]:  # (key without D/L marks, "-P" spelled out; the marks)
-    s = ANOMER.sub("", name.casefold().translate(str.maketrans(GREEK)))
-    return name_key(SHORT_P.sub("phosphate", MARK.sub("", s))), set(MARK.findall(s))
-
-
-def _clash(a, b) -> bool:
-    """Both write a D/L, anomer or (R)/(S) mark and share none. The other name decides, its synonyms where it is silent,
-    but never on the anomer (databases list every anomer there). ChEBI's names carry HTML tags."""
-    said = lambda names, mark: {m for n in names for m in  # noqa: E731
-                                mark.findall(re.sub(r"<[^>]+>", "", n).casefold().translate(str.maketrans(GREEK)))}
-    return any((x := said([a.name, *a.synonyms], m)) and (y := said([b.name], m) or m is not MARKS[1] and said(b.synonyms, m))
-               and not x & y for m in MARKS)
-
-
-def _one_compound(pw: Pathway, a, b) -> None:
-    """``a`` joins ``b``: names, evidence, suggestions and every reference move."""
-    b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
-    b.evidence += a.evidence
-    b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
-    b.side = b.side or a.side
-    pw.compounds.remove(a)
-    _rewrite_refs(pw, {a.id: b.id})
-    pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
-
-
-def join_side_names(pw: Pathway) -> None:
-    """Job 130: one side of a step names one side molecule twice ("ferrous iron" and "Fe2+", "free ammonia" and "ammonia"): one
-    compound, the one whose database id is that molecule's. "nad(p)" covers two molecules, so it never joins."""
-    for r in pw.reactions:
-        for side in (r.inputs, r.outputs):
-            seen: dict[str, str] = {}
-            for p in list(side):
-                c = pw.compound(p.ref)
-                f = c and family(re.sub(r"^free[\s-]+", "", c.name, flags=re.I))
-                if not f or f == "nad(p)":
-                    continue
-                first = pw.compound(seen.setdefault(f, c.id))
-                if first.id != c.id:
-                    a, b = sorted((first, c), key=lambda x: family(None, x.chebi, x.kegg) == f)
-                    for ps in (ps for x in pw.reactions for ps in (x.inputs, x.outputs)):
-                        both = [q for q in ps if q.ref in (a.id, b.id)]
-                        if len(both) == 2:  # a second name is not a second molecule: one participant, the larger given number
-                            both[0].coef = max(both[0].coef or 0, both[1].coef or 0) or None
-                            ps.remove(both[1])
-                    _one_compound(pw, a, b)
-                    seen[f] = b.id
-
-
-def join_unmarked(pw: Pathway) -> None:
-    """A97: an unmarked name joins the ONE compound that writes it with a mark, unless they clash, the other fixes an
-    (R)/(S) it does not, or a step converts them. Late: earlier, a database step vanishes into the paper's hedged copy."""
-    for a in list(pw.compounds):
-        own = (long_short(a.name) or (a.name,))[0]
-        key, marks = _read(own)
-        short = SHORT_P.search(own)
-        if (marks and not short) or not key:
-            continue
-        hits = [b for b in pw.compounds if b is not a
-                and any(k == key and (m == marks if marks else m or short) for k, m in map(_read, [b.name, *b.synonyms]))]
-        if len(hits) != 1 or _clash(a, b := hits[0]) or set(MARKS[2].findall(b.name.casefold())) - set(MARKS[2].findall(own.casefold())) \
-                or any({a.id, b.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
-            continue
-        _one_compound(pw, a, b)
-
-
-def join_defined(pw: Pathway) -> None:
-    """A146: a short compound name whose long form (the paper's own, or abbrev.COMMON) is another compound's NAME is that
-    compound ("MCFAs" and "medium-chain fatty acid"; a class entry or a missing id kept them apart). Not when their ChEBI
-    KEGG, HMDB, PubChem, PathBank or InChIKey ids differ, a step holds both, or two compounds carry the long name. A synonym is not enough."""
-    plain = lambda n: name_key(n).removesuffix("s")  # noqa: E731
-    for a in list(pw.compounds):
-        long = expand(a.name, pw.run.get("short_names") or {}) or COMMON.get(a.name)
-        hits = [b for b in pw.compounds if b is not a and long and plain(b.name) == plain(long)]
-        if len(hits) != 1 or any({a.id, hits[0].id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
-            continue
-        b, ids = hits[0], ("chebi", "kegg", "hmdb", "pubchem", "pathbank", "inchikey")
-        if any(getattr(a, k) and getattr(b, k) and getattr(a, k) != getattr(b, k) for k in ids):
-            continue
-        for k in (*ids, "cas", "drugbank", "formula", "charge", "smiles"):
-            setattr(b, k, getattr(a, k) if getattr(b, k) is None else getattr(b, k))
-        _one_compound(pw, a, b)
 
 
 def rejoin(pw: Pathway) -> list[dict]:
