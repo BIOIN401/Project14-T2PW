@@ -363,10 +363,9 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
                     "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
                     "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])
                                 + "), so it stays possible: dashed, not in SBML."}[v.status])
-        if v.note:
+        if v.note and new is not None:  # a step that was already there keeps its own numbers, so nothing is said of it
+            r_.ec = list(v.ec)
             pw.note(r_.id, "info", v.note)
-            if new is not None:
-                r_.ec = list(v.ec)
         if r_.id in links:  # a repeated step repeats its join
             links[r_.id] += [j for j in step.joins if j not in links[r_.id]]
         for e in evs[1:]:

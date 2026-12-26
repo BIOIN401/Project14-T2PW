@@ -52,3 +52,14 @@ def test_merge_again_with_a_better_source_raises_the_step_and_writes_the_file(tm
     assert Pathway.load(tmp_path / "pathway.json").to_dict() == pw.to_dict()
     assert len(base.reactions) == 1 and step.certainty == "stated"  # neither the start state nor the stored step is changed
     assert agent._tally(pw) == (2, 3)
+
+
+def test_the_ec_note_is_written_only_where_the_reaction_takes_the_numbers(tmp_path):
+    s = config.load(tmp_path / "none", environ={})
+    base = _pw(1)
+    pw = copy.deepcopy(base)
+    said = Verdict("filled", [Evidence(kind="db", db="KEGG", accession="R00001")], ec=["1.1.1.1"], note="takes 1.1.1.1")
+    items = [(step_from({"inputs": [a], "outputs": [b]})[0], copy.deepcopy(said), f"{a} -> {b}") for a, b in (("alpha", "beta"), ("beta", "gamma"))]
+    agent._merge(pw, base, items, Tools(pw, None, s), [], tmp_path, {}, s)
+    assert [r.ec for r in pw.reactions] == [[], ["1.1.1.1"]]
+    assert [n.about for n in pw.notes if n.text == said.note] == ["r2"]

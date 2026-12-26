@@ -53,6 +53,19 @@ def _words(s: str) -> set[str]:
     return set(re.findall(r"[a-z0-9\-]{4,}", s.casefold()))
 
 
+def entry_fields(blob: str) -> dict[str, str]:
+    """The fields of one KEGG reaction entry the tool shows: the first line of each, and all of ENZYME, whose numbers run on to
+    further lines (job 222: a step takes or loses a number by this list)."""
+    d: dict[str, str] = {}
+    for ln in blob.splitlines():
+        k, _, v = ln.partition(" ")
+        if ln[:1].isalpha() and k in ("ENTRY", "NAME", "DEFINITION", "ENZYME") and k not in d:
+            d[k] = " ".join(v.split())
+    if m := re.search(r"(?m)^ENZYME (.*(?:\n[ \t]+.*)*)", blob):
+        d["ENZYME"] = " ".join(m[1].split())
+    return d
+
+
 class Tools:
     def __init__(self, pw: Pathway, f: Any, settings: Any):
         self.pw, self.f, self.settings = pw, f, settings
@@ -185,11 +198,7 @@ class Tools:
             raise ToolError(f"KEGG could not be reached ({e})") from e
         rows = []
         for blob in text.split("\n///"):
-            d: dict[str, str] = {}
-            for ln in blob.splitlines():
-                k, _, v = ln.partition(" ")
-                if ln[:1].isalpha() and k in ("ENTRY", "NAME", "DEFINITION", "ENZYME") and k not in d:
-                    d[k] = " ".join(v.split())
+            d = entry_fields(blob)
             if d.get("ENTRY"):
                 rid = d["ENTRY"].split()[0]
                 term_ids(blob.strip(), self.seen.cids)
