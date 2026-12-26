@@ -26,7 +26,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any, Optional
 
-from ..build.rejoin import _absorb, _place_ok
+from ..build.rejoin import _absorb, _place_ok, other_enzyme
 from ..model import Evidence, Pathway, Reaction
 from .http import FetchError
 from .kegg import organism_code
@@ -108,12 +108,6 @@ def holder(pw: Pathway, r: Reaction, rid: str) -> Optional[Reaction]:
     return next((x for x in pw.reactions if x is not r and x.status != "possible" and not x.summary_of
                  and any(e.db == "KEGG" and e.accession == rid for e in x.evidence) and (_place_ok(r.place, x.place) or _place_ok(x.place, r.place))
                  and all({p.ref for p in a} <= {p.ref for p in b} for a, b in ((r.inputs, x.inputs), (r.outputs, x.outputs)))), None)
-
-
-def other_enzyme(pw: Pathway, r: Reaction, x: Reaction) -> bool:
-    """Both steps have EC numbers, their own or their enzymes', and share none."""
-    a, b = ({*s.ec, *(e for i in s.enzymes if (p := pw.protein(i)) for e in p.ec)} for s in (r, x))
-    return bool(a and b and not a & b)
 
 
 def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:

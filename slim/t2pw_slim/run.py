@@ -326,7 +326,12 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             place_from_uniprot(pw, f)
         timer.run("uniprot place", lambda: _soft(pw, "place from UniProt", uniprot_place))
         from .build.place_infer import infer  # its own stage: route-end guesses, spread and transport sides run when UniProt fails too
-        timer.run("uniprot place", lambda: _soft(pw, "place guess", lambda: infer(pw, guess=True)))
+        from .lookup.reactome import place_from_enzyme
+
+        def place_guess() -> None:  # job 191: the cited record's enzyme last
+            infer(pw, guess=True)
+            place_from_enzyme(pw, f)
+        timer.run("uniprot place", lambda: _soft(pw, "place guess", place_guess))
 
         def rhea() -> None:
             from .lookup.rhea import fill
@@ -356,7 +361,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             timer.run("verify", lambda: _soft(pw, "verify", verify))
         from .build.scope import dash_unconfirmed, mark; timer.run("scope", lambda: _soft(pw, "scope rule", lambda: mark(pw)))  # noqa: E702  job 88: after every stage that adds or raises a step
         timer.run("scope", lambda: _soft(pw, "database confirmation rule", lambda: dash_unconfirmed(pw)))  # job 126
-        from .build.scope import join_neighbours; timer.run("scope", lambda: _soft(pw, "connected steps", lambda: join_neighbours(pw, f) and (uniprot_place(), infer(pw, guess=True))))  # noqa: E702  job 148: last, so the search loop never sees a raised step; the raised ones get a place
+        from .build.scope import join_neighbours; timer.run("scope", lambda: _soft(pw, "connected steps", lambda: join_neighbours(pw, f) and (uniprot_place(), place_guess())))  # noqa: E702  job 148: last, so the search loop never sees a raised step; the raised ones get a place
+        from .build.rejoin import join_repeats; timer.run("late joins", lambda: _soft(pw, "repeated steps", lambda: join_repeats(pw)))  # noqa: E702  job 187: after the last rule that dashes or raises
         for p in pw.check(): pw.note("pathway", "warn", f"Model problem: {p}")  # noqa: E701
         if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports): pw.note("pathway", "warn", NOSTEP)
     except Stop as e:
