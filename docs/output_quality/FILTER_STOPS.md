@@ -20,6 +20,7 @@ The filter never said what it objected to. Scratch folders `C:/t/slimfetch/jNNN/
 | no number | Sonnet and Gemma compared | partway | seven of ten pathways |
 
 If only one is done by hand, the map listing (128 and 151) decides the most missing steps.
+Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in job 201).
 
 ## Stopped at the start
 
@@ -49,6 +50,7 @@ If only one is done by hand, the map listing (128 and 151) decides the most miss
 - Files: `all.json` (the steps), `rall.json` (the answers), `k59.json`, `p60.json` and the scripts in the scratch folder. Branch `slim/fetch-j154`, no change.
 - Got to: all 1,508 dashed steps looked up, some without their KEGG answer. The 59 known steps sorted once, not checked: 21 real gaps, 17 our lookup missed a gene, 14 no EC number, 4 no enzyme, 3 another organism.
 - Left: check that sort, sort the 60 plant steps, then try each way of finding a gene on 30 random steps and label them. No fix was measured.
+- How much it decides (job 201, 2026-12-26): 33 of the 76 real gaps seen in the labelled ends are held by such a step, 19 with no gene, 14 with no EC number to look one up by. It is the largest single group. Job 201 only counted them.
 
 **No number. Sonnet and Gemma compared (2026-12-23).** The filter ended some Sonnet runs and some of the marking.
 - Files: `docs/output_quality/evidence/2026-12-23/MODEL_COMPARISON.md`.
