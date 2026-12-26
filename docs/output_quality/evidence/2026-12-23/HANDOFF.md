@@ -1,10 +1,10 @@
 # Handoff, 2026-12-26
 
-Read `NOW.md` first (its job table is the full record, rows 1 to 82), then this. The handoff of Dec 24 is in git history.
+Read `NOW.md` first (its job table is the full record, rows 1 to 85), then this. The handoff of Dec 24 is in git history.
 
 ## State
 
-- `slim/loop` is pushed. Last code merge: `10db8913` (job 222), 684 unit tests pass on it. No job is open and no agent or run is left going.
+- `slim/loop` is pushed. Last code merge: `10db8913` (job 222), 684 unit tests pass on it. Two jobs are set up and waiting, 226 and 227, below. No agent or run is left going.
 - Weekly usage 19% on day 2 of 7, stop at 90%. Paid tests: up to about $0.15 each is approved; ask above that. Run a batch in two halves and
   read the real cost between: job 224 cost $0.198 on an estimate.
 - Frozen tree with today's code: `C:/t/frz-222m`. `slim/fetch-j218` and `slim/fetch-j225` are not merged and must not be merged as they are.
@@ -43,13 +43,30 @@ the literature" is allowed. Never a made-up step. A percentage always comes with
 - One row took 26 s more, limit 20. The code review was stopped before a verdict, so the branch has had no review.
 - Reading: `JOB225_READING.md`. Brief, report and pictures: `C:/t/slimfetch/j225/`. Branch `slim/fetch-j225`, on this machine only.
 
-## Next, best first
+## Start here: two jobs set up, stopped on 2026-12-26 at 11:19 for the new session
 
-1. Clear pictures: the new test above, or shorter lines in long routes.
-2. In the full drawing, set paper-only dashed steps that join no solid step apart (to one side, or a list under it), by a general rule.
-3. One molecule under two names splits a route (Chl a and chlorophyll a; NABQI and NAPQI).
-4. Small: the 25 steps that differ both ways from their KEGG record are not read; up to 14 enzymes listed on one dashed step (g_21 r12); two boxes with
+Angad asked for both: start the next part, and run papers not used before, from animal to human to plant. Angad also asked for a new session to take
+over. Copies of all files below are in `next/`; the working folders are `C:/t/slimfetch/j226/` and `C:/t/slimfetch/j227/`.
+
+**Job 226, new pathways.** 30 names drawn by a fixed seed before any run, old code (`C:/t/frz-3b8e`) against new (`C:/t/frz-222m`). Marks are in the brief: do not change
+them. Done: a01 on both, $0.008 together, not judged. p01 and h01 were cut off and their folders removed. To carry on, from any folder, each in the background:
+
+    PAR_TOTAL=4 bash C:/t/fast/par2.sh C:/t/slimfetch/j226/half1.txt C:/t/fast/j226/new C:/t/frz-222m 2
+    PAR_TOTAL=4 bash C:/t/fast/par2.sh C:/t/slimfetch/j226/half1.txt C:/t/fast/j226/old C:/t/frz-3b8e 2
+
+Then read the cost and run `half2.txt`. That is slice 1, six rows, within the $0.15 already cleared. All 30 on both versions cost about $0.75. The other session named a cap
+of $1; Angad has not said yes to an amount. Ask, or see if the answer has come. Run the rest only then.
+
+**Job 227, readable long routes.** Brief written, worktree `C:/t/slimfetch/wt227` on branch `slim/fetch-j227`, no code yet. Dispatch a Sonnet coder on `C:/t/slimfetch/j227/JOB.md`,
+then a fresh Opus reviewer and a fresh Opus reader. The main session has looked at the job 225 picture of pb36_18, one of the ten test rows; the coder and the reader must not.
+
+## After those, best first
+
+1. In the full drawing, set paper-only dashed steps that join no solid step apart (to one side, or a list under it), by a general rule. They stay in the drawing.
+2. Small: the 25 steps that differ both ways from their KEGG record are not read; up to 14 enzymes listed on one dashed step (g_21 r12); two boxes with
    one enzyme name (120 steps); a refused key at the last route question marks a finished run "incomplete"; A175, A176, A194.
+
+One molecule under two names was counted and is not worth a build: joining the pairs we can see connects 1 of 237 rows (row 85).
 
 ## Open with Angad
 

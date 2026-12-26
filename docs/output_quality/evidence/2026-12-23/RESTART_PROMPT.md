@@ -12,7 +12,7 @@ person to follow. Not every reaction. Every gap gets a cause, and no step is mad
 Start:
 1. git status, git log -5, and pull slim/loop.
 2. Read docs/output_quality/evidence/2026-12-23/HANDOFF.md, then the job table in NOW.md. Read slim/ERRORS.md by row only.
-3. No job is open. Start from "Next, best first" in HANDOFF.md.
+3. Jobs 226 and 227 are set up and waiting. Carry on from "Start here" in HANDOFF.md.
 4. Jobs a safety filter stopped stay stopped (docs/output_quality/FILTER_STOPS.md).
 
 Then repeat:
