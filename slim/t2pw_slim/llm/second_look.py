@@ -34,9 +34,9 @@ def _name(pw: Pathway, cid: str) -> str:
     return c.name if c else cid
 
 
-def gaps(pw: Pathway) -> tuple[list[str], list[str]]:
-    """(unmade, unused) compound ids, main compounds only, in step order."""
-    steps = [r for r in pw.reactions if r.status != "possible" and r.scope == "core"]
+def gaps(pw: Pathway, all_ends: bool = False) -> tuple[list[str], list[str]]:
+    """(unmade, unused) compound ids, main compounds only, in step order. ``all_ends`` keeps the start and the targets."""
+    steps = [r for r in pw.reactions if r.status != "possible" and r.scope != "neighbour"]
     main = lambda parts: [p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
     made = {x for r in steps for x in main(r.outputs)} | {c for t in pw.transports for c in t.cargo}
     used = {x for r in steps for x in main(r.inputs)} | {c for t in pw.transports for c in t.cargo}
@@ -44,8 +44,8 @@ def gaps(pw: Pathway) -> tuple[list[str], list[str]]:
     for r in steps:
         unmade += [x for x in main(r.inputs) if x not in made and x not in unmade]
         unused += [x for x in main(r.outputs) if x not in used and x not in unused]
-    start = set(main(steps[0].inputs)) if steps else set()
-    ends = target_ids(pw)
+    start = set(main(steps[0].inputs)) if steps and not all_ends else set()
+    ends = set() if all_ends else target_ids(pw)
     return [x for x in unmade if x not in start], [x for x in unused if x not in ends]
 
 

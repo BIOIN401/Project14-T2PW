@@ -65,7 +65,7 @@ def route_scope(pw: Pathway) -> None:
 
     def follow(parts) -> set[str]:  # only a compound with a ChEBI or KEGG id carries the route on (not a FeIV=O intermediate)
         return {x for x in main(parts) if (pw.compound(x).chebi or pw.compound(x).kegg) and uses.get(x, 0) < HUB}
-    need, core = set(goal), {r.id for r in pw.reactions if r.scope == "core" and r.status != "possible"}
+    need, core = set(goal), {r.id for r in pw.reactions if r.scope != "neighbour" and r.status != "possible"}
     changed = True
     while changed:
         changed = False

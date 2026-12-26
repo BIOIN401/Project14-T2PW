@@ -29,14 +29,20 @@ Job 148 (product owner, 2026-12-24): join_neighbours() runs once, after both. A 
 of the organism, is solid when it makes or uses a main compound of a step that has the subject or this pathway's own record. One
 round: a raised step ties no other, and the search loop never sees one. Not raised: against KEGG's arrow or with no arrow to read,
 a compound or a protein's residue on both sides, or a copy of a solid step.
+
+Job 177: in the same call, a step `connect` added to join two compounds (lookup/kegg_link.py) is solid when both compounds are
+main compounds of solid steps and KEGG's arrow agrees with the way it is written. The same three faults keep it dashed.
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 from typing import Any
 
 from ..checks.off_route import _goal, main_compounds
-from ..lookup.kegg_parse import _get
+from ..lookup.http import FetchError
+from ..lookup.kegg_link import JOIN
+from ..lookup.kegg_parse import BATCH, _get
 from ..lookup.kegg_solid import MAP, own_map, unresolved
 from ..lookup.quote_org import step_missed
 from ..lookup.uniprot_path import NOTE as LINE
@@ -143,7 +149,7 @@ def mark(pw: Pathway) -> list[str]:
         uses[p.ref] = uses.get(p.ref, 0) + 1
     mains = {r.id: main_compounds(pw, r, goal, uses) for r in pw.reactions}
     for r in pw.reactions:
-        stated = r.scope == "core" and any(e.kind == "paper" for e in r.evidence)
+        stated = r.scope != "neighbour" and any(e.kind == "paper" for e in r.evidence)
         r.why = (f"it has {pw.compound(min(mains[r.id] & goal)).name}, the pathway's subject" if mains[r.id] & goal else
                  _curated(pw, r, r.id in claims) or ("a paper states it; not marked as another pathway" if stated else ""))
     for r in solid:
@@ -251,9 +257,8 @@ def dash_unconfirmed(pw: Pathway) -> list[str]:
     return dashed
 
 
-def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
-    """Job 148, the rule of the header, with KEGG's arrows and module lines as inputs. The map record is the step's first source
-    (a step a paper called unclear starts with the paper) and no source says "only possible". Returns the raised ids."""
+def _compared(pw: Pathway):
+    """What a dashed step is compared with: the subject, the solid steps, and how one step reads against another."""
     goal, uses = _goal(pw), {}
     solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
     for p in (p for r in solid for p in r.inputs + r.outputs):
@@ -263,6 +268,18 @@ def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
     bare = {c.inchikey[:14]: c.id for c in pw.compounds if c.inchikey and not c.kegg}  # "L,L-x" without a KEGG id is "x"
     key = lambda c: bare.get((pw.compound(c).inchikey or "")[:14]) or pw.compound(c).kegg or c  # noqa: E731
     shape = lambda r: {frozenset(map(key, side)) for side in sides(r)}  # noqa: E731  either direction
+    return goal, solid, main, sides, key, shape
+
+
+def _no_change(pw: Pathway, ins: set, outs: set, key) -> bool:
+    """A compound, or a protein's residue, stands on both sides."""
+    return bool(set(map(key, ins)) & set(map(key, outs))) or all(any(RESIDUE.match(pw.compound(c).name) for c in side) for side in (ins, outs))
+
+
+def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
+    """Job 148, the rule of the header, with KEGG's arrows and module lines as inputs. The map record is the step's first source
+    (a step a paper called unclear starts with the paper) and no source says "only possible". Returns the raised ids."""
+    goal, solid, main, sides, key, shape = _compared(pw)
     belongs = [t for t in solid if not _borrowed(t) and (main(t) & goal or _curated(pw, t, _listed_only(t)))]
     cand = [(r, m[1]) for r in pw.reactions if r.status == "possible" and not r.summary_of and not r.scoped and r.evidence
             and r.evidence[0].db == "KEGG" and " genes for EC " in (note := r.evidence[0].note or "") and (m := MAP.search(note))
@@ -271,8 +288,7 @@ def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
     for r, title in cand:
         ins, outs = sides(r)
         if (not ins or not outs or not _cites(r).keys() & arrow.keys()  # no arrow data: the direction is not checked
-                or set(map(key, ins)) & set(map(key, outs)) or shape(r) in have  # nothing changes, or a copy
-                or all(any(RESIDUE.match(pw.compound(c).name) for c in side) for side in (ins, outs))
+                or _no_change(pw, ins, outs, key) or shape(r) in have  # nothing changes, or a copy
                 or _verdict(pw, r, arrow, _cites(r), lines)[0] == "opposite"):  # against KEGG's arrow
             continue
         for t in belongs:
@@ -288,11 +304,67 @@ def raise_joined(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
     return raised
 
 
+def _joins(pw: Pathway) -> list[tuple]:
+    """The dashed steps of `connect`: (step, its KEGG source, the two compounds it joins)."""
+    added = {d["reaction"]: d for d in pw.run.get("kegg_connect", {}).get("added", [])}
+    out = []
+    for r in pw.reactions:
+        ev = next((e for e in r.evidence if JOIN in (e.note or "")), None)
+        if ev is None or ev.accession not in added or r.status != "possible" or r.scoped or r.summary_of:
+            continue
+        named = {n: c.id for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in (*c.synonyms, c.name)}
+        ends = [named.get(added[ev.accession][x]) for x in ("from", "to")]
+        if all(ends):
+            out.append((r, ev, ends))
+    return out
+
+
+def raise_joins(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
+    """Job 177, the rule of the header. ``lines``: the module lines of the maps KEGG lists the joins' reactions on. The solid
+    steps are read once, so a raised join ties no other. Returns the raised ids."""
+    _, solid, main, sides, key, shape = _compared(pw)
+    held = {key(c) for s in solid for c in main(s)}
+    have, raised = [shape(t) for t in solid], []
+    maps = "".join(f" KEGG map map{m}" for m in lines)  # how _verdict finds a step's module lines: a join names no map
+    for r, ev, ends in _joins(pw):
+        ins, outs = sides(r)
+        pair = lambda side: [p for p in side if p.ref in ends]  # noqa: E731  the arrow must join the two, not one of them and another product
+        seen = dataclasses.replace(r, inputs=pair(r.inputs), outputs=pair(r.outputs), evidence=[dataclasses.replace(ev, note=ev.note + maps)])
+        if (any(key(c) not in held for c in ends) or _no_change(pw, ins, outs, key) or shape(r) in have
+                or _verdict(pw, seen, arrow, _cites(r), lines)[0] != "same"):
+            continue
+        r.why = "it joins two compounds of solid steps, the way KEGG's arrow runs"
+        r.status, r.reversible = "filled", None
+        ev.note = ev.note.replace(JOIN, "; KEGG joins two compounds of solid steps here, the way its arrow runs")
+        pw.note(r.id, "info", f"Solid: {r.why}; the organism has a gene for it.")
+        have.append(shape(r))
+        raised.append(r.id)
+    return raised
+
+
+def _join_drawn(pw: Pathway, f: Any) -> tuple[dict, dict]:
+    """(arrows, module lines) of the maps in the KEGG entries of the joins' reactions; the overview maps do not count."""
+    ids = ["rn:" + ev.accession for _, ev, _ in _joins(pw)]
+    text = "".join(_get(f, "get/" + "+".join(ids[i:i + BATCH])) for i in range(0, len(ids), BATCH))
+    maps = {n for n in re.findall(r"\brn(\d{5})\b", text) if not "01100" <= n < "01400"}
+    arrow: dict = {}
+    for n in sorted(maps):
+        parse_kgml(_get(f, f"get/rn{n}/kgml"), arrow)
+    return {x: v for x, v in arrow.items() if all(kind == "irreversible" for kind, _, _ in v)}, module_lines(f, maps, pw)  # as orient._own
+
+
 def join_neighbours(pw: Pathway, f: Any) -> list[str]:
-    """raise_joined() after the last stage, with what KEGG draws. A map file that cannot be fetched raises before any step is
-    changed; a module that cannot be fetched is left out, with a note."""
+    """raise_joined() and raise_joins() after the last stage, with what KEGG draws. A map file of a map step that cannot be
+    fetched raises before any step is changed; of a join, the joins stay dashed. A module that cannot be fetched is left out,
+    with a note."""
     maps = {n for r in pw.reactions if r.status == "possible" for e in r.evidence for n in MAPNOTE.findall(e.note or "")}
     arrow: dict = {}
     for n in sorted(maps):
         parse_kgml(_get(f, f"get/rn{n}/kgml"), arrow)
-    return raise_joined(pw, arrow, module_lines(f, maps, pw))
+    lines = module_lines(f, maps, pw)
+    try:
+        joins = _join_drawn(pw, f)
+    except FetchError as e:
+        joins = {}, {}
+        pw.note("pathway", "warn", f"Joins: KEGG could not be reached ({e}), so the steps that join two compounds stay possible.")
+    return raise_joined(pw, arrow, lines) + raise_joins(pw, *joins)

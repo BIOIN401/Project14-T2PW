@@ -1,0 +1,38 @@
+hidden by group Counter({'notasked': 54, 'turned': 18, 'called': 13}) labels new Counter({('notasked', 'exit'): 104, ('called', 'exit'): 65, ('called', 'gap'): 49, ('turned', 'exit'): 30, ('notasked', 'same'): 10, ('turned', 'gap'): 7, ('notasked', 'gap'): 6, ('called', 'same'): 6, ('turned', 'same'): 3})
+hidden labels Counter({('notasked', 'exit'): 43, ('turned', 'exit'): 15, ('called', 'gap'): 8, ('notasked', 'gap'): 5, ('called', 'exit'): 5, ('notasked', 'same'): 4, ('notasked', 'unclear'): 1, ('notasked', 'bad'): 1, ('turned', 'gap'): 1, ('turned', 'same'): 1, ('turned', 'bad'): 1})
+
+PRIMARY, labels as they stand
+  right calls, pooled 57 of 133 = 42.9% (95% 35 to 51) | new draw 49 of 120 = 40.8% (95% 32 to 50) | hidden 8 of 13 = 61.5% (95% 36 to 82)
+  gaps found 49.4% (95% 38 to 65); gaps estimated called 83, turned 42, not asked 43; seen in the sample {'called': (49, 120), 'turned': (7, 40), 'notasked': (6, 120)}, hidden {'called': 8, 'turned': 1, 'notasked': 5}
+
+without unclear
+  right calls, pooled 57 of 133 = 42.9% (95% 35 to 51) | new draw 49 of 120 = 40.8% (95% 32 to 50) | hidden 8 of 13 = 61.5% (95% 36 to 82)
+  gaps found 49.4% (95% 38 to 65); gaps estimated called 83, turned 42, not asked 43; seen in the sample {'called': (49, 120), 'turned': (7, 40), 'notasked': (6, 120)}, hidden {'called': 8, 'turned': 1, 'notasked': 5}
+
+without unclear and doubtful
+  right calls, pooled 36 of 72 = 50.0% (95% 39 to 61) | new draw 29 of 63 = 46.0% (95% 34 to 58) | hidden 7 of 9 = 77.8% (95% 45 to 94)
+  gaps found 60.0% (95% 45 to 78); gaps estimated called 92, turned 23, not asked 38; seen in the sample {'called': (29, 63), 'turned': (3, 31), 'notasked': (5, 107)}, hidden {'called': 7, 'turned': 0, 'notasked': 3}
+
+1003 by reader B (exit)
+  right calls, pooled 56 of 133 = 42.1% (95% 34 to 51) | new draw 48 of 120 = 40.0% (95% 32 to 49) | hidden 8 of 13 = 61.5% (95% 36 to 82)
+  gaps found 49.0% (95% 38 to 64); gaps estimated called 82, turned 42, not asked 43; seen in the sample {'called': (48, 120), 'turned': (7, 40), 'notasked': (6, 120)}, hidden {'called': 8, 'turned': 1, 'notasked': 5}
+
+checker's two, 1076 and 1180, as gaps
+  right calls, pooled 58 of 133 = 43.6% (95% 35 to 52) | new draw 50 of 120 = 41.7% (95% 33 to 51) | hidden 8 of 13 = 61.5% (95% 36 to 82)
+  gaps found 48.2% (95% 37 to 63); gaps estimated called 85, turned 48, not asked 43; seen in the sample {'called': (50, 120), 'turned': (8, 40), 'notasked': (6, 120)}, hidden {'called': 8, 'turned': 1, 'notasked': 5}
+
+dev24_123 ends new [('called', '1010', '1-(1-Alkenyl)-sn-glycero-3-phosphoethanolamine', 'exit'), ('turned', '1180', 'O-Alkylglycerone phosphate', 'exit'), ('called', '1238', '2-Acyl-1-(1-alkenyl)-sn-glycero-3-phosphate', 'exit'), ('called', '1035', '1-Alkyl-2-acylglycerophosphoethanolamine', 'exit'), ('called', '1056', 'O-1-Alk-1-enyl-2-acyl-sn-glycero-3-phosphoethanolamine', 'exit'), ('called', '1058', '2-Acyl-1-alkyl-sn-glycero-3-phosphate', 'exit'), ('notasked', '1072', 'phosphatidylcholine', 'exit'), ('called', '1078', '1-Alkyl-2-acetyl-sn-glycerol', 'exit'), ('called', '1123', '1-Alkenyl-2-acylglycerol', 'exit')] hidden []
+
+without dev24_123 (yeast ether lipid)
+  right calls, pooled 57 of 126 = 45.2% (95% 37 to 54) | new draw 49 of 113 = 43.4% (95% 35 to 53) | hidden 8 of 13 = 61.5% (95% 36 to 82)
+  gaps found 50.4% (95% 39 to 65); gaps estimated called 88, turned 43, not asked 43; seen in the sample {'called': (49, 113), 'turned': (7, 39), 'notasked': (6, 119)}, hidden {'called': 8, 'turned': 1, 'notasked': 5}
+
+groups of the checker's points {'1076': 'called', '1180': 'turned', '1057': 'called', '1092': 'turned', '1245': 'turned', '1255': 'turned', '1190': 'called', '1251': 'called', '1003': 'called'}
+wrong calls 76 Counter({('exit', 'other pathway'): 34, ('exit', 'start'): 22, ('exit', 'end'): 10, ('same', 'name'): 5, ('exit', 'carrier'): 3, ('same', 'backwards'): 1, ('exit', 'byproduct'): 1})
+  wrong marked doubtful 40 by pathway [('dev24_123', 7), ('dev24_122', 4), ('dev24_116', 3), ('dev24_108', 3), ('dev24_107', 3), ('dev24_109', 2)]
+open 44 of 98 = 44.9% (95% 35 to 55)
+plant 13 of 35 = 37.1% (95% 23 to 54)
+missed gaps 19 Counter({('notasked', 'nowhere'): 8, ('turned', 'dashed'): 5, ('turned', 'nowhere'): 3, ('notasked', 'dashed'): 3})
+votes for gap 1 1 of 2 = 50.0% (95% 9 to 91)
+votes for gap 2 2 of 9 = 22.2% (95% 6 to 55)
+votes for gap 3 54 of 122 = 44.3% (95% 36 to 53)

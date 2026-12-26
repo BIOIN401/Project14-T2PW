@@ -4,7 +4,8 @@ The paper can name both compounds and give no step between them (DAHP and 3-dehy
 and coproporphyrinogen III in heme). For every pair of our main compounds with a KEGG id, a KEGG reaction joins them when
 one of its RCLASS lines (KEGG's main-pair field) lists the pair, so cofactor links stay out. It is added when no step of ours
 already goes from one to the other (one step, or a chain of our steps: a KEGG step that sums up our chain is no gap), and the organism has a gene for one of its EC numbers. The step is `possible`, in KEGG's written
-direction (job 58: a join is right about one time in six in the saved runs, so kegg_solid.py never makes it solid). At most CAP steps are added per run. Nothing of ours is changed.
+direction (job 58: kegg_solid.py never makes it solid; build/scope.py does when both compounds are on solid steps and KEGG's
+arrow agrees, job 177). At most CAP steps are added per run. Nothing of ours is changed.
 Everything is fetched before the first step is added, so a FetchError leaves the pathway as it was.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
 
 CAP = 10
+JOIN = "; a step that only joins two compounds of the pathway is only possible, in KEGG's written direction"  # build/scope.py reads it
 PAIR = re.compile(r"\b([CG]\d{5})_([CG]\d{5})\b")
 CPD = re.compile(r"C\d{5}")
 
@@ -181,7 +183,7 @@ def _add(pw: Pathway, plan: dict) -> dict:
         a, b = p["pair"]
         gl = ", ".join(f"{code}:{g}" for x in p["ecs"] for g in p["genes"][x])
         why = (f"KEGG {p['rid']} (EC {' '.join(p['ecs'])}, {gl}) joins {p['a']} and {p['b']}, which the pathway already has")
-        why += "; a step that only joins two compounds of the pathway is only possible, in KEGG's written direction"
+        why += JOIN
         ev = Evidence(kind="db", db="KEGG", accession=p["rid"], note=why)
         one = lambda x: p["genes"][x][0] if len(p["genes"][x]) == 1 and not p["genes"][x][0].isdigit() else None  # noqa: E731
         have = lambda x: next((q for q in pw.proteins if x in q.ec), None)  # noqa: E731  as rhea_ec.fill_enzymes does

@@ -13,6 +13,9 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
 A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
+Job 187, at the end of the run (``join_repeats``): a solid step that is another solid step once more joins it, so one reaction is not solid twice. Two charge
+forms of one molecule (InChIKey without the last letter) count as one. The places must fit, the enzymes must not differ by EC, and the main
+molecules are the same on each side, or one database record is on both and all of the step's molecules are in the fuller one.
 Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept element. Compounds: ``join_unmarked``.
 """
 from __future__ import annotations
@@ -32,7 +35,7 @@ from .merge import GREEK, followed, name_key, rivals
 INSIDE = {"mitochondrial_inner_membrane": "mitochondrion", "mitochondrial_intermembrane_space": "mitochondrion",
           "chloroplast_stroma": "plastid", "chloroplast_outer_membrane": "plastid", "chloroplast_inner_membrane": "plastid",
           "chloroplast_envelope": "plastid", "plastid_envelope": "plastid", "thylakoid": "plastid",
-          "er_membrane": "endoplasmic_reticulum"}
+          "er_membrane": "endoplasmic_reticulum", "golgi_membrane": "golgi", "lysosomal_lumen": "lysosome"}
 
 
 def _place_ok(short, full) -> bool:
@@ -95,8 +98,8 @@ def _absorb(pw: Pathway, keep, drop) -> None:
     rank = {"stated": 0, "filled": 1, "possible": 2}
     if rank[drop.status] < rank[keep.status]:
         keep.status = drop.status
-    if drop.scope == "core":
-        keep.scope = "core"
+    if drop.scope == "core" or not keep.scope:
+        keep.scope = drop.scope
     for g in pw.regulations:
         if g.target == drop.id:
             g.target = keep.id
@@ -140,6 +143,106 @@ def _joins(pw: Pathway, late: bool = False) -> list[tuple]:
         if len(fuller) == 1 and not apart(fuller[0], a):
             return [(fuller[0], a, "its molecules are all in the fuller step and it names no enzyme of its own")]
     return []
+
+
+def _ecs(pw: Pathway, r) -> set[str]:
+    return {*r.ec, *(e for i in r.enzymes if (p := pw.protein(i)) for e in p.ec)}
+
+
+def other_enzyme(pw: Pathway, r, x) -> bool:
+    """Both steps have EC numbers, their own or their enzymes', and share none."""
+    a, b = _ecs(pw, r), _ecs(pw, x)
+    return bool(a and b and not a & b)
+
+
+def _mol(pw: Pathway, ref: str) -> str:
+    """The molecule behind a participant: acid and base forms share the InChIKey up to its last letter."""
+    k = (c.inchikey or "") if (c := pw.compound(ref)) is not None else ""
+    return k[:25] if len(k) == 27 else ref
+
+
+def _forms(pw: Pathway, keep, drop) -> set[tuple[str, str]]:
+    """(``drop``'s compound, ``keep``'s) for each molecule the two steps write as two compounds."""
+    mine = {_mol(pw, p.ref): p.ref for p in keep.inputs + keep.outputs}
+    return {(p.ref, mine[m]) for p in drop.inputs + drop.outputs if (m := _mol(pw, p.ref)) in mine and mine[m] != p.ref}
+
+
+def _two(pw: Pathway, x: str, y: str) -> bool:
+    """Two KEGG ids are two molecules, whatever the InChIKeys say (cellulose and callose share one)."""
+    a, b = pw.compound(x), pw.compound(y)
+    return bool(a.kegg and b.kegg and a.kegg != b.kegg)
+
+
+def _both_sides(pw: Pathway, r) -> bool:
+    """A step with a molecule on both sides is no reading of one reaction, so nothing joins it or is joined to it."""
+    return any((c := pw.compound(i)) is None or family(c.name, kegg=c.kegg) not in ("h2o", "h+")
+               for i in {p.ref for p in r.inputs} & {p.ref for p in r.outputs})
+
+
+def _records(r, db: str) -> set[str]:
+    return {e.accession for e in r.evidence if e.kind == "db" and e.db == db} | ({r.rhea} if db == "Rhea" and r.rhea else set())
+
+
+def _again(pw: Pathway, a, b) -> str:
+    """Why solid step ``a`` is step ``b`` once more, else "". Never two steps with different records of one database, different places,
+    NAD against NADP, an enzyme whose EC numbers the other step's do not include, two KEGG molecules, or a molecule on both sides."""
+    pair = lambda r: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))  # noqa: E731
+                      and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")}
+    records = {db: (_records(a, db), _records(b, db)) for db in ("KEGG", "Rhea")}
+    foreign = lambda x, y: bool(_ecs(pw, y)) and any((p := pw.protein(i)) and p.ec and not set(p.ec) & _ecs(pw, y) for i in x.enzymes)  # noqa: E731
+    if (any(x and y and not x & y for x, y in records.values()) or pair(a) and pair(b) and pair(a) != pair(b)
+            or not (_place_ok(a.place, b.place) or _place_ok(b.place, a.place)) or other_enzyme(pw, a, b) or foreign(a, b) or foreign(b, a)
+            or _both_sides(pw, a) or _both_sides(pw, b) or any(_two(pw, x, y) for x, y in _forms(pw, a, b))):
+        return ""
+
+    def sides(r, main: bool) -> list[frozenset]:  # a side of side molecules alone is read whole, but water and H+ tell no two reactions apart
+        out = []
+        for parts in (r.inputs, r.outputs):
+            every = [p.ref for p in parts]
+            own = [i for i in every if (c := pw.compound(i)) is not None and not c.side]
+            if not (main and own):
+                own = [i for i in every if not ((c := pw.compound(i)) and family(c.name, kegg=c.kegg) in ("h2o", "h+"))]
+            out.append(frozenset(_mol(pw, i) for i in own))
+        return out
+
+    main = sides(a, True)
+    if all(main) and main == sides(b, True):
+        return "the same main molecules on each side"
+    if (any(x & y for x, y in records.values()) and all(len(y) < 2 for _, y in records.values())  # a step of two records is a lumped one
+            and all(x and x <= y for x, y in zip(sides(a, False), sides(b, False)))):
+        return "one database record, and its molecules are all in the fuller step"
+    return ""
+
+
+def join_repeats(pw: Pathway) -> None:
+    """Job 187: join every solid step that repeats another, after the last rule that dashes or raises a step: the scope rules count how many
+    solid steps use a compound, so joining earlier changed what else stayed solid. A step with no place that could be a step of two places
+    joins neither."""
+    done: list[dict] = []
+    while True:
+        solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
+        hits = {r.id: [(x, why) for x in solid if x is not r and (why := _again(pw, r, x))] for r in solid}
+        torn = {r.id for r in solid if r.place is None and len({x.place for x, _ in hits[r.id]}) > 1}
+        for drop in reversed(solid):  # the later copy joins the earlier one
+            found = [(x, why) for x, why in hits[drop.id] if x.id not in torn]
+            if drop.id in torn or not found:
+                continue
+            keep, why = found[0]
+            forms = _forms(pw, keep, drop)
+            if any({a, b} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions for a, b in forms):
+                continue  # a step converts one form into the other, so they stay two
+            break
+        else:
+            pw.run["rejoined"] = pw.run.get("rejoined", []) + done
+            return
+        for a, b in forms:
+            _one_compound(pw, pw.compound(a), pw.compound(b))
+        done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": why})
+        pw.note(keep.id, "info", f"{drop.id} was joined into this step, one reaction is one step: {why}.")
+        said = (keep.place, False, keep.place_from) if keep.place and not keep.place_inferred and drop.place_inferred and (drop.place_from or "the steps").startswith("the ") else None
+        _absorb(pw, keep, drop)
+        if said:  # a neighbour guess, even an inner one, never overrides a stated place; a database's inner place does, as in _absorb
+            keep.place, keep.place_inferred, keep.place_from = said
 
 
 def merge_steps(pw: Pathway, late: bool = False) -> list[dict]:
