@@ -219,17 +219,18 @@ def fill(pw: Pathway, f: Any) -> list[str]:
 
 
 def record(pw: Pathway, f: Any) -> None:
-    """Job 190: on each step with no place, what each enzyme entry records (the same entries and GO rule as fill()).
-    A lookup that fails, or a cut EC answer, costs its own entries only."""
+    """Job 190: on each solid step with no place, what each enzyme entry records (the same entries and GO rule as fill()).
+    A lookup that fails, or a cut EC answer, costs its own entries only, and a failure is noted on the step."""
     def ask(call: Any, *args: Any) -> Any:
         try:
             return call(f, *args)
-        except FetchError:
+        except FetchError as e:
+            pw.note(r.id, "info", f"UniProt did not answer, so the recorded places of this step may be incomplete: {e}")
             return None
 
     for r in pw.reactions:
         r.recorded_places = []
-        if r.place or r.summary_of:
+        if r.place or r.summary_of or r.status == "possible":
             continue
         rows: dict[str, tuple[str, str, list[str]]] = {}  # accession -> (protein id or "" for an EC entry, source, values)
         if ids := {p.uniprot: e for e in r.enzymes if (p := pw.protein(e)) and p.uniprot}:

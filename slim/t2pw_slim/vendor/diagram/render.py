@@ -619,35 +619,19 @@ def _tbasis(t):
     return "not_stated" if "not_stated" in b else "pathway" if "pathway" in b else ""
 
 
-REC_MAX = 6  # places written on a step; the hover text holds the whole list
-REC_W = 230
+REC_W = 190  # px of the "recorded in" badge: it names every place or, when they do not all fit, none, so no place looks chosen
 
 
 def recorded_note(j):
-    """slim job 190: "recorded in" lines under a step with no place, and the whole list for its hover text."""
-    rows = {}
-    for name, src in getattr(j, "recorded", []):
-        row = rows.setdefault(name.casefold(), [name, src])
-        if src == "UniProt":
-            row[1] = src
+    """slim job 190: a step with no place says in its place badge where its enzymes are recorded; the hover text holds every place and its source."""
+    rows = {n.casefold(): (n, s) for n, s in sorted(getattr(j, "recorded", []), key=lambda x: x[1] == "UniProt")}  # UniProt wins over GO
     if not rows:
         return
-    def text(some):
-        return "; ".join(", ".join(n for n, s in some if s == src) + f" ({src})" for src in ("UniProt", "GO") if any(s == src for _, s in some))
-    every = sorted(rows.values(), key=lambda row: row[1] != "UniProt")
-    more = len(every) - REC_MAX
-    head = "recorded in, none chosen: "
-    j.recnote = wrap(head + text(every[:REC_MAX]) + (f"; and {more} more (see hover)" if more > 0 else ""), REC_W, 40, True)[0]
-    j.tip += " | " + head + text(every)
-
-
-def captions(n):
-    """The (text, class) badges stacked under a step's junction."""
-    pb = getattr(n, "pbnote", "")
-    if pb == "place: not stated" and getattr(n, "recnote", ()):
-        pb = ""  # "recorded in, none chosen" says it
-    return [(t, c) for t, c in [(n.merge_note, " merged"), (n.note, ""), (pb, " pbnote")]
-            + [(t, " recnote") for t in getattr(n, "recnote", ())] if t]
+    every = sorted(rows.values(), key=lambda x: x[1] != "UniProt")
+    said = "recorded in: " + ", ".join(n for n, _ in every)
+    j.pbnote = said if tw(said, True) <= REC_W else f"recorded in {len(every)} places"
+    by = [(src, [n for n, s in every if s == src]) for src in ("UniProt", "GO")]
+    j.tip += " | recorded in, none chosen: " + "; ".join(f"{', '.join(ns)} ({src})" for src, ns in by if ns)
 
 
 def decorate(m, ir, ent):
@@ -1129,16 +1113,6 @@ def row_height(nodes):
     """Row pitch: the tallest node plus a gap; wider when side stubs hang half a row off their steps, so their legs have room."""
     nodes = list(nodes)
     return max(n.h for n in nodes) + ROWGAP + (8 if any(getattr(n, "slots", None) for n in nodes) else 0)
-
-
-def row_room(nodes, rowh):
-    """slim job 190: (offset(row), total) of the height the "recorded in" lists add under their own rows. A side stub sits
-    half a row off its step, so one below a list moves down with it."""
-    extra = {}
-    for n in nodes:
-        if getattr(n, "recnote", ()):
-            extra[n.row] = max(extra.get(n.row, 0), n.h / 2 + 25 + 15 * len(captions(n)) - rowh / 2)
-    return (lambda row: sum(e for r, e in extra.items() if r < row)), sum(extra.values())
 
 
 class Region:
@@ -1641,8 +1615,7 @@ def finish_region(reg, rowh, pad_top, pad_bot):
     rows = [n.row for n in reg.nodes]
     reg.minrow = min(rows) if rows else 0
     reg.nrows = (max(rows) - reg.minrow + 1) if rows else 1
-    reg.room, reg.extra = row_room(reg.nodes, rowh)
-    reg.h = reg.nrows * rowh + reg.extra + pad_top + pad_bot
+    reg.h = reg.nrows * rowh + pad_top + pad_bot
     return reg.h
 
 
@@ -1774,7 +1747,7 @@ def layout_bands(m, tiers=1, order="flow"):
                 L.h = max(L.h, (70 if L.kind != "iface" else 56) if not multi else 40, 16 * len(L.text) + top + bot)
                 L.x, L.y, L.w = 0, y, W
                 for n in L.nodes:
-                    n.y = L.y + (L.h - L.nrows * rowh - L.extra) / 2 + (n.row - L.minrow + 0.5) * rowh + L.room(n.row)
+                    n.y = L.y + (L.h - L.nrows * rowh) / 2 + (n.row - L.minrow + 0.5) * rowh
                 y += L.h
             b["h"] = y - b["y"]
             m.bands.append(b)
@@ -1981,7 +1954,7 @@ def layout_cell(m):
         r.h = max(r.h, 70)
         r.y = y
         for n in r.nodes:
-            n.y = r.y + (r.h - r.nrows * rowh - r.extra) / 2 + (n.row - r.minrow + 0.5) * rowh + r.room(n.row)
+            n.y = r.y + (r.h - r.nrows * rowh) / 2 + (n.row - r.minrow + 0.5) * rowh
         y += r.h + 6
     y_cells = y + 26
     # horizontal arrangement of cells
@@ -2009,7 +1982,7 @@ def layout_cell(m):
             r.x, r.w = xcur, cw
             r.y = yy
             for n in r.nodes:
-                n.y = r.y + (r.h - r.nrows * rowh - r.extra) / 2 + (n.row - r.minrow + 0.5) * rowh + r.room(n.row)
+                n.y = r.y + (r.h - r.nrows * rowh) / 2 + (n.row - r.minrow + 0.5) * rowh
             yy += r.h
         if orgs:
             oy = yy + 22
@@ -2025,7 +1998,7 @@ def layout_cell(m):
                 o.x, o.w, o.y = xo, wv, oy
                 o.h = oh
                 for n in o.nodes:
-                    n.y = o.y + 22 + (o.h - 22 - 18 - o.nrows * rowh - o.extra) / 2 + (n.row - o.minrow + 0.5) * rowh + o.room(n.row)
+                    n.y = o.y + 22 + (o.h - 22 - 18 - o.nrows * rowh) / 2 + (n.row - o.minrow + 0.5) * rowh
                 xo += wv + 24
             yy = oy + oh + 22
         cell_boxes.append(dict(x=xcur, y=y_cells, w=cw, h=yy - y_cells + 8, name=info["name"]))
@@ -2102,12 +2075,11 @@ def layout_spine(m, tiers=1):
             continue
         y += TIERGAP if spine_rows else 0
         lo, hi = min(min(n.row for n in ns), 0), max(max(n.row for n in ns), 0)
-        room, extra = row_room(ns, rowh)
         for n in ns:
-            n.y = y + (n.row - lo + 0.5) * rowh + room(n.row)
+            n.y = y + (n.row - lo + 0.5) * rowh
         if any(j in ns for j in chain):
-            spine_rows.append(y + (0 - lo + 0.5) * rowh + room(0))
-        y += (hi - lo + 1) * rowh + extra
+            spine_rows.append(y + (0 - lo + 0.5) * rowh)
+        y += (hi - lo + 1) * rowh
     W = 100 + span + 70
     H = y + 30
     m.regions = []
@@ -2685,9 +2657,10 @@ def caption_boxes(nodes):
             continue
         cdx, cdy = getattr(n, "capo", (0, 0))  # OQ-76: where place_captions moved the stack
         py = n.y + n.h / 2 + 1 + cdy
-        for bt, _ in captions(n):
-            out.append((n.x - n.w / 2 + cdx, py, n.x - n.w / 2 + cdx + tw(bt, True) + 10, py + 14))
-            py += 15
+        for bt in (n.merge_note, n.note, getattr(n, "pbnote", "")):
+            if bt:
+                out.append((n.x - n.w / 2 + cdx, py, n.x - n.w / 2 + cdx + tw(bt, True) + 10, py + 14))
+                py += 15
         cross = getattr(n, "cross", "")
         if cross:
             cw = tw(cross, True) / 2 + 3
@@ -2718,7 +2691,7 @@ def place_captions(nodes, edges, W):
              for e in edges if e.pts and len(e.pts) > 1 for a, b in zip(e.pts[:-1], e.pts[1:])]
     placed = []
     for n in nodes:
-        texts = [t for t, _ in captions(n)] if getattr(n, "kind", "") == "junction" else []
+        texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), getattr(n, "pbnote", "")) if t]
         cross = getattr(n, "cross", "")  # the spine crossing caption ("a -> b") belongs to the stack and moves with it
         if getattr(n, "kind", "") != "junction" or not (texts or cross):
             continue
@@ -2737,15 +2710,15 @@ def place_captions(nodes, edges, W):
         def covered(dx, dy):
             rs = rects(dx, dy)
             off = 1000.0 if any(r[0] < 0 or r[2] > W or r[1] < 0 for r in rs) else 0.0
-            if getattr(n, "recnote", ()):  # slim job 190: a tall stack crosses a line before it covers a box
+            if getattr(n, "recorded", ()):  # slim job 190: a longer badge crosses a line before it covers a box
                 off += 1e6 * sum(max(0.0, ov(r, boxes) - 30) + ov(r, placed) for r in rs)
             return sum(ov(r, hz) + ov(r, placed) + max(0.0, ov(r, boxes) - 30) for r in rs) * 10 + sum(ov(r, foreign) for r in rs) * 25 + off
 
         best = (0.0, 0, 0)
         if covered(0, 0) > 0:  # the usual spot is clear of everything: nothing moves
             best = (covered(0, 0), 0, 0)
-            for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)) + ((-60, 60, -90, 90, -150, 150) if getattr(n, "recnote", ()) else ()):
-                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18), -(n.h + sh + 26)) if getattr(n, "recnote", ()) else (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
+            for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)) + ((-60, 60, -90, 90) if getattr(n, "recorded", ()) else ()):
+                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
                     sc = covered(dx, dy) + 0.01 * (abs(dx) + abs(dy))
                     if sc < best[0]:
                         best = (sc, dx, dy)
@@ -3463,10 +3436,11 @@ def node_svg(n, style, m=None):
         if getattr(n, "nocomp", False):  # OQ-60: honest gap: no database reaction completed this step
             s += (f'<g class="nocomp"><circle cx="{x + w / 2:.1f}" cy="{y - h / 2:.1f}" r="5"/>'
                   f'<path d="M{x + w / 2 - 3:.1f},{y - h / 2:.1f} L{x + w / 2 + 3:.1f},{y - h / 2:.1f}"/></g>')
-        for bt, bc in captions(n):
-            s += f'<g class="badge{bc}"><rect x="{x - w / 2 + cdx:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
-                 f'<text x="{x - w / 2 + cdx + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
-            py += 15
+        for bt, bc in ((n.merge_note, " merged"), (n.note, ""), (pbn, " pbnote")):
+            if bt:
+                s += f'<g class="badge{bc}"><rect x="{x - w / 2 + cdx:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
+                     f'<text x="{x - w / 2 + cdx + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
+                py += 15
         cross = getattr(n, "cross", "")
         if cross:
             s += f'<text class="xcap" x="{x + cdx:.1f}" y="{py + 9:.1f}" text-anchor="middle">{escape(cross)}</text>'
@@ -3690,8 +3664,6 @@ def _sym(kind, x, y):
         return f'<g class="cpill {kind}"><rect x="{x + 3}" y="{y - 7}" width="26" height="14" rx="7"/><text x="{x + 16}" y="{y + 3.5}" text-anchor="middle">{t}</text></g>'
     if kind == "pb":
         return f'<g class="badge pbnote"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">place</text></g>'
-    if kind == "rec":
-        return f'<g class="badge recnote"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">in</text></g>'
     cls, mk, extra = {
         "flow": ("e prod", "arr", ""), "cat": ("e cat", "cat", ""), "act": ("e act", "act", ""), "inh": ("e inh", "inh", ""),
         "poss": ("e prod", "arr", ' stroke-dasharray="6 4"'), "assoc": ("e assoc", "dot", ""), "dir": ("e assoc dir", "arrd", ""), "wh": ("e assoc wh", "", ""),
@@ -3803,8 +3775,8 @@ def legend_plan(m, lay):
         items.append(("alt", "or = alternative enzymes, either one"))
     if any(getattr(n, "pbnote", "") for n in m.nodes.values() if n.kind == "junction"):
         items.append(("pb", "place: the paper does not say where the step happens"))
-    if any(getattr(n, "recnote", ()) for n in m.nodes.values() if n.kind == "junction"):
-        items.append(("rec", "recorded in = places the databases give for the step's enzymes; none was chosen"))
+    if any(getattr(n, "recorded", ()) for n in m.nodes.values() if n.kind == "junction"):
+        items.append(("pb", "recorded in: places the databases give for the step's enzymes, none chosen; the hover text names them"))
     rows, x, y, row_h = [], 16, 0, LEG_ROW
     pos = []
     for k, label in items:
