@@ -14,7 +14,8 @@ def test_pathway_with_no_solid_step_still_gets_every_output(tmp_path):  # job 49
     for s in pw.reactions + pw.transports:
         s.status = "possible"
     assert write_sbml(pw, tmp_path / "p.sbml") == []
-    assert libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel().getNumReactions() == 0
+    doc = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml"))  # kept: the model dies with its document
+    assert doc.getModel().getNumReactions() == 0
     assert drawing.draw(pw, tmp_path) == []
     assert (tmp_path / "pathway.svg").exists()
     c = summary(pw, "ok", "done", "finished", {})["counts"]
