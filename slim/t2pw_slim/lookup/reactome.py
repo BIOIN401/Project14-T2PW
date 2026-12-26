@@ -122,10 +122,7 @@ def _entity(f: Any, base: str, x: Any) -> dict:
 
 def two_molecules(a: str, b: str, record: Any) -> bool:
     """Two structures: neither a class (R group), neither the other's ChEBI acid, base or tautomer. A record not read is no proof."""
-    try:
-        x, y = record(a), record(b)
-    except FetchError:
-        return False
+    x, y = record(a), record(b)
     return bool(x and y) and x["id"] != y["id"] and not (x["is_r_group"] or y["is_r_group"]) and y["id"] not in C.family_near(
         {z["id"]: {r["id"] for r in z["relations"] if r["type"] in S.CHEBI_FAMILY_RELATIONS} for z in (x, y)}, x["id"])
 
@@ -182,7 +179,17 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
     left = [f"{i} (a {t} event)" for i, t in events.items() if t not in TURNS] + [f"{i} (past the first {MAX_STEPS})" for i in plain[MAX_STEPS:]]
     rows = []
     get = lambda x: _get(f, base, x)  # noqa: E731
-    record = lambda c: S.chebi_compound(f, c)  # noqa: E731
+    unread: set[str] = set()  # ChEBI ids that could not be read: not asked again
+
+    def record(c: str) -> Optional[dict]:
+        if c not in unread:
+            try:
+                return S.chebi_compound(f, c)
+            except FetchError as e:
+                unread.add(c)
+                pw.note("pathway", "warn", f"{site} frame: ChEBI could not be read ({e}), so a step whose molecules could not be "
+                        "told apart or counted is only possible.") if len(unread) == 1 else None
+        return None
     for rid in [i for i, t in events.items() if t in TURNS and i not in over]:
         r = _get(f, base, rid)
         ins, outs = ([_entity(f, base, x) for x in r.get(k) or []] for k in ("input", "output"))
@@ -193,7 +200,12 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef, cats, why))
     rows.sort(key=lambda row: bool(row[-1]))  # a record with no doubt is taken first, so it is not held back by one that has
     ents = [e for _, _, i, o, *_ in rows for e in list(i.values()) + list(o.values())]
+    listed = [(e["chebi"], {name_key(n) for n in [e["name"], *e["syns"]]}) for e in ents if e["chebi"]]  # before they are cut
     own_names(ents, [(c.name, c.synonyms) for c in pw.compounds], record)
+    bad = set().union(*(keys for c, keys in listed if c in unread))
+    shaky = unread | {c for c, keys in listed if keys & bad}  # an entry sharing a name with an unread one may be joined to it
+    rows = [(*row, why or ("ChEBI was not read for one of its molecules" if any(e["chebi"] in shaky for e in [*i.values(), *o.values()])
+                           else "")) for *row, why in rows for i, o in [(row[2], row[3])]]
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
     joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
     m = Merger(pw, joins)

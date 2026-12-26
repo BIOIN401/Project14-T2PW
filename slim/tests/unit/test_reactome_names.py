@@ -1,5 +1,4 @@
 """A105: a Reactome entry is not joined to another molecule's compound through its list of names."""
-from t2pw_slim.lookup.http import FetchError
 from t2pw_slim.lookup.reactome import own_names, two_molecules
 
 
@@ -53,9 +52,7 @@ def test_two_molecules_are_two_structures():
 
 
 def test_a_record_that_cannot_be_read_splits_nothing():
-    def down(chebi):
-        raise FetchError("down")
-    assert not two_molecules("1", "2", down)
+    assert not two_molecules("1", "2", lambda chebi: None)
 
 
 def test_a_name_two_molecules_list_is_neithers():
