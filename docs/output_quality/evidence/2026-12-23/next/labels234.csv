@@ -1,0 +1,47 @@
+step,label,record,reason
+s1,right,Rhea 24292; UniProt Q8N159,Human NAGS; UniProt places it in arginine biosynthesis and it activates CPS1
+s2,other-loose,Rhea 21208; UniProt P0AGB0,SerB serine biosynthesis; shares nothing with the listed alanine steps
+s3,wrong,Rhea 25249; UniProt P00893; PMID 2675968,Runs only from pyruvate to acetolactate; written backwards; belongs to valine biosynthesis
+s4,repeat,Rhea 16185; UniProt P48448,Generic form of listed acetaldehyde + NAD+ + H2O -> acetate
+s5,other-joined,Rhea 15421; UniProt Q9UKU0,Fatty acid activation; shares fatty acid with the listed triacylglycerol lipase step
+s6,other-joined,Rhea 25290; UniProt P00330,Ethanol fermentation; shares acetaldehyde with the listed acetaldehyde dehydrogenase steps
+s7,right,Rhea 18321; PMID 20065117,Melon CmBCAT1 leucine transamination is the first step towards the aroma aldehyde
+s8,other-joined,Rhea 21432; UniProt P93819,Malate dehydrogenase; shares oxaloacetate with the listed aspartate aminotransferase step
+s9,other-loose,Rhea 19889; UniProt A0A498J4G9,UDP-glucose synthesis; shares only G1P with s11; EC should be 2.7.7.9
+s10,right,Rhea 11816; PMID 18242768; UniProt P28475,Apple PGI links fructose 6-P and glucose 6-P; the sorbitol 6-P precursor
+s11,other-joined,Rhea 23536; UniProt A0A498JM54,Phosphoglucomutase leads to sucrose or starch; shares glucose 6-phosphate with hexokinase step
+s12,right,Rhea 31507; UniProt O80448,PDX1.1 de novo vitamin B6 synthesis; Rhea has 3 H2O not 1
+s13,other-joined,Rhea 14657; UniProt Q9C998,Pentose phosphate pathway; shares ribose 5-phosphate with s12
+s14,right,Rhea 25249; UniProt P17597,Acetolactate is the diacetyl precursor; needs 2 pyruvate; no plant diacetyl record read
+s15,other-loose,Rhea 34331; UniProt Q8VZ59,Auxin synthesis; shares neither indolepyruvate nor IAA with any listed step
+s16,wrong,Rhea 18017; PMID 22025724,Arabidopsis YUC converts IPA directly to IAA; no Arabidopsis decarboxylase found in UniProt
+s17,other-loose,Rhea 36095; UniProt Q84UB5,Methyl salicylate synthesis; salicylate is in no listed step
+s18,other-loose,Rhea 17029; UniProt Q94AP0,Ureide degradation; allantoin and allantoate are in no listed step
+s19,other-loose,Rhea 27485; UniProt O49434,Ureide degradation; shares allantoate only with s18
+s20,unclear,Rhea 23688; UniProt F4JJ36; PMID 16845529,No Arabidopsis activity record; enzyme not detected in potato
+s21,right,Rhea 32219; UniProt Q38933,Lycopene beta cyclase half step towards beta-carotene the retinal precursor
+s22,right,Rhea 32239; UniProt Q38933,Second lycopene beta cyclase half step; makes beta-carotene
+s23,right,Rhea 30971; UniProt Q9M9Y8,CRTISO makes all-trans-lycopene on the route to beta-carotene
+s24,right,Rhea 30955; UniProt Q38893,ZDS1 on the route to beta-carotene; Rhea has 2 quinones
+s25,wrong,Rhea 14665; PMID 24130159,Arabidopsis uses guanosine deaminase instead of guanine deaminase; no Arabidopsis enzyme in UniProt
+s26,right,Rhea 29367; UniProt F4ITW1; PMID 27208239,CMP to cytidine then uridine by cytidine deaminase; nucleotidase evidence is only predicted
+s27,other-joined,Rhea 24674; UniProt Q9FKS0,CTP salvage kinase running away from uridine; shares cytidine and CMP with s26
+s28,other-loose,Rhea 20696; UniProt P24704,Superoxide dismutase; shares only superoxide and peroxide which are side molecules
+s29,other-joined,Rhea 17029; UniProt Q94AP0,Urate breakdown after the product; shares allantoate with the listed allantoicase step
+s30,wrong,Rhea 14665; PMID 24130159,Arabidopsis uses guanosine deaminase instead of guanine deaminase; no Arabidopsis enzyme in UniProt
+s31,unclear,Rhea 13233; PMID 16845529,No Arabidopsis enzyme record found; activity not detected in potato
+s32,repeat,Rhea 14089; UniProt Q9LR30,Same as listed Glu + glyoxylate -> Gly + 2-Oxoglutarate with amino donor missing
+s33,other-joined,Rhea 15213; UniProt P36957,TCA cycle succinyl step; shares only E2 dihydrolipoyllysine with the listed glutaryl step
+s34,other-joined,Rhea 21208; UniProt P0AGB0,Serine biosynthesis; its serine product feeds the listed enterobactin step
+s35,other-joined,Rhea 11672; UniProt P05041,Folate branch; shares chorismate with the listed steps
+s36,other-loose,Rhea 16201; UniProt P28305,Folate branch; links only through s35 and by-product pyruvate
+s37,repeat,Rhea 23328; UniProt Q9LRR7,Generic form of the listed 9'-cis-neoxanthin and 9-cis-violaxanthin cleavage steps
+s38,other-joined,Rhea 12837; UniProt P35790,Phosphatidylcholine synthesis; shares choline with the listed choline dehydrogenase step
+s39,other-joined,Rhea 18821; UniProt P28329,Acetylcholine synthesis; shares choline with the listed choline dehydrogenase step
+s40,other-joined,Rhea 17561; UniProt P22303,Acetylcholine breakdown; shares choline with the listed choline dehydrogenase step
+s41,other-joined,Rhea 21964; UniProt P06276,Butyrylcholinesterase; shares choline with the listed choline dehydrogenase step
+s42,other-loose,Rhea 23820; UniProt P93031,GDP-fucose synthesis; shares nothing with the listed Kdo steps
+s43,other-loose,Rhea 18885; UniProt O49213,GDP-fucose synthesis epimerase half step; shares nothing with the listed Kdo steps
+s44,other-loose,Rhea 18885; UniProt O49213,GDP-fucose synthesis reductase half step; shares nothing with the listed Kdo steps
+s45,other-loose,Rhea 12641; UniProt O43175,Serine biosynthesis; shares no main molecule with listed steps; EC should be 1.1.1.95
+s46,other-joined,Rhea 21208; UniProt P78330,Serine biosynthesis; shares L-serine with listed serine racemase; EC should be 3.1.3.3
