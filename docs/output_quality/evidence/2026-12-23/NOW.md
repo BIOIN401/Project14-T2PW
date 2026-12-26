@@ -62,6 +62,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 33 | 182: two molecules joined on a shared short name; Reactome frames in pieces (on top of 181) | the gaps | STOPPED after the causes, nothing built: the pieces mark cannot be met. pb36_3's loose step holds only cofactors (NAD and NADP); fresh24_211 joins a class of molecules to its members, 5 of 11 steps in the biggest piece |
 | 34 | 183: two molecules joined on a shared short name (own_names), on slim/loop alone | B, wrong steps | running |
 | 35 | 184: a cause for every gap of 3 steps or more (28 rows, a count) | the gaps | running |
+| 36 | 185: when the chain breaks, search the databases for 1 to 3 reactions from the first molecule to the second | the gaps | next free coder, part 1 a count. The papers half comes after |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -96,12 +97,12 @@ Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because
 
 ## Assumption under test (after 181 and 182 built nothing)
 
-"A pathway that gains many right steps from a database record also stays in one piece by our measure." It does not: cofactor-only steps and steps written on a class of molecules (one a member of the other) count as loose. No third mark is written for the Reactome name match. Whether such steps may count as connected is asked of Angad.
+"A pathway that gains many right steps from a database record also stays in one piece by our measure." It does not: cofactor-only steps and steps written on a class of molecules (one a member of the other) count as loose. No third mark is written for the Reactome name match. `shape/pieces2.py` counts pieces both ways (old rule, and a reader's rule: a currency-only step is no piece, a class and its member are one node by ChEBI is_a). Report both. Job 181's three rows: omega-3 1 and 1, citric acid cycle 2 and 1, very long chain fatty acids 6 and 5 (7 of 11 steps in the biggest). Angad was shown the looser rule on 2026-12-26 and did not object; it is not a separate yes.
 
 ## Every gap gets a cause (Angad, 2026-12-26)
 
 A gap means nothing in the literature, something missing from our sources, or a fault in the pipeline. Only the first is allowed. Small gaps are to be closed too, and knowing where a gap is should help fill it. Some gaps will stay: they are marked, never filled with a made-up step.
-Filling a gap by a search from its two ends touches jobs 128 and 152, stopped by a safety filter. Angad is asked whether that line may be opened again. Until then only the causes are counted (184).
+Angad said yes on 2026-12-26 to a new two-ended gap search, and to small paid tests of about $0.15 each. Jobs 128 and 152 stay stopped and are not reopened. If a filter stops the new job, it stays stopped.
 
 ## Known steps, corrected (job 176, 2026-12-25)
 
