@@ -58,7 +58,7 @@ def test_a_record_that_cannot_be_read_splits_nothing():
 def test_a_name_two_molecules_list_is_neithers():
     acid = _e("linoleate", "1", "LINA", "linoleate", "18:2(n-6)")
     coa = _e("LA-CoA", "2", "LA-CoA", "18:2(n-6)")
-    one = _e("TPA-CoA", "3", "TPA-CoA", "CHEBI:3", "(6Z)-TPA-CoA")
+    one = _e("TPA-CoA", "3", "TPA-CoA", "(6Z)-TPA-CoA")
     two = _e("TPA-CoA", "4", "TPA-CoA", "(9Z)-TPA-CoA")
     own_names([acid, coa, one, two], [], _rec)
     assert acid["syns"] == ["LINA", "linoleate", "linoleate"] and coa["syns"] == ["LA-CoA", "LA-CoA"]

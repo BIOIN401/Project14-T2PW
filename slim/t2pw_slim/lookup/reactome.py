@@ -149,8 +149,8 @@ def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]], record: 
         ids.setdefault(name_key(n), set()).add(e["chebi"])
     split = {k for k, v in ids.items() if any(a < b and two_molecules(a, b, record) for a in v for b in v)}
     for e in [e for e in ents if e["chebi"]]:
-        if name_key(e["name"]) in split:  # its next name of its own, never an id or HTML
-            e["name"] = next((s for s in e["syns"] if name_key(s) not in split and not re.search(r"CHEBI:|https?:|HMDB\d|<[a-z/]", s)), e["name"])
+        if name_key(e["name"]) in split:  # its next name of its own
+            e["name"] = next((s for s in e["syns"] if name_key(s) not in split), e["name"])
         e["syns"] = [e["name"] if name_key(s) in split else s for s in e["syns"]]
 
 
