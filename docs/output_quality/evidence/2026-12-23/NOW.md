@@ -52,7 +52,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | see row 29 |
 | 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | MERGED d7132139. 5 solid steps gone: 2 wrong, 3 repeats, 0 right; one sentence and enzyme moved onto a step it does not support (g_58 r20). 624 tests. g_43 r21 (from 172's turn) now repeats r5 |
 | 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | MERGED 2678a349. 37 labels moved after review. See "Known steps, corrected" |
-| 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | running |
+| 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | No placing rule met the mark, in review. 758 unplaced solid steps (open and plant): 420 because the enzyme is recorded in several places, 149 no reviewed entry in the organism, 95 a name only. Best rule 97 steps, 87% of the decided right (mark 90%). Built: a note that says why |
 | 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | built (b3d844c8), in review. 32 steps solid; coder's labels: 14 right, 8 neighbour, 3 tied only through a hub, 3 shortcut or repeat, 3 unclear, 1 wrong; 8 rows better, 0 worse. Mark met only if the 3 hub steps are not counted against it: the reviewer labels blind |
 | 28 | 172: a search loop step is checked against its own maps' arrows | B | MERGED e2338702. 7 solid steps that ran backwards now run right (steroids, androgens, selenium), 1 right gained, 1 turned step unclear, 0 lost; pieces 197 to 197, 622 tests |
 | 29 | 174: job 170 with scope rules H and M | A | NOT merged. Ergosterol 8 right and in one piece, but 7 loose or other pathway and 5 repeats: mark not met. H and M are safe but gain nothing alone, held for 179 |
@@ -65,6 +65,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 36 | 185: when the chain breaks, search the databases for 1 to 3 reactions from the first molecule to the second | the gaps | STOPPED by a safety filter on 2026-12-26 while its coder read saved database answers, before any count. Not retried, not reworded, not moved to another model. Nothing measured, nothing built. The papers half is not started: it is the same line |
 | 37 | 186: the own KEGG map is not recognised when KEGG calls it "X metabolism" | the gaps | CLOSED, nothing built. 4 rows have such a map (63 steps). Best rule: 9 right, 4 repeats, and only biotin gains (mark: 3 rows). Labels not reviewed |
 | 38 | 187: one reaction solid twice (rest of A170) | clearness | running |
+| 39 | 188: a place we hold from a record is lost (reviewed entry tied, Rhea id comes late, Reactome place dropped on a join) | the output itself | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
