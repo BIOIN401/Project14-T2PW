@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from ..build.rejoin import INSIDE
 from ..lookup.backbone import SOURCES
 from ..model import Compound, Pathway, Protein, Reaction, clean
 from . import sbo
@@ -21,6 +22,8 @@ from . import sbo
 NS = "https://t2pw.wishartlab.com/slim"  # our own annotation namespace
 NOWHERE = "not_stated"
 RECORDS = (*SOURCES, "Rhea")  # the databases a step can come from
+# job 209: the parts that share their molecules with the organelle around them (not an outer membrane or an intermembrane space)
+PART_OF = {k: INSIDE[k] for k in ("chloroplast_stroma", "mitochondrial_inner_membrane", "er_membrane", "golgi_membrane", "lysosomal_lumen")}
 
 
 def shown(r: Reaction) -> bool:
@@ -158,7 +161,22 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
                    "Made by t2pw_slim from pathway.json.", *unplaced])
     species: dict[tuple[str, str], str] = {}
 
+    # a compound written both in an organelle and in a part of it is one species, under the organelle's name (no record says
+    # otherwise; the steps keep their own place in pathway.json). Not a cargo of a transport between the two.
+    at = {(p.ref, r.place) for r in rx for p in r.inputs + r.outputs} | {(c, e) for t in tx for c in t.cargo for e in (t.from_place, t.to_place)}
+    moved = {c for t in tx for c in t.cargo if PART_OF.get(t.from_place) == t.to_place or PART_OF.get(t.to_place) == t.from_place}
+
+    def home(eid: str, place: Optional[str]) -> Optional[str]:
+        whole = PART_OF.get(place)
+        return whole if whole and isinstance(elements[eid], Compound) and eid not in moved and (eid, whole) in at else place
+
+    def widened(refs: list[str], place: Optional[str]) -> list[str]:
+        names = list(dict.fromkeys(clean(elements[x].name) for x in refs if home(x, place) != place))
+        return [f"This step is in: {pw.place(place).name}. Written in the organelle around it ({pw.place(PART_OF[place]).name}), where other "
+                f"steps have the same molecule: {', '.join(names)}. This is no movement between the two."] if names else []
+
     def sp(eid: str, place: Optional[str]) -> str:
+        place = home(eid, place)
         key = (eid, place or NOWHERE)
         if key in species:
             return species[key]
@@ -245,6 +263,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         elif r.place_inferred:
             lines.append("Place inferred: the paper gives no place for this step; its compartment is the one of the "
                          "stated steps next to it.")
+        lines += widened([p.ref for p in r.inputs + r.outputs], r.place)
         if any(p.coef is None for p in r.inputs + r.outputs):
             lines.append("Stoichiometry 1 is written where the paper and Rhea gave none.")
         _notes(re_, lines)
@@ -279,6 +298,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         if t.inferred_side:
             lines.append(f"Place inferred: the paper names one side of this transport; the {t.inferred_side} side is the "
                          "other side of the membrane it crosses.")
+        lines += widened(t.cargo, t.from_place) + widened(t.cargo, t.to_place)
         _notes(re_, lines)
         _check_ann(libsbml, re_, checks_by.get(t.id, []), t.scope)
 
