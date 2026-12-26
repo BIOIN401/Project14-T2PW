@@ -3,7 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from t2pw_slim.model import Compound, Participant, Pathway, Protein, Reaction
-from t2pw_slim.out.overview import chains, route_steps, sides, svg
+from t2pw_slim.out.overview import amounts, chains, route_steps, sides, svg
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -77,6 +77,7 @@ def test_every_other_input_and_output_is_named_and_long_names_are_whole_and_esca
     assert "dash" in step.find(NS + "path").get("class") and "not confirmed" in texts
     both = next(g for g in root.iter(NS + "g") if g.get("data-k") == "rxn_r2")
     assert len(both.findall(NS + "path")) == 3  # the line and a head at each end
+    assert any("two heads" in s for s in texts)
 
 
 def test_two_routes_say_what_they_share():
@@ -98,3 +99,15 @@ def test_the_one_enzyme_shown_is_a_name_before_a_number():
     pw.proteins = [Protein("p1", "EC 2.3.1.-"), Protein("p2", "EC 4.2.1.59"), Protein("p3", "dehydratase")]
     texts = _texts(pw, [["r1", "r2"]])[1]
     assert "dehydratase" in texts and "+2 more" in texts and "EC 2.3.1.-" not in texts
+
+
+def test_the_amount_of_a_boxed_molecule_is_said_on_either_side():
+    step = Reaction(id="r1", inputs=[Participant("a", 4), Participant("w", 1)], outputs=[Participant("b", 2), Participant("a")])
+    assert amounts(step, "a", "b") == [("uses", "a", 4), ("makes", "b", 2)]
+    assert amounts(step, "w", "a") == []
+    pw = _pw([step, _r("r2", "b", "c")], [["r1", "r2"]])
+    pw.run["needs_pdf"] = {"1": {}}
+    texts = _texts(pw, [["r1", "r2"]])[1]
+    assert "(amount: uses 4 mol a)" in texts and "(amount: makes 2 mol b)" in texts
+    assert "p [main route] [ABSTRACT ONLY, needs PDF: PMID 1]" in texts
+    assert not any("two heads" in s for s in texts)

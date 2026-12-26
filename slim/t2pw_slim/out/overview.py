@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import html
 import textwrap
-from collections import Counter
 from pathlib import Path
 
 from ..lookup.db_place import place_names
@@ -100,6 +99,16 @@ def sides(r: Reaction, left: str, right: str) -> list[tuple[str, str, float | No
     return out
 
 
+def amounts(r: Reaction, left: str, right: str) -> list[tuple[str, str, float]]:
+    """("uses" or "makes", molecule, amount) of the chain's two boxes, where the step's amount is not 1."""
+    out = []
+    for verb, parts, boxed in (("uses", r.inputs, left), ("makes", r.outputs, right)):
+        coef = next((p.coef for p in parts if p.ref == boxed), None)  # the one sides() leaves to the box
+        if coef and coef != 1:
+            out.append((verb, boxed, coef))
+    return out
+
+
 def _wrap(s: str, width: float, size: int) -> list[str]:
     """Lines of at most about ``width`` px. Nothing is cut off."""
     return textwrap.wrap(s, max(8, int(width / (size * 0.54)))) or [""]
@@ -133,7 +142,7 @@ def _place(t: _Text, r: Reaction) -> tuple[list[tuple[str, str]], str]:
     tip = ""
     if r.place in t.places:
         said = t.places[r.place] + (" (from the pathway)" if r.place_inferred else "")
-    elif r.status != "possible" and len(names := [n for n, _ in place_names(r.recorded_places)]) > 1:
+    elif r.status != "possible" and len(names := [clean(n) for n, _ in place_names(r.recorded_places)]) > 1:
         said = "recorded in: " + ", ".join(names)
         if len(_wrap(said, GAP - 16, SMALL)) > 2:
             said, tip = f"recorded in {len(names)} places", ", ".join(names)
@@ -142,11 +151,14 @@ def _place(t: _Text, r: Reaction) -> tuple[list[tuple[str, str]], str]:
     return [(line, "muted") for line in _wrap(said, GAP - 16, SMALL)], tip
 
 
-def _side_lines(t: _Text, r: Reaction, left: str, right: str) -> list[tuple[str, list[str]]]:
+def _side_lines(t: _Text, r: Reaction, left: str, right: str) -> list[tuple[str, str, list[str]]]:
+    """(kind, molecule, lines) under the arrow: the other molecules, then the amounts of the two boxed ones."""
     out = []
     for sign, cid, coef in sides(r, left, right):
         amount = f"{coef:g} " if coef and coef != 1 else ""
-        out.append((cid, _wrap(f"{sign} {amount}{t.name(cid)}", GAP - 4, SMALL)))
+        out.append(("side", cid, _wrap(f"{sign} {amount}{t.name(cid)}", GAP - 4, SMALL)))
+    for verb, cid, coef in amounts(r, left, right):
+        out.append(("amount", cid, _wrap(f"(amount: {verb} {coef:g} {t.name(cid)})", GAP - 4, SMALL)))
     return out
 
 
@@ -168,7 +180,7 @@ def _row(t: _Text, top: float, steps: list[Reaction], mols: list[str], above_box
         tails.append(_side_lines(t, r, mols[k], mols[k + 1]))
     half = max(len(b) for b in boxes) * 19 / 2 + 8
     above = max(half + 18, 17 * max(len(h) for h, _ in heads) + 12)
-    below = max(half + 22, 17 * max(sum(len(lines) for _, lines in s) for s in tails) + 26)
+    below = max(half + 22, 17 * max(sum(len(lines) for _, _, lines in s) for s in tails) + 26)
     y = top + above
     out = []
     for k, (m, lines) in enumerate(zip(mols, boxes)):
@@ -189,8 +201,9 @@ def _row(t: _Text, top: float, steps: list[Reaction], mols: list[str], above_box
                    + _arrow(x1, x1 + GAP, y, r.status == "possible", bool(r.reversible))
                    + _lines(mid, y - 17 * len(head) + 6, head, 17))
         at = y + 22
-        for cid, lines in tails[k]:
-            out.append(f'<g class="side" data-ref="{html.escape(cid)}">' + _lines(mid, at, [(s, "") for s in lines], 17) + "</g>")
+        for kind, cid, lines in tails[k]:
+            cls = "muted" if kind == "amount" else ""
+            out.append(f'<g class="{kind}" data-ref="{html.escape(cid)}">' + _lines(mid, at, [(s, cls) for s in lines], 17) + "</g>")
             at += 17 * len(lines)
         out.append("</g>")
     return "".join(out), above + below
@@ -208,9 +221,12 @@ def svg(pw: Pathway, routes: list[list[str]], caption: str) -> str:
             y += size + 8
             body.append(_text(MARGIN, y, line, cls))
 
-    say(f"{clean(pw.name)} [main route]", "head", 18)
+    need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})  # the full drawing's tag
+    say(f"{clean(pw.name)} [main route]" + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""), "head", 18)
     say(caption)
-    say("Read each row left to right. Under an arrow, + is also taken in and - also comes out. A dashed arrow is not confirmed.")
+    both = any(r.reversible for route in got for p, _, _ in route for r in p)
+    say("Read each row left to right. Under an arrow, + is also taken in and - also comes out. A dashed arrow is not confirmed."
+        + (" An arrow with two heads is a step that runs both ways." if both else ""))
     first: tuple[set, set] | None = None
     for n, route in enumerate(got):
         steps = [r for p, _, _ in route for r in p]
