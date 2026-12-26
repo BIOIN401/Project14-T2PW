@@ -54,7 +54,7 @@ def report(labels):
         keep = [x for x in rows if x["class"] in KEEP]
         n = collections.Counter(x["is"] for x in keep)
         print(f"{s}: covered today {pct(sum(x['is'] == 'found' for x in rows), len(rows))} | covered real {pct(n['found'], len(keep))}"
-              + "".join(f" | {c} {n[c]}" for c in CLASSES[1:]))
+              + "".join(f" | {'missing or not matched by name' if c == 'missing' else c} {n[c]}" for c in CLASSES[1:]))
 
 
 def gaps(sizes):

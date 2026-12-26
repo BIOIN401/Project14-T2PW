@@ -107,9 +107,10 @@ CUR_KEYS = {norm(n) for n in CURRENCY} | CURRENCY_IDS
 # the oxidases' H2O2, and IPP, the chain extender of every prenyl-diphosphate elongation: GPP + IPP -> FPP). By name and id.
 CO_PRODUCT = {"formaldehyde", "hydrogenperoxide", "h2o2", "isopentenylpyrophosphate", "isopentenyldiphosphate", "ipp",
               "CHEBI:16842", "C00067", "PW_C001102", "CHEBI:16240", "C00027", "PW_C001783", "C00129", "CHEBI:16584", "CHEBI:128769", "PW_C001039"}
-# Co-substrates: they come along in many steps and say little about which reaction it is. By name and id. Glutamine and the
-# generic acceptor are not here: the first took a true find away, the second changed nothing (job 196).
-CO_SUBSTRATE = {"2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "glutamate", "reducedflavoprotein", "oxidizedflavoprotein",
+# Co-substrates: they come along in many steps and say little about which reaction it is. By name and id. Glutamine is
+# not here: it took a true find away (job 196).
+CO_SUBSTRATE = {"acceptor", "reducedacceptor", "CHEBI:15339", "CHEBI:17499", "C00028", "C00030",
+                "2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "glutamate", "reducedflavoprotein", "oxidizedflavoprotein",
                 "CHEBI:30915", "CHEBI:16810", "C00026", "PW_C000134", "PW_C108873", "CHEBI:16015", "CHEBI:29985", "C00025",
                 "PW_C000095", "PW_C108875", "PW_C002919", "PW_C002016"}
 # water and H+ alone never make a step the reverse of another
@@ -144,21 +145,16 @@ LOCANT_LIST = re.compile(r"(?<![\w'])\d+'?(?:,\d+'?)+(?=-)")  # "3,5,3'-" is "3,
 
 
 def form(name: str) -> str:
-    """One form of a name, for the loose pass: no leading article or chain-length word, locants sorted, "(3R)-" written "3-",
-    no "sn-" or "1-O-", glycerol phosphates written glycero-, the carrier protein written "acp", and an acyl group on it
+    """One form of a name, for the loose pass: no leading article, locants sorted, the carrier protein written "acp", and an acyl group on it
     named as its acid ("Butyryl-[acp]" is butyrate: the same step with the acid on the carrier)."""
     s = re.sub(r"(?i)^an? ", "", (name or "").strip())
-    s = re.sub(r"(?i)\b(?:very[- ])?(?:short|medium|long)[- ]chain |\bfatty (?=acyl)", "", s)
-    s = re.sub(r"\((\d+)[RSrs]\)-(?!\d)", r"\1-", s)
-    s = re.sub(r"(?<![A-Za-z])sn-|(?<=\d-)O-", "", s)
-    s = re.sub(r"(?i)glycerol(?=[- ]\d[- ]phosph)", "glycero", s)
     s = re.sub(r"(?i)acyl[- ]carrier[- ]protein", "acp", s)
     s = re.sub(r"(?i)yl-[\[(]?acp[\])]?$", "ate", s)
     return LOCANT_LIST.sub(lambda m: ",".join(sorted(m[0].split(","), key=lambda x: (int(x.rstrip("'")), x))), s)
 
 
 PRENYL = re.compile(r"(?i)(?:mono|di|tri|tetra|penta|hexa|hepta|octa|nona|deca|undeca)prenyl")
-# the class words of the lipid shorthand, "DG(16:0/18:1)", and of a fatty acyl-CoA
+# the class words of the lipid shorthand, "DG(16:0/18:1)"
 LIPID = re.compile(r"(?i)^(cdp-dg|lysop[ace]|mg|dg|tg|pa|pc|pe|ps|pi|pg|cl|sm|ce)\(.*\d:\d")
 LIPID_CLASS = {"mg": ("monoacylglycerol", "1-acylglycerol"), "dg": ("diacylglycerol", "1,2-diacyl-sn-glycerol"),
                "tg": ("triacylglycerol",), "pa": ("phosphatidate", "phosphatidic acid"), "pc": ("phosphatidylcholine",),
@@ -166,9 +162,6 @@ LIPID_CLASS = {"mg": ("monoacylglycerol", "1-acylglycerol"), "dg": ("diacylglyce
                "pg": ("phosphatidylglycerol",), "cl": ("cardiolipin",), "cdp-dg": ("cdp-diacylglycerol",),
                "sm": ("sphingomyelin",), "ce": ("cholesterol ester",), "lysopa": ("lysophosphatidate",),
                "lysopc": ("lysophosphatidylcholine",), "lysope": ("lysophosphatidylethanolamine",)}
-# a fatty acyl-CoA is a member of acyl-CoA; a chain stem gives way to "acyl" and keeps what stands before it (3-oxo-)
-FATTY_COA = re.compile(r"(?i)(?:oyl|(?<!mal)onyl)-coa$")
-STEM = re.compile(r"(?i)(?:but|hex|oct|dec|dodec|tetradec|hexadec|octadec|eicos|docos|tetracos|hexacos)anoyl(?=-coa$)")
 
 
 def classes(name: str) -> list[str]:
@@ -176,8 +169,6 @@ def classes(name: str) -> list[str]:
     out = [PRENYL.sub("polyprenyl", name)] if PRENYL.search(name) else []
     m = LIPID.match(name.strip())
     out += LIPID_CLASS[m[1].lower()] if m else []
-    if FATTY_COA.search(name.strip()):
-        out += ["acyl-coa"] + ([STEM.sub("acyl", name.strip())] if STEM.search(name) else [])
     return out
 
 
