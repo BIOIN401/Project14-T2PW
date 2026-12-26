@@ -84,24 +84,23 @@ def has_gene(d: dict, get: Any) -> bool:
     return any(has_gene(get(x), get) for k in ("hasComponent", "hasMember", "hasCandidate") for x in d.get(k) or [])
 
 
-def carbons(ents: list[dict], record: Any) -> Optional[int]:
+def carbons(ents: list[dict]) -> Optional[int]:
     """The carbons of one side of a record, NAD(P)(H) left out. None when a formula is missing or has an R group."""
     n = 0
-    for d in [record(e["chebi"]) if e["chebi"] else None for e in ents]:
-        m = (d or {}).get("formula") or ""
-        if not d or d["is_r_group"] or not re.fullmatch(r"(?:(?!R(?![a-z]))[A-Z][a-z]?\d*)+", m):
+    for m in [e["formula"] or "" for e in ents]:
+        if not re.fullmatch(r"(?:(?!R(?![a-z]))[A-Z][a-z]?\d*)+", m):
             return None
         n += 0 if NAD.fullmatch(m) else sum(int(x or 1) for x in re.findall(r"C(?![a-z])(\d*)", m))
     return n
 
 
-def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any, ins: list = (), outs: list = (), record: Any = None) -> str:
+def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any, ins: list = (), outs: list = ()) -> str:
     """"" when the record's step may be solid, else why not. ``cats``: the catalyst records."""
     if cats and not any(c.get("speciesName") == r.get("speciesName") and has_gene(c, get) for c in cats):
         return f"none of the enzymes it names ({', '.join(c.get('displayName', '?') for c in cats)}) has a gene of the organism"
     if black_box and not cats:
         return "it is a black box record that names no enzyme"
-    a, b = carbons(ins, record), carbons(outs, record)
+    a, b = carbons(ins), carbons(outs)
     if a and b and b > a:  # a side with no carbon counted is one we cannot check, not proof of a gain
         return f"its outputs hold more carbon than its inputs ({b} against {a})"
     return ""
@@ -116,13 +115,17 @@ def _entity(f: Any, base: str, x: Any) -> dict:
     m = IN_BRACKET.search(d.get("displayName") or "")
     return {"id": d.get("stId") or str(x), "simple": small(d, lambda k: _get(f, base, k)),
             "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
-            "syns": names[:8], "place": m[1] if m else None,
+            "syns": names[:8], "place": m[1] if m else None, "formula": ref.get("formula"),
             "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
 
 def two_molecules(a: str, b: str, record: Any) -> bool:
-    """Two structures: neither a class (R group), neither the other's ChEBI acid, base or tautomer. A record not read is no proof."""
-    x, y = record(a), record(b)
+    """Two structures: neither a class (R group), neither the other's ChEBI acid, base or tautomer. No ChEBI entry is no proof. An entry
+    that could not be fetched keeps the two apart: a join may be lost, no wrong one is made."""
+    try:
+        x, y = record(a), record(b)
+    except FetchError:
+        return True
     return bool(x and y) and x["id"] != y["id"] and not (x["is_r_group"] or y["is_r_group"]) and y["id"] not in C.family_near(
         {z["id"]: {r["id"] for r in z["relations"] if r["type"] in S.CHEBI_FAMILY_RELATIONS} for z in (x, y)}, x["id"])
 
@@ -179,33 +182,25 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
     left = [f"{i} (a {t} event)" for i, t in events.items() if t not in TURNS] + [f"{i} (past the first {MAX_STEPS})" for i in plain[MAX_STEPS:]]
     rows = []
     get = lambda x: _get(f, base, x)  # noqa: E731
-    unread: set[str] = set()  # ChEBI ids that could not be read: not asked again
 
     def record(c: str) -> Optional[dict]:
-        if c not in unread:
-            try:
-                return S.chebi_compound(f, c)
-            except FetchError as e:
-                unread.add(c)
-                pw.note("pathway", "warn", f"{site} frame: ChEBI could not be read ({e}), so a step whose molecules could not be "
-                        "told apart or counted is only possible.") if len(unread) == 1 else None
-        return None
+        try:
+            return S.chebi_compound(f, c)
+        except FetchError as e:
+            pw.note(c, "warn", f"{site} frame: {c} could not be read from ChEBI ({e}), so it was kept apart from molecules that share a name with it.")
+            raise
+
     for rid in [i for i, t in events.items() if t in TURNS and i not in over]:
         r = _get(f, base, rid)
         ins, outs = ([_entity(f, base, x) for x in r.get(k) or []] for k in ("input", "output"))
         coef = {k: Counter(e["id"] for e in es) for k, es in (("in", ins), ("out", outs))}
         cats = [get(ca["physicalEntity"]) for ca in r.get("catalystActivity") or []
                 if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
-        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get, ins, outs, record) if all(e["simple"] for e in ins + outs) else ""
+        why = _doubt(r, events[rid] == "BlackBoxEvent", cats, get, ins, outs) if all(e["simple"] for e in ins + outs) else ""
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef, cats, why))
     rows.sort(key=lambda row: bool(row[-1]))  # a record with no doubt is taken first, so it is not held back by one that has
     ents = [e for _, _, i, o, *_ in rows for e in list(i.values()) + list(o.values())]
-    listed = [(e["chebi"], {name_key(n) for n in [e["name"], *e["syns"]]}) for e in ents if e["chebi"]]  # before they are cut
     own_names(ents, [(c.name, c.synonyms) for c in pw.compounds], record)
-    bad = set().union(*(keys for c, keys in listed if c in unread))
-    shaky = unread | {c for c, keys in listed if keys & bad}  # an entry sharing a name with an unread one may be joined to it
-    rows = [(*row, why or ("ChEBI was not read for one of its molecules" if any(e["chebi"] in shaky for e in [*i.values(), *o.values()])
-                           else "")) for *row, why in rows for i, o in [(row[2], row[3])]]
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
     joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
     m = Merger(pw, joins)

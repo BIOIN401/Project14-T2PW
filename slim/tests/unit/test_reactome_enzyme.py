@@ -29,12 +29,11 @@ def test_a_step_is_dashed_for_a_placeholder_or_foreign_enzyme_or_a_silent_black_
 
 def test_a_record_that_gains_carbon_is_only_possible():
     forms = {"c3": "C3H4O3", "c4": "C4H4O5", "co2": "CO2", "nadph": "C21H26N7O17P3", "cl": "Cl", "r": "C2H3OR"}
-    rec = {k: {"formula": v, "is_r_group": False} for k, v in forms.items()}.get
-    side = lambda *ids: [{"chebi": i} for i in ids]
-    doubt = lambda a, b: _doubt({}, False, [], None, side(*a), side(*b), rec)
-    assert carbons(side("c3", "c3", "nadph", "cl"), rec) == 6
+    side = lambda *ids: [{"formula": forms.get(i)} for i in ids]
+    doubt = lambda a, b: _doubt({}, False, [], None, side(*a), side(*b))
+    assert carbons(side("c3", "c3", "nadph", "cl")) == 6
     assert "more carbon" in doubt(["c3"], ["c4"])
     assert not doubt(["c4"], ["c3", "co2"]) and not doubt(["c4"], ["c3"])  # a CO2 written or not
     assert not doubt(["c3", "nadph"], ["c3"]) and not doubt(["c3"], ["c3", "nadph"])
     assert not doubt([], ["c4"]) and not doubt(["nadph"], ["c4"])  # nothing counted on a side
-    assert not doubt(["c3"], ["c4", "r"]) and not doubt(["c3"], ["c4", "unread"]) and carbons([{"chebi": None}], rec) is None
+    assert not doubt(["c3"], ["c4", "r"]) and not doubt(["c3"], ["c4", "unread"]) and carbons([{"formula": None}]) is None
