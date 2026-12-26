@@ -1,9 +1,10 @@
 """description.md and the top of pathway.html, written by code from the Pathway, so it names nothing else: at a glance, follow
 it (main route as prose, then branches), where it stops (``loose_ends``, also data), details (step ids). The route runs over
-the solid core steps; with none, over the others, each said to be dashed or neighbour. A general carrier joins no two steps."""
+the solid core steps, along run["main_route"] (out/route.py) when the file has it; with none, over the others, each said to be dashed or neighbour. A general carrier joins no two steps."""
 from __future__ import annotations
 
 import copy
+import dataclasses
 import html
 import itertools
 import re
@@ -24,9 +25,30 @@ class _Route:
         self.t, self.at, self.by = t, None, {r.id: r for r in steps}
         self.ins = {r.id: t.link(r.inputs) for r in steps}
         self.outs = {r.id: t.link(r.outputs) for r in steps}
+        self._join()
+
+    def _join(self) -> None:
         # b follows a when it uses what a makes, unless b only turns it straight back
         self.nxt = {a: [b for b in self.by if b != a and self.outs[a] & self.ins[b] and not self.outs[b] <= self.ins[a]] for a in self.by}
         self.prev = {a: [b for b in self.by if a in self.nxt[b]] for a in self.by}
+
+    def orient(self, path: list[str]) -> None:
+        """A step that goes both ways is told the way the route runs through it."""
+        for k, x in enumerate(path):
+            r = self.by[x]
+            if not r.reversible or len(path) < 2:
+                continue
+            if k:
+                made = self.outs[path[k - 1]]
+                back = not made & self.ins[x] and made & self.outs[x]
+            else:
+                y = path[1]
+                used = self.ins[y] | (self.outs[y] if self.by[y].reversible else set())
+                back = not self.outs[x] & used and self.ins[x] & used
+            if back:
+                self.by[x] = dataclasses.replace(r, inputs=r.outputs, outputs=r.inputs)
+                self.ins[x], self.outs[x] = self.outs[x], self.ins[x]
+        self._join()
 
     def longest(self, pool: list[str], starts: list[str], nxt: dict, score=len) -> list[str]:
         """The best of the shortest paths from each start to each step it reaches (a chain or a cycle comes out whole)."""
@@ -89,7 +111,7 @@ class _Route:
             prev = x
         return [o + "." for o in out]
 
-    def tell(self, path: list[str], carry: str | None = None, lead: str = "then", keep: int = 0) -> list[str]:
+    def tell(self, path: list[str], carry: str | None = None, lead: str = "then", keep: int = 0, ring: bool = False) -> list[str]:
         """A path as sentences. With ``keep`` only that many steps at each end are told and the middle is one named group.
         Ends with a sentence on the loop it closes, if any."""
         t = self.t
@@ -105,6 +127,8 @@ class _Route:
             _, a, b = max(loops)
             back = t.names(sorted(self.outs[path[b]] & self.ins[path[a]]))
             out.append(f"That closes a loop, because {back} is used again (made by {path[b].upper()}, used by {path[a].upper()}).")
+        elif ring:
+            out.append("The last step leads back to the first, so this is a ring.")
         return out
 
     def branches(self, told: list[str]) -> list[str]:
@@ -188,20 +212,45 @@ def _stops(ends: list[dict]) -> list[str]:
     return out
 
 
-def _glance(route: _Route, path: list[str], confirmed: bool, ends: list[dict]) -> str:
-    t = route.t
-    name, organism = clean(t.pw.name), clean(t.pw.organism)
-    if not path:
-        return f"We built no step for {name} in {organism}."
-    by, ins, outs = route.by, route.ins, route.outs
+def chain_shape(route: _Route, path: list[str]) -> str:
+    return "cycle" if len(path) > 2 and route.outs[path[-1]] & route.ins[path[0]] else "line"
+
+
+def _main(route: _Route) -> tuple[list[list[str]], bool, str]:
+    """The main route or routes, whether it is a ring, and who chose it ("" when the file does not say: the longest chain)."""
+    said = route.t.pw.run.get("main_route") or {}
+    paths = [list(p) for p in said.get("routes") or [] if p and all(i in route.by for i in p)]
+    if paths:
+        for p in paths:
+            route.orient(p)
+        return paths, said.get("shape") == "cycle", said.get("from", "model")
+    path = route.main_path(list(route.by)) if route.by else []
+    return ([path] if path else []), chain_shape(route, path) == "cycle" if path else False, ""
+
+
+def _way(route: _Route, path: list[str], loop: bool) -> tuple[list[str], list[str], str]:
+    """(start molecules, end molecules, "starts from ..." words) of one route."""
+    t, by = route.t, route.by
     first, last = t.real(t.main(by[path[0]].inputs)), t.real(t.main(by[path[-1]].outputs))
-    loop = len(path) > 2 and bool(outs[path[-1]] & ins[path[0]])
     links = list(dict.fromkeys(m for a, b in zip(path, path[1:]) if (m := route.carried(a, b)) and m not in first + last))
     through = links if len(links) <= 3 else [links[k * (len(links) - 1) // 2] for k in range(3)]
     parts = [f"starts from {t.names(first)}"] + ([f"passes through {t.names(through)}"] if through else [])
     parts += [] if loop else [f"ends in {t.names(last)}"]
-    how = ("" if confirmed else "has no confirmed step; its longest unconfirmed route ") + "goes round a loop that " * loop
-    places = list(dict.fromkeys(t.place(by[x].place) for x in path if by[x].place))
+    return first, last, "goes round a loop that " * loop + _and(parts)
+
+
+def _glance(route: _Route, paths: list[list[str]], ring: bool, confirmed: bool, ends: list[dict]) -> str:
+    t = route.t
+    name, organism = clean(t.pw.name), clean(t.pw.organism)
+    if not paths:
+        return f"We built no step for {name} in {organism}."
+    by = route.by
+    ways = [_way(route, p, ring) for p in paths]
+    first, last = [m for w in ways for m in w[0]], [m for w in ways for m in w[1]]
+    how = ("" if confirmed else "has no confirmed step; its longest unconfirmed route ") + ways[0][2]
+    if len(ways) > 1:
+        how = f"has two main routes. The first {ways[0][2]}. The second {ways[1][2]}"
+    places = list(dict.fromkeys(t.place(by[x].place) for p in paths for x in p if by[x].place))
     where = f" It runs in {_and(places[:3])}{' and elsewhere' * (len(places) > 3)}." if places else ""
     n = route.pieces()
     made = {p.ref for r in by.values() for p in r.outputs + (r.inputs if r.reversible else [])}
@@ -216,7 +265,7 @@ def _glance(route: _Route, path: list[str], confirmed: bool, ends: list[dict]) -
     elif not t.targets and re.search(r"(?i)synthesis", t.pw.name):
         stop = "no molecule in the file has the name of its product"
     state = "Its steps are all joined" if n == 1 else f"It is in {n} separate pieces"
-    return f"{name} in {organism} {how}{_and(parts)}.{where} {state}{f', and {stop}' if stop else ''}."
+    return f"{name} in {organism} {how}.{where} {state}{f', and {stop}' if stop else ''}."
 
 
 IDS = ("chebi", "kegg", "hmdb", "pubchem", "inchikey")
@@ -236,6 +285,10 @@ def _twins(t: _Text) -> list[str]:
             what = f"{x} twice, as two molecules" if x == y else f"what looks like one molecule under two names, {x} and {y}"
             out.append(f"- The file holds {what}.")
     return out
+
+
+CHOSEN = {"model": "- The order of the main route was chosen by a model from the steps in this file.",
+          "longest chain": "- The main route is the longest chain of steps in this file, because the model gave no usable order."}
 
 
 def _details(t: _Text, steps: list[Reaction]) -> list[str]:
@@ -265,21 +318,28 @@ def describe(pw: Pathway) -> str:
     all_steps = [r for r in pw.reactions if shown(r)]
     core = [r for r in all_steps if _solid(r)]
     route = _Route(t, core or all_steps)
-    path = route.main_path(list(route.by)) if route.by else []
+    paths, ring, chosen = _main(route)
     ends = loose_ends(pw)
-    glance = _glance(route, path, bool(core), ends)
+    glance = _glance(route, paths, ring, bool(core), ends)
     out = [f"## {clean(pw.name)} at a glance", "", glance]
-    if path:
+    if paths:
+        # each step is told once: the second route leaves out what it shares with the first
+        rest = [x for x in paths[1] if x not in paths[0]] if len(paths) > 1 else []
         for keep in (0, 4, 3, 2, 1):  # the first that fits the word budget
             route.at = None
-            said = route.tell(path, keep=keep)
-            if len(t.uncounted(" ".join([glance] + said)).split()) < BUDGET:
+            said = route.tell(paths[0], keep=keep, ring=ring)
+            other = route.tell(rest, keep=keep) if rest else []
+            if len(t.uncounted(" ".join([glance] + said + other)).split()) < BUDGET:
                 break
-        cut = (len(said) + 1) // 2 if len(said) > 5 else len(said)  # one or two paragraphs
-        out += ["", "## Follow it", "", " ".join(said[:cut]), "", " ".join(said[cut:]), ""] + route.branches(path)
+        if rest:
+            shared = [x for x in paths[1] if x in paths[0]]
+            other[0] = f"The second route: {other[0]}"
+            other += [f"It shares {_spans(shared)} with the first route."] if shared else []
+        cut = (len(said) + 1) // 2 if len(said) > 5 and not rest else len(said)  # one or two paragraphs
+        out += ["", "## Follow it", "", " ".join(said[:cut]), "", " ".join(said[cut:] + other), ""] + route.branches(paths[0] + rest)
     stops = _stops(ends) if core else ["No step is confirmed, so no loose end is listed."]
     out += ["", "## Where it stops", ""] + (stops or ["Nothing to list."]) + _twins(t)
-    if details := _details(t, all_steps):
+    if details := ([CHOSEN[chosen]] if chosen in CHOSEN else []) + _details(t, all_steps):
         out += ["", "## Details", ""] + details
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
 

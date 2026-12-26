@@ -204,7 +204,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     return _scrub({"pathway": {"name": pw.name}, "entities": ents, "cell_types": ctypes, "subcellular_locations": locs,
             "biological_states": states,
             "processes": {"reactions": reactions, "transports": transports, "interactions": interactions},
-            "drawing_source": "slim"})
+            "drawing_source": "slim", "main_route": [f"rxn_{i}" for i in ((pw.run.get("main_route") or {}).get("routes") or [[]])[0]]})
 
 
 def _n(pw: Pathway, eid: str) -> str:

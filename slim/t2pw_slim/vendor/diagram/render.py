@@ -204,6 +204,7 @@ def ent_family(e, pathway_name):
 
 def build(ir):
     m = Model()
+    m.route = ir.get("main_route") or []  # slim job 215: the reaction keys of the pathway's own main route, in order
     ent = {}
     for t, k in ENT_KEYS.items():
         for e in ir["entities"].get(k, []):
@@ -2020,7 +2021,7 @@ def layout_spine(m, tiers=1):
     pred = prep_edges(m)
     nodes = list(m.nodes.values())
     J = [n for n in nodes if n.kind == "junction"]
-    chain = main_chain(m)
+    chain, m.chain_name = main_row(m)
     m.chain = chain
     # pin the main chain on row 0: its junctions and the compounds that link consecutive steps
     for n in nodes:
@@ -2156,6 +2157,17 @@ def own_enzyme_rows(nodes, pin):
             continue
         for n in ns:
             n.row = moved[n.id]
+
+
+def main_row(m):
+    """(steps of the marked row, its label), spine only: the given main route (slim job 215) when the row can hold every step of it
+    (each in a later column than the one before), else the longest chain, which is then not called the main one."""
+    at = {r["key"]: n for n in m.nodes.values() if n.kind == "junction" for r in getattr(n, "merged", [])}
+    way = list(dict.fromkeys(at.get(k) for k in m.route))
+    if way and None not in way and all(a.layer < b.layer for a, b in zip(way, way[1:])):
+        return way, "main chain"
+    chain = main_chain(m)
+    return chain, "main chain" if not way or set(way) == set(chain) else "longest chain"
 
 
 def main_chain(m):
@@ -3204,7 +3216,7 @@ def draw_view(m, lay, vcls):
         for k, sy in enumerate(lay["spine_rows"] if ch else []):
             out.append(f'<rect class="spine" x="0" y="{sy - lay["rowh"] / 2:.1f}" width="{W:.1f}" height="{lay["rowh"]:.1f}"/>')
             if k == 0:
-                out.append(f'<text class="spinelbl" x="10" y="{sy - lay["rowh"] / 2 + 14:.1f}">main chain</text>')
+                out.append(f'<text class="spinelbl" x="10" y="{sy - lay["rowh"] / 2 + 14:.1f}">{m.chain_name}</text>')
         if lay.get("main_comp"):  # named once here instead of under every molecule
             mn = m.comps[m.main_comp].get("note", "") if m.main_comp in m.comps else ""
             out.append(f'<text class="spinecomp" x="10" y="20">all in {escape(lay["main_comp"])}{escape(" (" + mn + ")" if mn else "")} unless labelled</text>')
