@@ -329,7 +329,7 @@ def describe(pw: Pathway) -> str:
             route.at = None
             said = route.tell(paths[0], keep=keep, ring=ring)
             other = route.tell(rest, keep=keep) if rest else []
-            if len(" ".join([glance] + said + other).split()) < BUDGET:
+            if len(t.uncounted(" ".join([glance] + said + other)).split()) < BUDGET:
                 break
         if rest:
             shared = [x for x in paths[1] if x in paths[0]]
