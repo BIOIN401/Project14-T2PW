@@ -40,7 +40,7 @@ def test_only_a_solid_step_with_no_place_keeps_a_record():
 def test_the_description_and_the_drawing_name_the_same_steps():
     r = Reaction("r1", [Participant("c1")], [Participant("c2")], recorded_places=RECORDED)
     pw = Pathway("p", "o", compounds=[Compound("c1", "a"), Compound("c2", "b")], reactions=[r])
-    assert f"Place recorded but not chosen: R1 ({', '.join(n for n, _ in place_names(RECORDED))})." in describe(pw)
+    assert f"Place recorded but not chosen, R1: {'; '.join(n for n, _ in place_names(RECORDED))}." in describe(pw)
     r.recorded_places = []
     assert "Place not known: R1." in describe(pw)
 

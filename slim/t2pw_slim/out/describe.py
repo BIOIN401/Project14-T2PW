@@ -239,8 +239,8 @@ def _twins(t: _Text) -> list[str]:
 
 
 def _details(t: _Text, steps: list[Reaction]) -> list[str]:
-    unsure = {r.id: ", ".join(n for n, _ in names) for r in steps
-              if not r.place and len(names := place_names(r.recorded_places)) > 1}  # as out/drawing.py shows them
+    unsure = {r.id: "; ".join(n for n, _ in names) for r in steps  # a place name may hold a comma
+              if not r.place and r.status != "possible" and len(names := place_names(r.recorded_places)) > 1}  # as out/drawing.py shows them
     groups = (("Dashed, not confirmed", [r for r in steps if r.status == "possible"]),
               ("From a neighbour pathway", [r for r in steps if r.status != "possible" and r.scope == "neighbour"]),
               ("In the file but not drawn, because no compound changes",
@@ -248,9 +248,8 @@ def _details(t: _Text, steps: list[Reaction]) -> list[str]:
               ("Place inferred, not stated", [r for r in steps if r.place and r.place_inferred]),
               ("Place not known", [r for r in steps if not r.place and r.id not in unsure]))
     out = [f"- {head}: {_spans([r.id for r in rs])}." for head, rs in groups if rs]
-    if unsure:  # job 190: every place by name, the drawing may show only how many there are
-        alike = {names: [i for i in unsure if unsure[i] == names] for names in unsure.values()}
-        out.append("- Place recorded but not chosen: " + "; ".join(f"{_spans(ids)} ({names})" for names, ids in alike.items()) + ".")
+    for names in dict.fromkeys(unsure.values()):  # job 190: every place by name, the drawing may show only how many there are
+        out.append(f"- Place recorded but not chosen, {_spans([i for i in unsure if unsure[i] == names])}: {names}.")
     if len(steps) + len(t.pw.transports) > DRAW_MAX and any(r.status == "possible" and not r.unconfirmed for r in steps):
         out.append(f"- The drawing has more than {DRAW_MAX} steps to show, so it leaves out most dashed ones; pathway.json lists them.")
     for x in t.pw.transports:
