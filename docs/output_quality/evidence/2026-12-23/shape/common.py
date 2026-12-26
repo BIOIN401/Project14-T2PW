@@ -9,7 +9,7 @@ from backed_records import Records
 
 OUT = Path("C:/t/slimfetch/on/out/j148b")
 HERE = Path("C:/t/slimfetch/miss4")
-TESTS = Path("C:/t/frz-3b8e/slim/tests")
+TESTS = Path(__file__).resolve().parents[5] / "slim" / "tests"  # this tree's scorer and lists
 HOLD = {"19", "20", "22", "24", "25", "28", "29", "31", "33", "36"}
 
 

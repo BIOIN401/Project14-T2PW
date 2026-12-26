@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "set"))
-from score import gold_steps, loose_name, score  # noqa: E402
+from score import classify, gold_steps, loose_name, score  # noqa: E402
 
 
 def run(*steps):
@@ -84,3 +84,23 @@ def test_chain_intermediate_that_is_a_co_product_is_not_private():
     # formaldehyde is dropped from the gold step's keys, but the gold uses it: no chain through it
     g = gold((["A"], ["B", "Formaldehyde"]))
     assert score(run((["A"], ["Formaldehyde"]), (["Formaldehyde"], ["B"])), g)["found"] == 0
+
+
+def test_job196_other_direction_is_its_own_class():
+    g = gold((["Malate0"], ["Oxa0"]), (["Glc0", "ATP"], ["Glc0-P", "ADP"]))  # a kinase is not its phosphatase run backwards
+    pw = run((["Oxa0"], ["Malate0"]), (["Glc0-P", "Water"], ["Glc0", "Phosphate"]))
+    assert classify(pw, g) == ["other direction", "missing"]
+    assert score(pw, g)["found"] == 0
+
+
+def test_job196_carrier_class_and_co_substrate():
+    assert classify(run((["Butyryl-[acp]", "Malonyl-[acyl-carrier protein]"], ["3-Oxohexanoyl-[acp]"])),
+                    gold((["Butyric acid", "Malonic acid"], ["3-oxohexanoic acid"]))) == ["found"]
+    assert classify(run((["Polyprenyl diphosphate"], ["Out0"])), gold((["Hexaprenyl diphosphate"], ["Out0"]))) == ["as a class"]
+    assert classify(run((["Hexaprenyl diphosphate"], ["Out0"])), gold((["Octaprenyl diphosphate"], ["Out0"]))) == ["missing"]
+    trans = gold((["L-Aspartic acid", "Oxoglutaric acid"], ["L-Glutamic acid", "Oxalacetic acid"]))
+    other = run((["GABA", "2-Oxoglutarate"], ["Semialdehyde0", "L-Glutamate"]))
+    assert classify(other, trans) == ["missing"]
+    assert classify(run((["L-Aspartate", "L-Aspartic acid"], ["Oxalacetic acid"])), trans) == ["found"]
+    # glutamate is the main molecule where the side has no other
+    assert classify(run((["L-Glutamic acid"], ["L-Glutamine"])), gold((["L-Glutamic acid", "ATP"], ["L-Glutamine"]))) == ["found"]
