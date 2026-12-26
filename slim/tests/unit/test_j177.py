@@ -40,6 +40,8 @@ def test_a_join_stays_dashed():
     assert raise_joins(path(*ENDS, join()), {"R00001": [("irreversible", {"C00003"}, {"C00002"})]}, {}) == []  # against it
     assert raise_joins(path(*ENDS, step("r3", "c3", "c2"), join()), AGREES, {}) == []  # a solid step already, either way
     assert raise_joins(path(*ENDS, join("c2 c4", "c3 c4")), AGREES, {}) == []  # d on both sides
+    other = {"R00001": [("irreversible", {"C00002"}, {"C00001"})]}
+    assert raise_joins(path(*ENDS, join("c2", "c3 c1")), other, {}) == []  # the arrow makes another product, not c
 
 
 def test_a_module_line_is_the_arrow_when_the_maps_draw_none():

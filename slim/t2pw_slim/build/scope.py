@@ -328,7 +328,8 @@ def raise_joins(pw: Pathway, arrow: dict, lines: dict) -> list[str]:
     maps = "".join(f" KEGG map map{m}" for m in lines)  # how _verdict finds a step's module lines: a join names no map
     for r, ev, ends in _joins(pw):
         ins, outs = sides(r)
-        seen = dataclasses.replace(r, evidence=[dataclasses.replace(ev, note=ev.note + maps)])
+        pair = lambda side: [p for p in side if p.ref in ends]  # noqa: E731  the arrow must join the two, not one of them and another product
+        seen = dataclasses.replace(r, inputs=pair(r.inputs), outputs=pair(r.outputs), evidence=[dataclasses.replace(ev, note=ev.note + maps)])
         if (any(key(c) not in held for c in ends) or _no_change(pw, ins, outs, key) or shape(r) in have
                 or _verdict(pw, seen, arrow, _cites(r), lines)[0] != "same"):
             continue
@@ -349,7 +350,7 @@ def _join_drawn(pw: Pathway, f: Any) -> tuple[dict, dict]:
     arrow: dict = {}
     for n in sorted(maps):
         parse_kgml(_get(f, f"get/rn{n}/kgml"), arrow)
-    return arrow, module_lines(f, maps, pw)
+    return {x: v for x, v in arrow.items() if all(kind == "irreversible" for kind, _, _ in v)}, module_lines(f, maps, pw)  # as orient._own
 
 
 def join_neighbours(pw: Pathway, f: Any) -> list[str]:
