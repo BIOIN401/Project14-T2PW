@@ -22,7 +22,7 @@ the parts bin. Read `RULES.md` before changing anything here.
 5. **Checks.** Name in the paper's text, paper supports the step and the place, ChEBI agreement,
    class terms, shared ids, id kinds, UniProt organism, Rhea fit, balance, direction and enzyme,
    gaps, and the optional LLM step verifier. **Checks record a verdict. They never drop anything.**
-6. **Files.** `pathway.json`, `pathway.sbml`, `pathway.svg` and `pathway.html` (the drawing),
+6. **Files.** `pathway.json`, `pathway.sbml`, `pathway.svg` and `pathway.html` (the drawing), `description.md` (the pathway told in words, also on top of `pathway.html`),
    `checks.md`, `notes.md`, `summary.json`, plus `papers/` and `llm/` with what was read and asked.
 
 `python -m t2pw_slim pwml <run folder>` then applies the PWML rules to a **copy** and writes

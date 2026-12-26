@@ -181,6 +181,11 @@ def stage_rag(pw: Pathway, papers: list[tuple[str, str, str]], settings: Setting
         raise Stop(str(e)) from e
 
 
+def needs_between(pw: Pathway) -> bool:
+    """The KEGG skipped-step check is left out only when a whole KEGG frame was used: an abstract-only paper says nothing (job 170)."""
+    return not pw.run.get("kegg")
+
+
 def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Path, fresh: bool,
                   f: Any = None) -> None:
     from .llm.extract import extract_papers
@@ -231,6 +236,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
     """pathway.json, SBML and drawing; each one alone, so one failure leaves the others."""
+    from .out.describe import write_description
     from .out.drawing import draw
     from .out.sbml import write_sbml
     failed = []
@@ -248,6 +254,10 @@ def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
             pw.note("pathway", "warn", f"Drawing: {p}")
     except Exception as e:  # noqa: BLE001
         failed.append(f"drawing: {type(e).__name__}: {e}")
+    try:
+        write_description(pw, run_dir)  # after draw: it goes at the top of pathway.html
+    except Exception as e:  # noqa: BLE001
+        pw.note("pathway", "warn", f"Description not written: {type(e).__name__}: {e}")  # reading help only: the run still stands
     return failed
 
 
@@ -288,22 +298,18 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             annotate(pw, f, settings, texts.values())
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
-        def kegg_check() -> None:  # every unblocked run is compared to KEGG, after the compound ids (job 17)
+        def kegg_check() -> None:  # every run is compared to KEGG, after the compound ids (job 17)
             from .lookup.kegg import connect, frame, look_up_added
             from .lookup.kegg_split import split
             from .lookup.kegg_promote import promote
-            if pw.run.get("kegg") or any(p.text_source == "abstract_only" for p in pw.papers):
-                connect(pw, f, texts.values())  # job 21 runs either way; the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
-                split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
-                promote(pw, f)  # job 33: the gene record of the possible steps, and the spontaneous rule
-                return
-            old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
-            if (frame(pw, f, between=True) or {}).get("added"):
-                timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",
-                                                                 lambda: look_up_added(pw, f, texts.values(), old_c, old_p)))
-            connect(pw, f, texts.values())
-            split(pw, f, texts.values())
-            promote(pw, f)
+            if needs_between(pw):
+                old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
+                if (frame(pw, f, between=True) or {}).get("added"):
+                    timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",
+                                                                     lambda: look_up_added(pw, f, texts.values(), old_c, old_p)))
+            connect(pw, f, texts.values())  # job 21
+            split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
+            promote(pw, f)  # job 33: the gene record of the possible steps, and the spontaneous rule
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
         from .lookup.kegg_hold import hold  # job 36: R00220 never solid, R02287 biosynthetic, whatever put them there
         timer.run("kegg hold", lambda: _soft(pw, "KEGG held reactions", lambda: hold(pw, f)))
