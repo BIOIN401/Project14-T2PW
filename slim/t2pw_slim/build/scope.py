@@ -233,7 +233,7 @@ def _no_gene(note: str) -> bool:
 
 
 def dash_unconfirmed(pw: Pathway) -> list[str]:
-    """Product owner, 2026-12-23: a solid step with no database record and no Rhea match is `possible`. Run once, after the last
+    """Product owner, 2026-12-23: a solid step with no database record and no Rhea match is `possible`. Run after the last
     mark(): inside it the search loop's turns would see these steps dashed, and a database step they link would fall with them.
     A summary step a database backs is shown again when a step it sums up is dashed here. Returns the dashed ids."""
     dashed = []
