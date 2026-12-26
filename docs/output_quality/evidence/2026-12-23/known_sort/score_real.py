@@ -1,10 +1,14 @@
-"""Covered over the real known steps, per set, for one scored label. Frozen labels: labels.csv beside this file (job 176).
+"""Found, missed and why, over the known steps of an output folder. One command, about a minute, no model call.
 
-    python score_real.py C:/t/slimfetch/on/sc/<label> [scorer tree, default C:/t/frz-e988]
+    python score_real.py <out dir> [<out dir> ...] [--csv steps.csv] [--tree <repo>]
 
-covered today = found / all known steps. covered real = found / known steps labelled real or cannot tell (both sides of
-the ratio drop the list faults and the other-pathway steps). Found = the solid reactions match it (tests/set/score.match).
+<out dir> holds <set>_<row>/pathway.json (or <set>/runs/<row>/pathway.json); a later folder replaces a row of an earlier one.
+Every known step is one of (tests/set/score.classify, first that holds): found, other direction, as a class, dashed, missing.
+Only "found" counts as found. covered today = found / all known steps. covered real = found / steps labelled real or cannot
+tell (both sides of the ratio drop the list faults and the other-pathway steps). Labels: labels.csv beside this file
+(job 176); its "turned" column names the record of a list step written backwards, which is scored the right way round.
 Only the rows named in labels.csv are opened, so hold rows are never read. Run it through bounded_run.py."""
+import argparse
 import collections
 import csv
 import json
@@ -12,8 +16,8 @@ import sys
 from pathlib import Path
 
 KEEP = ("real", "cannot tell")
-CLASSES = ("real", "cannot tell", "list fault", "other pathway")
 SETS = ("fresh24", "dev24", "set32", "pb36")
+CLASSES = ("found", "other direction", "as a class", "dashed", "missing")
 
 
 def gold_files(tree):
@@ -24,43 +28,71 @@ def gold_files(tree):
     return out
 
 
-def found_column(label_dir, tree, labels):
-    """{(set, row, index): True/False} for every labelled step."""
-    from score import match  # the frozen scorer, put on sys.path by main
-    gold, out, cache = gold_files(tree), {}, {}
-    for x in labels:
-        k = (x["set"], x["row"])
-        if k not in cache:
-            pw = json.loads((label_dir / x["set"] / "runs" / x["row"] / "pathway.json").read_text(encoding="utf-8"))
-            cache[k] = match(pw, json.loads(gold[k].read_text(encoding="utf-8")))[0]
-        out[(*k, x["index"])] = int(x["index"]) in cache[k]
-    return out
+def pathway_file(dirs, s, row):
+    for d in reversed(dirs):
+        for p in (d / f"{s}_{row}" / "pathway.json", d / s / "runs" / row / "pathway.json"):
+            if p.exists():
+                return p
+    return None
+
+
+def turned(gold, rows):
+    """The gold with the list steps written backwards turned round."""
+    back = {int(x["index"]) for x in rows if x.get("turned")}
+    swap = lambda g: {**g, "inputs": g.get("outputs", []), "outputs": g.get("inputs", []),  # noqa: E731
+                      "input_chebi": g.get("output_chebi", []), "output_chebi": g.get("input_chebi", [])}
+    return {**gold, "steps": [swap(g) if i in back else g for i, g in enumerate(gold["steps"])]}
 
 
 def pct(a, b):
     return f"{a}/{b} ({100 * a / b:.1f}%)" if b else f"{a}/{b}"
 
 
-def report(labels, found):
+def report(labels):
     for s in (*SETS, "ALL"):
         rows = [x for x in labels if s in ("ALL", x["set"])]
-        hit = [x for x in rows if found[x["set"], x["row"], x["index"]]]
         keep = [x for x in rows if x["class"] in KEEP]
-        print(f"{s}: covered today {pct(len(hit), len(rows))} | covered real {pct(sum(x['class'] in KEEP for x in hit), len(keep))}")
-        n, f = collections.Counter(x["class"] for x in rows), collections.Counter(x["class"] for x in hit)
-        print("    " + "; ".join(f"{c}: found {f[c]}, missed {n[c] - f[c]}" for c in CLASSES))
+        n = collections.Counter(x["is"] for x in keep)
+        print(f"{s}: covered today {pct(sum(x['is'] == 'found' for x in rows), len(rows))} | covered real {pct(n['found'], len(keep))}"
+              + "".join(f" | {c} {n[c]}" for c in CLASSES[1:]))
 
 
 def main(argv):
-    if len(argv) not in (2, 3):
-        print(__doc__)
-        return 2
-    tree = Path(argv[2] if len(argv) == 3 else "C:/t/frz-e988") / "slim" / "tests"
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dirs", nargs="+", type=Path)
+    ap.add_argument("--csv")
+    ap.add_argument("--tree", type=Path, default=Path(__file__).resolve().parents[5])
+    a = ap.parse_args(argv)
+    tree = a.tree / "slim" / "tests"
     sys.path[:0] = [str(tree / "set"), str(tree.parent)]
-    labels = list(csv.DictReader((Path(__file__).with_name("labels.csv")).open(encoding="utf-8")))
-    report(labels, found_column(Path(argv[1]), tree, labels))
+    from score import classify
+    labels = list(csv.DictReader(Path(__file__).with_name("labels.csv").open(encoding="utf-8")))
+    gold, by_row = gold_files(tree), collections.defaultdict(list)
+    for x in labels:
+        by_row[x["set"], x["row"]].append(x)
+    done, absent = [], []
+    for (s, row), rows in by_row.items():
+        p = pathway_file(a.dirs, s, row)
+        if not p:
+            absent.append(f"{s}_{row}")
+            continue
+        pw = json.loads(p.read_text(encoding="utf-8"))
+        g = turned(json.loads(gold[s, row].read_text(encoding="utf-8")), rows)
+        cls = classify(pw, g)
+        for x in rows:
+            i = int(x["index"])
+            st = g["steps"][i]
+            done.append({**x, "is": cls[i], "step": " + ".join(st.get("inputs", [])) + " -> " + " + ".join(st.get("outputs", []))})
+    if absent:
+        print("NOT IN THE FOLDERS:", len(absent), "rows", " ".join(absent[:8]))
+    report(done)
+    if a.csv:
+        with open(a.csv, "w", newline="", encoding="utf-8") as h:
+            w = csv.DictWriter(h, ["set", "row", "index", "class", "is", "step"], extrasaction="ignore")
+            w.writeheader()
+            w.writerows(done)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main(sys.argv[1:]))

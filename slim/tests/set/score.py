@@ -107,6 +107,10 @@ CUR_KEYS = {norm(n) for n in CURRENCY} | CURRENCY_IDS
 # the oxidases' H2O2, and IPP, the chain extender of every prenyl-diphosphate elongation: GPP + IPP -> FPP). By name and id.
 CO_PRODUCT = {"formaldehyde", "hydrogenperoxide", "h2o2", "isopentenylpyrophosphate", "isopentenyldiphosphate", "ipp",
               "CHEBI:16842", "C00067", "PW_C001102", "CHEBI:16240", "C00027", "PW_C001783", "C00129", "CHEBI:16584", "CHEBI:128769", "PW_C001039"}
+# Co-substrates: they come along in many steps and say little about which reaction it is. By name and id.
+CO_SUBSTRATE = {"2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "alphaketoglutarate", "glutamate", "glutamine",
+                "CHEBI:30915", "CHEBI:16810", "C00026", "PW_C000134", "PW_C108873", "CHEBI:16015", "CHEBI:29985", "C00025",
+                "PW_C000095", "PW_C108875", "CHEBI:18050", "CHEBI:58359", "C00064", "PW_C000500"}
 LABEL = re.compile(r"\(\s*(?:[^()]*\s)?\d+:\d+[^()]*\)\s*$")  # "(24:5 n-3)": carbon:double bonds and n-3 / n-6 stay
 LOCANTS = re.compile(r"^\d+(?:,\d+)+-")  # what is left of "cis-8,11,14,17-" once cis- is gone
 
@@ -171,16 +175,23 @@ def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
     return steps
 
 
-def gold_steps(gold: dict, loose: bool = False, keep_all: bool = False) -> list[tuple[set[str], set[str]]]:
+def gold_steps(gold: dict, loose: bool = False, keep_all: bool = False, strict: bool = False) -> list[tuple[set[str], set[str]]]:
     """(input keys, output keys) of each gold step. Job 42: a CO_PRODUCT key is left out of its side, unless that would
-    empty the side (a step whose only molecule is IPP keeps it). keep_all returns the keys before anything is left out."""
+    empty the side (a step whose only molecule is IPP keeps it). keep_all returns the keys before anything is left out.
+    strict (the other-direction pass) leaves out co-products and co-substrates even when that empties the side."""
     out = []
     for g in gold.get("steps", []):
         sides = []
         for nk, ik in (("inputs", "input_chebi"), ("outputs", "output_chebi")):
-            full = gold_side(g.get(nk, []), g.get(ik, []))
+            names = g.get(nk, [])
+            full = gold_side(names, g.get(ik, []))
             drop = full & CO_PRODUCT
-            sides.append(gold_side(g.get(nk, []), g.get(ik, []), loose, drop if full - drop and not keep_all else frozenset()))
+            side = gold_side(names, g.get(ik, []), loose, drop if full - drop and not keep_all else frozenset())
+            if strict:  # a main compound must be there: a currency or co-substrate name alone matches nothing
+                co = CO_PRODUCT | CO_SUBSTRATE
+                main = any(n.lower().strip() not in CURRENCY and norm(n) not in co for n in names)
+                side = gold_side(names, g.get(ik, []), loose, co) if main else set()
+            sides.append(side)
         out.append((sides[0], sides[1]))
     return out
 
@@ -219,6 +230,24 @@ def match(pw: dict, gold: dict) -> tuple[dict, set, int]:
             found[gi] = how
             matched |= hits
     return found, matched, len(steps)
+
+
+def reverse_hits(pw: dict, gold: dict) -> set[int]:
+    """Gold steps a solid run step writes the other way round: a main compound of each side, never a co-substrate."""
+    steps = run_steps(pw, True)
+    return {gi for gi, (gin, gout) in enumerate(gold_steps(gold, True, strict=True))
+            if any(gout & rin and gin & rout for rin, rout in steps)}
+
+
+def classify(pw: dict, gold: dict) -> list[str]:
+    """One class per gold step, the first that holds (job 196). Only "found" counts as found; "other direction" is a solid
+    step written the other way; "dashed" is any of these with possible steps counted."""
+    found = match(pw, gold)[0]
+    back = reverse_hits(pw, gold)
+    solid = {**pw, "reactions": [{**r, "status": "filled"} if r.get("status") == "possible" else r for r in pw.get("reactions", [])]}
+    dashed = set(match(solid, gold)[0]) | reverse_hits(solid, gold)
+    return ["found" if i in found else "other direction" if i in back else "dashed" if i in dashed else "missing"
+            for i in range(len(gold.get("steps", [])))]
 
 
 def score(pw: dict, gold: dict) -> dict:
