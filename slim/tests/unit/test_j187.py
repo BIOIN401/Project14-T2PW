@@ -32,6 +32,11 @@ def test_two_charge_forms_and_places_that_fit():
     assert "a1" not in [c.id for c in pw.compounds]
 
 
+def test_a_guessed_inner_place_does_not_override_a_stated_one():
+    pw = run(step("r1", ["a"], ["b"], place="plastid"), step("r2", ["a"], ["b"], place="chloroplast_stroma", place_inferred=True))
+    assert ids(pw) == ["r1"] and (pw.reactions[0].place, pw.reactions[0].place_inferred) == ("plastid", False)
+
+
 def test_kept_apart():
     two = lambda **kw: (step("r1", ["a"], ["b"], **kw), step("r2", ["a"], ["b"]))  # noqa: E731
     assert ids(run(step("r1", ["a"], ["b"], place="cytosol"), step("r2", ["a"], ["b"], place="mitochondrion"))) == ["r1", "r2"]

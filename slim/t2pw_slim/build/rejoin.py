@@ -239,7 +239,10 @@ def join_repeats(pw: Pathway) -> None:
             _one_compound(pw, pw.compound(a), pw.compound(b))
         done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": why})
         pw.note(keep.id, "info", f"{drop.id} was joined into this step, one reaction is one step: {why}.")
+        said = (keep.place, False, keep.place_from) if keep.place and not keep.place_inferred and drop.place_inferred else None
         _absorb(pw, keep, drop)
+        if said:  # a guessed place, even an inner one, never overrides a stated one
+            keep.place, keep.place_inferred, keep.place_from = said
 
 
 def merge_steps(pw: Pathway, late: bool = False) -> list[dict]:
