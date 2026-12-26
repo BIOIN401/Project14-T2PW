@@ -66,6 +66,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 37 | 186: the own KEGG map is not recognised when KEGG calls it "X metabolism" | the gaps | CLOSED, nothing built. 4 rows have such a map (63 steps). Best rule: 9 right, 4 repeats, and only biotin gains (mark: 3 rows). Labels not reviewed |
 | 38 | 187: one reaction solid twice (rest of A170) | clearness | running |
 | 39 | 188: a place we hold from a record is lost (reviewed entry tied, Rhea id comes late, Reactome place dropped on a join) | the output itself | running |
+| 40 | 189 (TOP): why the gap filler already in the code searched nothing on 85 of 103 open rows, then repair it | the gaps | running. Part 1 is the cause only, no code change. The pass mark for part 2 is in its brief, set before part 1 was seen |
+| 41 | 190: show every recorded place of a step, marked as recorded | the output itself | brief written, waits for 178 and 188 (same files) |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -118,7 +120,11 @@ Causes of the gaps of 3 steps or more (job 184, 27 open rows, 146 steps, labels 
 | Tie, or not known | 2 | 1 |
 
 Largest single decider: the 20 reactions a KEGG map shows, 13 steps on 6 rows. That line was stopped by a safety filter and stays stopped. 16 of the 45 never fetched are dev24_122, a doubtful gap.
-`fill_gaps` (llm/gap_papers.py) searched nothing on 85 of 103 open rows: on 57 it finds no molecule named like the target, on 28 it calls the route complete (counted by the main session from the run notes). Whether it may be repaired is asked of Angad: it is a gap search in papers, close to the stopped job 185.
+`fill_gaps` (llm/gap_papers.py) searched nothing on 85 of 103 open rows: on 57 it finds no molecule named like the target, on 28 it calls the route complete (counted by the main session from the run notes). Ruled 2026-12-26 by the other session under the Dec 23 delegation: repair it, top job, cause first (job 189). It uses the paper search already in the code. Jobs 128, 152 and 185 stay stopped, and if a filter stops 189 it stays stopped too.
+
+Places, same ruling: when a step's enzyme is recorded in several places, the drawing shows all of them, marked as recorded and not chosen. No place is guessed where none is recorded. The SBML keeps it unset (job 190).
+
+What the 13% got wrong (job 178, rule "the one place every enzyme record names", coder's labels): 10 wrong of 79 decided. 7: an enzyme is recorded in several places and the rule kept a minor one they share. 3: one enzyme's record is blank or says only "membrane", so another enzyme decided alone. Leaving out either kind removes more right answers than wrong ones (59 right to 7 wrong, or 10 to 3), so there is no narrower form at 90%. Showing all places answers the 7. A lead for the neighbour rule, seen after the fact: where the neighbour already has a place, 24 right, 1 wrong, 9 unclear of 34. It needs a test on steps not used to find it.
 
 Cache note, 2026-12-26: job 185 added about 2,548 KEGG reaction records to the shared `slim/.cache` before it stopped. A cache-only replay made after that can see records an earlier one could not. Compare only replays made on the same side of it.
 
