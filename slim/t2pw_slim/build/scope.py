@@ -149,7 +149,7 @@ def mark(pw: Pathway) -> list[str]:
         uses[p.ref] = uses.get(p.ref, 0) + 1
     mains = {r.id: main_compounds(pw, r, goal, uses) for r in pw.reactions}
     for r in pw.reactions:
-        stated = r.scope == "core" and any(e.kind == "paper" for e in r.evidence)
+        stated = r.scope != "neighbour" and any(e.kind == "paper" for e in r.evidence)
         r.why = (f"it has {pw.compound(min(mains[r.id] & goal)).name}, the pathway's subject" if mains[r.id] & goal else
                  _curated(pw, r, r.id in claims) or ("a paper states it; not marked as another pathway" if stated else ""))
     for r in solid:
