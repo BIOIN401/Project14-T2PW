@@ -111,6 +111,7 @@ CO_PRODUCT = {"formaldehyde", "hydrogenperoxide", "h2o2", "isopentenylpyrophosph
 CO_SUBSTRATE = {"2oxoglutarate", "oxoglutarate", "alphaketoglutarate", "alphaketoglutarate", "glutamate", "glutamine",
                 "CHEBI:30915", "CHEBI:16810", "C00026", "PW_C000134", "PW_C108873", "CHEBI:16015", "CHEBI:29985", "C00025",
                 "PW_C000095", "PW_C108875", "CHEBI:18050", "CHEBI:58359", "C00064", "PW_C000500"}
+ATP = {"atp", "adenosine triphosphate"}
 LABEL = re.compile(r"\(\s*(?:[^()]*\s)?\d+:\d+[^()]*\)\s*$")  # "(24:5 n-3)": carbon:double bonds and n-3 / n-6 stay
 LOCANTS = re.compile(r"^\d+(?:,\d+)+-")  # what is left of "cis-8,11,14,17-" once cis- is gone
 
@@ -233,10 +234,19 @@ def match(pw: dict, gold: dict) -> tuple[dict, set, int]:
 
 
 def reverse_hits(pw: dict, gold: dict) -> set[int]:
-    """Gold steps a solid run step writes the other way round: a main compound of each side, never a co-substrate."""
+    """Gold steps a solid run step writes the other way round: a main compound of each side, never a co-substrate, and ATP
+    in both or in neither (a kinase or ligase is not its phosphatase or hydrolase run backwards)."""
     steps = run_steps(pw, True)
-    return {gi for gi, (gin, gout) in enumerate(gold_steps(gold, True, strict=True))
-            if any(gout & rin and gin & rout for rin, rout in steps)}
+    name = {c["id"]: c.get("name", "").lower() for c in pw.get("compounds", [])}
+    atp = [any(name.get(p["ref"]) in ATP for k in ("inputs", "outputs") for p in r.get(k, []))
+           for r in pw.get("reactions", []) if r.get("status") != "possible"]
+    out = set()
+    for gi, (gin, gout) in enumerate(gold_steps(gold, True, strict=True)):
+        g = gold["steps"][gi]
+        gatp = any(n.lower().strip() in ATP for n in g.get("inputs", []) + g.get("outputs", []))
+        if any(gatp == has and gout & rin and gin & rout for (rin, rout), has in zip(steps, atp)):
+            out.add(gi)
+    return out
 
 
 def classify(pw: dict, gold: dict) -> list[str]:
