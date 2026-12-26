@@ -47,17 +47,18 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 18 | 169: can a gate rule open the second loop on the plant rows of 165? | A | closed, not built. It rested on what 171 tested, and that failed |
 | 19 | 170: the KEGG check is skipped when a paper is an abstract only | A | not merged, mark not met. 23 open rows: 11 right new solid steps, 9 real but another pathway, 8 repeats, 4 right lost. The loss and the off-pathway steps come from two older rules in build/scope.py: job 174 |
 | 20 | 171: does the second loop bring the lost steps back at all? | A | assumption FAILED: the loop itself brings back 2 of 6, not 3 (the reviewer reran the 6 rows with it switched off; R00259 is solid without it). It made 8 steps solid: 4 right, 2 other pathway but joined, 2 repeats, 0 wrong. No gate rule is built. Two of the missing steps were listed by a tool and never written down: job 173 |
-| 21 | 172: a search loop step is never checked against KEGG one-way arrows (A167) | B, wrong steps | building |
+| 21 | 172: a search loop step is never checked against KEGG one-way arrows (A167) | B, wrong steps | see row 28 |
 | 22 | 173: a Rhea reaction a tool listed and the model never wrote down is lost (A168) | A | STOPPED by a safety filter during a follow-up count, not to be retried. Nothing built. Before that: 1 right and new step with a gene among the candidates with a cached record, mark 4; 77 of 159 candidates never labelled, so the question is open. No gate makes a dashed Rhea step solid |
-| 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | building, on top of 170 |
-| 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | building |
-| 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | measuring |
-| 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | next free coder |
+| 23 | 174: a new step turns a shared molecule into a hub and dashes right steps; a module found by molecules counts as the pathway's own (A169) | B | see row 29 |
+| 24 | 175: the KEGG line a paper step gets may be another reaction, or one that is already a solid step (A170) | B, wrong steps | MERGED d7132139. 5 solid steps gone: 2 wrong, 3 repeats, 0 right; one sentence and enzyme moved onto a step it does not support (g_58 r20). 624 tests. g_43 r21 (from 172's turn) now repeats r5 |
+| 25 | 176: sort all 1,450 known steps once, blind: real, list fault, other pathway | the ruler itself | MERGED 2678a349. 37 labels moved after review. See "Known steps, corrected" |
+| 26 | 178: 532 of 1,567 solid steps have no place; 347 of them because the enzymes are recorded in several | the output itself | running |
 | 27 | 177: KEGG join steps (lookup/kegg_link.py) are always dashed; let those with both ends on solid steps pass job 148's checks | B | building. Count done (coder's labels, not reviewed): 332 dashed join steps. Test "both ends on solid steps, organism gene, KEGG arrow agrees" passes 30: 22 right or neighbour, 4 shortcut or repeat, 1 loose, 3 unclear, 0 wrong; 8 of 203 rows better, 0 worse. A wider test (98 steps) was written after the labels were seen and stays out |
 | 28 | 172: a search loop step is checked against its own maps' arrows | B | MERGED e2338702. 7 solid steps that ran backwards now run right (steroids, androgens, selenium), 1 right gained, 1 turned step unclear, 0 lost; pieces 197 to 197, 622 tests |
 | 29 | 174: job 170 with scope rules H and M | A | NOT merged. Ergosterol 8 right and in one piece, but 7 loose or other pathway and 5 repeats: mark not met. H and M are safe but gain nothing alone, held for 179 |
 | 30 | 179: job 170 repaired, steps only from a module that holds the subject | A | running |
-| 31 | 180: where the steps of the real large gaps are lost (10 rows, a count) | the gaps | running |
+| 31 | 180: where the steps of the real large gaps are lost (10 rows, a count) | the gaps | DONE, not reviewed. 73 gap steps: 47 in no source the run opened, 7 in an opened source and not proposed, 0 proposed and dropped, 16 dashed, 3 no gap. No single cause a function decides: 30 have no record found (16 of them dev24_122, a doubtful gap), 14 are in KEGG with a gene on a map never opened (5 pathways), 8 dashed for the map, 7 for no record. Over all open rows the largest group of missed real steps, 57 on 11 rows, is past the 20 reactions a map lists: that line was stopped by a safety filter and stays stopped |
+| 32 | 181: a Reactome pathway whose name has a gloss in brackets is not found (omega-3) | the gaps | running |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
@@ -72,7 +73,6 @@ Plant rows can be replayed: all 100 saved plant rows run through the real run() 
 Angad: stop chasing small gains, go after the bigger leak. Order: the known list's own faults (176), then KEGG join steps (177). The search model is a bigger test and is with Angad. Paper fetching is not the lever: 10 of the 192 missed known steps in rows with papers are stated in those papers. Paper-only steps stay dashed. Source: a separate ranking made at 90dff15d, estimates from small hand checks, not proof.
 
 The bigger model test is off for now (relayed by the other session, 2026-12-25): not run, 0 spent.
-Owed when 176 is reviewed: what the merges of 164, 165 and 168 are worth, each with right steps gained and lost and the known steps gained on the corrected list, and the total. Say plainly if one is worth nothing. Right steps that are not on the list count too, in their own column.
 
 ## Shape of the output: a measure we keep (`shape/shape.py`, 2026-12-25)
 
@@ -90,6 +90,21 @@ Baseline, label j165 (before job 168), 103 open rows, 102 with a solid step. Per
 
 Joined means a shared molecule that is no currency, by KEGG id or compound id. Currency on a side of its own counts, except water, H+, CO2, O2, ammonia, phosphate, diphosphate and peroxide.
 Old figure: 697 of 1,855 with no place (Dec 23). Fewer solid steps today because of the rule that paper-only steps are dashed.
+
+## Known steps, corrected (job 176, 2026-12-25)
+
+`known_sort/score_real.py`, label j165: 813 of 1,336 real known steps (60.9%); uncorrected 827 of 1,450 (57.0%). fresh24 100/239, dev24 120/261, set32 202/270, pb36 391/566. Use these as the baseline.
+26 fatty acid steps (pb36_18 #5 to #30) are in our output in the carrier-protein form and count as missed. Counted as found: about 62.8%. This is a choice of ruler, not of output.
+
+What the earlier merges are worth. Known = real known steps on the corrected list.
+
+| Merge | Right gained | Right lost | Wrong in / out | Known before, after | Worth |
+|---|---|---|---|---|---|
+| 164 | 2 (plant rows) | 0 | 0 / 0 | 68, 68 of 83 (4 rows) | a small repair, nothing on the known list |
+| 165 | 17, and 4 joined neighbours | 0 on the 12 live rows; 10 direct steps on the plant rows, against 9 gained there | 3 in, 8 repeats | 27, 31 of 136 (11 rows; a 5th match is a list fault) | the one that pays |
+| 168 | 0 | 2, dashed and still drawn | 5 out | no known step gained or lost | finds nothing; takes out 5 wrong for 2 right. Kept |
+
+Fault in the check of 168: its base replay (`on/out/j168base`) ran without the local PathBank files, so names differ and the scorer shows 4 false gains. All other replay sets used here had the files. The step comparison in its review stands: one step changed.
 
 ## Target and largest gap (Angad, 2026-12-25)
 
