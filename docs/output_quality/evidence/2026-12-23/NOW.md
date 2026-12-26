@@ -186,4 +186,4 @@ Limits: the gap needs a known list, faults included until 176 is in; a gap at th
 
 Keep a change only if it adds more right steps than wrong ones, or removes wrong ones, and no right step is lost without a reason. Known steps are reported, never the only reason to keep or drop. General code only. Sonnet codes, a fresh Opus reviews.
 Coder prompt test, the next ten new jobs: odd numbers go to `slim-coder-old`, even to `slim-coder` (`PROMPT_TEST.md`).
-Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, 173, 185, and the check of why thin plant rows are thin.
+Jobs a safety filter stopped stay stopped: 128, 151, 152, 154, 173, 185, and the check of why thin plant rows are thin. Angad does these by hand. The log is `docs/output_quality/FILTER_STOPS.md`: add an entry each time a filter stops a job.
