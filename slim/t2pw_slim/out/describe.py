@@ -1,0 +1,304 @@
+"""description.md and the top of pathway.html, written by code from the Pathway, so it names nothing else: at a glance, follow
+it (main route as prose, then branches), where it stops (``loose_ends``, also data), details (step ids). The route runs over
+the solid core steps; with none, over the others, each said to be dashed or neighbour. A general carrier joins no two steps."""
+from __future__ import annotations
+
+import copy
+import html
+import itertools
+import re
+from pathlib import Path
+
+from ..llm.second_look import gaps
+from ..model import Pathway, Reaction, clean
+from .describe_terms import _Text, _and, _solid, _spans
+from .drawing import DRAW_MAX
+from .sbml import shown
+
+BUDGET = 200  # words of the glance and the main route together; a longer route has its middle named as a group
+class _Route:
+    """The steps as a graph, and sentences for chains of them. ``at``: the place last said (said again when it changes)."""
+
+    def __init__(self, t: _Text, steps: list[Reaction]):
+        self.t, self.at, self.by = t, None, {r.id: r for r in steps}
+        self.ins = {r.id: t.link(r.inputs) for r in steps}
+        self.outs = {r.id: t.link(r.outputs) for r in steps}
+        # b follows a when it uses what a makes, unless b only turns it straight back
+        self.nxt = {a: [b for b in self.by if b != a and self.outs[a] & self.ins[b] and not self.outs[b] <= self.ins[a]] for a in self.by}
+        self.prev = {a: [b for b in self.by if a in self.nxt[b]] for a in self.by}
+
+    def longest(self, pool: list[str], starts: list[str], nxt: dict, score=len) -> list[str]:
+        """The best of the shortest paths from each start to each step it reaches (a chain or a cycle comes out whole)."""
+        found = []
+        for s in starts:
+            paths, queue = {s: [s]}, [s]
+            for a in queue:
+                for b in nxt[a]:
+                    if b in pool and b not in paths:
+                        paths[b] = paths[a] + [b]
+                        queue.append(b)
+            found += paths.values()
+        return max(found, key=score)  # the first of the best
+
+    def main_path(self, pool: list[str]) -> list[str]:
+        made = set().union(*(self.outs[i] for i in pool))
+        # ties: a step nothing feeds, then one that takes something no step makes, then file order
+        starts = sorted(pool, key=lambda i: (any(i in self.nxt[a] for a in pool), not (self.ins[i] - made)))
+        return self.longest(pool, starts, self.nxt, lambda p: (any(self.outs[i] & self.t.targets for i in p), len(p)))
+
+    def pieces(self) -> int:
+        groups: list[set] = []  # molecules of each piece
+        for i in self.by:
+            mols = self.ins[i] | self.outs[i]
+            if self.idle(i):
+                continue
+            joined = [g for g in groups if g & mols]
+            groups = [g for g in groups if not g & mols] + [mols.union(*joined)]
+        return max(len(groups), 1)
+
+    def idle(self, i: str) -> bool:  # only carriers or currency turn over: no piece of the pathway
+        return all(m in self.t.comp and self.t.currency(m) and m not in self.t.targets for m in self.ins[i] | self.outs[i])
+
+    def carried(self, a: str, b: str) -> str | None:
+        both = self.outs[a] & self.ins[b]
+        return next((i for i in self.t.main(self.by[a].outputs) if i in both), None)
+
+    def where(self, r: Reaction) -> str:
+        if r.place == self.at:
+            return ""
+        self.at = r.place
+        return f"In {self.t.place(r.place)}, " if r.place else "At a place not known, "
+
+    def chain(self, path: list[str], carry: str | None = None, lead: str = "then") -> list[str]:
+        t, out, n, prev = self.t, [], 0, None
+        for x in path:
+            r = self.by[x]
+            if prev:
+                carry, lead = self.carried(prev, x), "then"
+            place, ins = self.where(r), t.main(r.inputs)
+            if carry not in ins:
+                out.append(f"{place}{t.names(ins)} {'make' if len(ins) > 1 else 'becomes'} {t.names(t.main(r.outputs))} {t.tag(r)}")
+                n = 1
+            elif prev and not place and n < 3 and t.main(self.by[prev].outputs) == [carry]:
+                out[-1] += f", which {t.does(r, carry)}"
+                n += 1
+            else:
+                out.append(f"{place}{t.name(carry)} {lead} {t.does(r, carry)}")
+                n = 1
+            prev = x
+        return [o + "." for o in out]
+
+    def tell(self, path: list[str], carry: str | None = None, lead: str = "then", keep: int = 0) -> list[str]:
+        """A path as sentences. With ``keep`` only that many steps at each end are told and the middle is one named group.
+        Ends with a sentence on the loop it closes, if any."""
+        t = self.t
+        a, b = (keep, len(path) - keep) if keep and len(path) > 2 * keep else (len(path),) * 2
+        out = self.chain(path[:a], carry, lead)
+        if mid := path[a:b]:
+            last = self.carried(mid[-1], path[b])
+            reach = t.name(last) if last else t.names(t.main(self.by[mid[-1]].outputs))
+            group = _spans(mid) + ("" if all(_solid(self.by[x]) for x in mid) else ", not all confirmed")
+            out.append(f"{len(mid)} more step{'s' * (len(mid) > 1)} ({group}) then lead to {reach}.")
+            out += self.chain(path[b:], last)
+        if loops := [(b - a, a, b) for a in range(len(path)) for b in range(a + 2, len(path)) if self.outs[path[b]] & self.ins[path[a]]]:
+            _, a, b = max(loops)
+            back = t.names(sorted(self.outs[path[b]] & self.ins[path[a]]))
+            out.append(f"That closes a loop, because {back} is used again (made by {path[b].upper()}, used by {path[a].upper()}).")
+        return out
+
+    def branches(self, told: list[str]) -> list[str]:
+        """Every step off the main route once: chains as paragraphs, single steps one line per molecule they hang on."""
+        t, by, ins, outs = self.t, self.by, self.ins, self.outs
+        left = [x for x in by if x not in told]
+        self.at = None
+        singles: dict[tuple, list[Reaction]] = {}
+        chains, lines, alone = [], [], []
+        while left:
+            made, used = (set().union(*(side[a] for a in told)) for side in (outs, ins))
+            # how a step hangs on what was told: after it, before it, or beside it
+            hit, where, m = next(((x, where, sorted(side[x] & seen)[0]) for where, side, seen in
+                                  (("after", ins, made), ("into", outs, used), ("also", ins, used), ("twin", outs, made))
+                                  for x in left if side[x] & seen), (None, None, None))
+            back, lead = where in ("into", "twin"), "also" if m in used else "then"
+            # no link: a separate piece starts
+            path = self.longest(left, [hit], self.prev if back else self.nxt)[::-1 if back else 1] if hit else self.main_path(left)
+            if len(path) == 1 and hit:
+                singles.setdefault((back, m, by[hit].place, "" if where == "into" else lead), []).append(by[hit])
+            elif len(path) == 1:
+                alone.append(f"- {'Carriers only' if self.idle(path[0]) else 'A separate piece'}: {self.chain(path)[0]}")
+            else:
+                said = self.tell(path, None if back else m, lead)
+                if hit is None:
+                    said[0] = f"A separate piece: {said[0]}"
+                elif back:
+                    said[0] = f"{'Feeding in at' if where == 'into' else 'Another way to'} {t.name(m)}: {said[0]}"
+                chains += [" ".join(said), ""]
+            self.at = None  # each paragraph and line says its own place
+            told = told + path
+            left = [x for x in left if x not in path]
+        for (back, m, _, lead), rs in singles.items():
+            self.at = None
+            place = self.where(rs[0])
+            if back:
+                # every input, side ones too: "dADP is made from Thioredoxin" alone would be false
+                froms = "; ".join(f"from {t.names(dict.fromkeys(p.ref for p in r.inputs))}"
+                                  + (f", with {t.names(more)}" if (more := [i for i in t.main(r.outputs) if i != m]) else "")
+                                  + f" {t.tag(r)}" for r in rs)
+                lines.append(f"- {place}{t.name(m)} is {'also ' * bool(lead)}made {froms}.")
+            else:
+                lines.append(f"- {place}{t.name(m)} {lead} {'; and '.join(t.does(r, m) for r in rs)}.")
+        out = chains + lines + alone
+        return ["### Branches and separate pieces", ""] + out if out else []
+
+
+def loose_ends(pw: Pathway) -> list[dict]:
+    """Main molecules a solid core step uses and none makes, or the reverse (second_look.gaps on the drawn steps). kind:
+    continues (a dashed or neighbour step ``by`` makes or uses it), carrier or open. A step that goes both ways leaves no end."""
+    t = _Text(pw)
+    q = copy.copy(pw)
+    q.reactions = [r for r in pw.reactions if shown(r)]
+    core = [r for r in q.reactions if _solid(r)]
+    found = []
+    for side, ids in zip(("unmade", "unused"), gaps(q, all_ends=True) if core else ([], [])):
+        have, want = ("inputs", "outputs") if side == "unmade" else ("outputs", "inputs")
+        for cid in ids:
+            at = [r for r in core if any(p.ref == cid for p in getattr(r, have))]
+            if any(r.reversible for r in at):
+                continue
+            by = [r for r in q.reactions if not _solid(r) and any(p.ref == cid for p in getattr(r, want) + (r.reversible and getattr(r, have) or []))]
+            carrier = cid not in t.targets and (cid in t.carriers or t.currency(cid) or pw.protein_named(t.comp[cid]))
+            found.append({"compound": cid, "name": t.name(cid), "side": side,
+                          "kind": "carrier" if carrier else "continues" if by else "open", "at": [r.id for r in at],
+                          "by": [r.id for r in by], "dashed": [r.id for r in by if r.status == "possible"]})
+    return found
+
+
+def _stops(ends: list[dict]) -> list[str]:
+    """Only what the file says, one sentence a kind; carriers are left out."""
+    on = [e for e in ends if e["kind"] == "continues"]
+    bare = [e for e in ends if e["kind"] == "open"]
+    out = []
+    for head, es, ids in (("Waiting on unconfirmed steps", [e for e in on if e["dashed"]], "dashed"),
+                          ("Only neighbour pathway steps make or use", [e for e in on if not e["dashed"]], "by"),
+                          ("Nothing in this file makes", [e for e in bare if e["side"] == "unmade"], None),
+                          ("Nothing in this file uses", [e for e in bare if e["side"] == "unused"], None)):
+        if es:
+            out += [f"{head}: {', '.join(e['name'] + (f' ({_spans(e[ids])})' if ids else '') for e in es)}.", ""]
+    return out
+
+
+def _glance(route: _Route, path: list[str], confirmed: bool, ends: list[dict]) -> str:
+    t = route.t
+    name, organism = clean(t.pw.name), clean(t.pw.organism)
+    if not path:
+        return f"We built no step for {name} in {organism}."
+    by, ins, outs = route.by, route.ins, route.outs
+    first, last = t.real(t.main(by[path[0]].inputs)), t.real(t.main(by[path[-1]].outputs))
+    loop = len(path) > 2 and bool(outs[path[-1]] & ins[path[0]])
+    links = list(dict.fromkeys(m for a, b in zip(path, path[1:]) if (m := route.carried(a, b)) and m not in first + last))
+    through = links if len(links) <= 3 else [links[k * (len(links) - 1) // 2] for k in range(3)]
+    parts = [f"starts from {t.names(first)}"] + ([f"passes through {t.names(through)}"] if through else [])
+    parts += [] if loop else [f"ends in {t.names(last)}"]
+    how = ("" if confirmed else "has no confirmed step; its longest unconfirmed route ") + "goes round a loop that " * loop
+    places = list(dict.fromkeys(t.place(by[x].place) for x in path if by[x].place))
+    where = f" It runs in {_and(places[:3])}{' and elsewhere' * (len(places) > 3)}." if places else ""
+    n = route.pieces()
+    made = {p.ref for r in by.values() for p in r.outputs + (r.inputs if r.reversible else [])}
+    wait = [e for e in ends if e["kind"] == "continues" and e["dashed"]]
+    stop = ""  # a stopping place is named only when a dashed step would carry on, or the named product is not made
+    if not confirmed:
+        stop = "nothing in it is confirmed"
+    elif t.targets and not t.targets & made and re.search(r"(?i)synthesis", t.pw.name):
+        stop = f"no confirmed step makes {_and(sorted({t.name(i) for i in t.targets}))}"
+    elif here := [e for e in wait if e["compound"] in first + last]:
+        stop = "an unconfirmed step would carry the route on at " + _and([f"{e['name']} ({_spans(e['dashed'])})" for e in here])
+    elif not t.targets and re.search(r"(?i)synthesis", t.pw.name):
+        stop = "no molecule in the file has the name of its product"
+    state = "Its steps are all joined" if n == 1 else f"It is in {n} separate pieces"
+    return f"{name} in {organism} {how}{_and(parts)}.{where} {state}{f', and {stop}' if stop else ''}."
+
+
+IDS = ("chebi", "kegg", "hmdb", "pubchem", "inchikey")
+
+
+def _twins(t: _Text) -> list[str]:
+    """Pairs that look like one molecule: a shared id, or one's name a synonym of the other; never when an id differs."""
+    used = {p.ref for r in t.pw.reactions if shown(r) for p in r.inputs + r.outputs} | {
+        c for x in t.pw.transports for c in x.cargo}
+    out = []
+    for a, b in itertools.combinations([c for c in t.pw.compounds if c.id in used], 2):
+        both = [(getattr(a, k), getattr(b, k)) for k in IDS if getattr(a, k) and getattr(b, k)]
+        named = any(len(x.name) > 2 and x.name.casefold() in [s.casefold() for s in y.synonyms + [y.name]]
+                    for x, y in ((a, b), (b, a)))
+        if all(x == y for x, y in both) and (both or named):
+            x, y = t.name(a.id), t.name(b.id)
+            what = f"{x} twice, as two molecules" if x == y else f"what looks like one molecule under two names, {x} and {y}"
+            out.append(f"- The file holds {what}.")
+    return out
+
+
+def _details(t: _Text, steps: list[Reaction]) -> list[str]:
+    unsure = {n.about for n in t.pw.notes if "They are not one known compartment" in n.text}
+    groups = (("Dashed, not confirmed", [r for r in steps if r.status == "possible"]),
+              ("From a neighbour pathway", [r for r in steps if r.status != "possible" and r.scope != "core"]),
+              ("In the file but not drawn, because no compound changes",
+               [r for r in t.pw.reactions if not shown(r) and not r.summary_of]),
+              ("Place inferred, not stated", [r for r in steps if r.place and r.place_inferred]),
+              ("Place recorded but not chosen", [r for r in steps if not r.place and r.id in unsure]),
+              ("Place not known", [r for r in steps if not r.place and r.id not in unsure]))
+    out = [f"- {head}: {_spans([r.id for r in rs])}." for head, rs in groups if rs]
+    if len(steps) + len(t.pw.transports) > DRAW_MAX and any(r.status == "possible" and not r.unconfirmed for r in steps):
+        out.append(f"- The drawing has more than {DRAW_MAX} steps to show, so it leaves out most dashed ones; pathway.json lists them.")
+    for x in t.pw.transports:
+        known = x.from_place or x.to_place
+        way = f"from {t.place(x.from_place)} to {t.place(x.to_place)}" if known else "between places not known"
+        tag = " (dashed)" if x.status == "possible" else " (neighbour pathway)" if x.scope == "neighbour" else ""
+        out.append(f"- {x.id.upper()}{tag} moves {t.names(x.cargo)} {way}.")
+    return out
+
+
+def describe(pw: Pathway) -> str:
+    t = _Text(pw)
+    all_steps = [r for r in pw.reactions if shown(r)]
+    core = [r for r in all_steps if _solid(r)]
+    route = _Route(t, core or all_steps)
+    path = route.main_path(list(route.by)) if route.by else []
+    ends = loose_ends(pw)
+    glance = _glance(route, path, bool(core), ends)
+    out = [f"## {clean(pw.name)} at a glance", "", glance]
+    if path:
+        for keep in (0, 4, 3, 2, 1):  # the first that fits the word budget
+            route.at = None
+            said = route.tell(path, keep=keep)
+            if len(" ".join([glance] + said).split()) < BUDGET:
+                break
+        cut = (len(said) + 1) // 2 if len(said) > 5 else len(said)  # one or two paragraphs
+        out += ["", "## Follow it", "", " ".join(said[:cut]), "", " ".join(said[cut:]), ""] + route.branches(path)
+    stops = _stops(ends) if core else ["No step is confirmed, so no loose end is listed."]
+    out += ["", "## Where it stops", ""] + (stops or ["Nothing to list."]) + _twins(t)
+    if details := _details(t, all_steps):
+        out += ["", "## Details", ""] + details
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
+
+
+def to_html(text: str) -> str:  # only the marks describe() writes: headings, lists, paragraphs
+    out = []
+    for is_item, lines in itertools.groupby(text.splitlines(), key=lambda s: s.startswith("- ")):
+        if is_item:
+            out += ["<ul>"] + [f"<li>{html.escape(s[2:])}</li>" for s in lines] + ["</ul>"]
+            continue
+        for s in filter(None, lines):
+            head = re.match(r"(#+) (.*)", s)
+            tag, body = (f"h{len(head[1])}", head[2]) if head else ("p", s)
+            out.append(f"<{tag}>{html.escape(body)}</{tag}>")
+    return "\n".join(out)
+
+
+def write_description(pw: Pathway, run_dir: Path) -> None:
+    text = describe(pw)
+    (run_dir / "description.md").write_text(text, encoding="utf-8")
+    page = run_dir / "pathway.html"
+    if page.exists():
+        body = f'<section class="description" style="max-width:60em">\n{to_html(text)}\n</section>\n'
+        s = page.read_text(encoding="utf-8")
+        page.write_text(s.replace('<div class="scroll">', body + '<div class="scroll">', 1), encoding="utf-8")

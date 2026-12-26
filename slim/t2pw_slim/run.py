@@ -236,6 +236,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
     """pathway.json, SBML and drawing; each one alone, so one failure leaves the others."""
+    from .out.describe import write_description
     from .out.drawing import draw
     from .out.sbml import write_sbml
     failed = []
@@ -253,6 +254,10 @@ def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
             pw.note("pathway", "warn", f"Drawing: {p}")
     except Exception as e:  # noqa: BLE001
         failed.append(f"drawing: {type(e).__name__}: {e}")
+    try:
+        write_description(pw, run_dir)  # after draw: it goes at the top of pathway.html
+    except Exception as e:  # noqa: BLE001
+        pw.note("pathway", "warn", f"Description not written: {type(e).__name__}: {e}")  # reading help only: the run still stands
     return failed
 
 
