@@ -612,6 +612,7 @@ def also_at(m):
                 if n not in at:
                     copies[(n.et, n.ent)].append(n)
                 at[n].update([] if e.poss else [j.label])
+    m.dashed_only = any(len(ns) > 1 and sum(bool(at[n]) for n in ns) < 2 for ns in copies.values())  # slim job 262: for the legend
     out = {}
     for ns in copies.values():
         if sum(bool(at[n]) for n in ns) > 1:
@@ -3765,7 +3766,8 @@ def legend_plan(m, lay):
     if any(n.kind == "compound" and n.cls in ("ion", "cofactor") for n in m.nodes.values()):
         items.append(("small", "small white = ion or cofactor"))
     if any(getattr(n, "cap", "") for n in m.nodes.values()):
-        items.append(("compound", "also at R#, T# = the same molecule is drawn again, at these confirmed steps"))
+        items.append(("compound", "also at R#, T# = drawn again at these confirmed steps; some repeats lack it" if getattr(m, "dashed_only", False)  # slim job 262:
+                      else "also at R#, T# = the same molecule is drawn again, at these confirmed steps"))  # never the wider one, so no row is added
     if "protein" in kinds:
         items.append(("protein", "protein / enzyme"))
     if any(str(n.ent).startswith("box_") for n in m.nodes.values()):

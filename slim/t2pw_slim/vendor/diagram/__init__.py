@@ -120,14 +120,19 @@ def _draw(ir, style=None, ident="b"):
             best = (sc, s, svg, m, lay, order, t)
     s, svg, m, lay, order, t = best[1:]
     extra = {}  # added to the chosen drawing only, so neither changes which style is chosen
-    if _R.also_at(m):  # slim job 257
-        extra["captions"] = True
-        _, m, lay = _R.render({**ir, **extra}, s, ident, tiers=t, order=order)
-    if any(crowded(v.nodes.values()) for v in (m, getattr(m, "full", None)) if v is not None):  # slim job 259
-        extra["clear_labels"] = True
-        _, m, lay = _R.render({**ir, **extra}, s, ident, tiers=t, order=order)
-    if extra:
-        svg = m.whole()
+    first = svg, m, lay
+    try:
+        if _R.also_at(m):  # slim job 257
+            extra["captions"] = True
+            _, m, lay = _R.render({**ir, **extra}, s, ident, tiers=t, order=order)
+        if any(crowded(v.nodes.values()) for v in (m, getattr(m, "full", None)) if v is not None):  # slim job 259
+            extra["clear_labels"] = True
+            _, m, lay = _R.render({**ir, **extra}, s, ident, tiers=t, order=order)
+        if extra:
+            svg = m.whole()
+    except Exception as e:  # noqa: BLE001  slim job 262: a ring can have no room for the larger boxes; the drawing already chosen stands
+        svg, m, lay = first
+        svg = svg.replace("<svg ", f'<svg data-kept="{_esc(f"{type(e).__name__}: {e}")}" ', 1)  # draw() reports it
     return s, svg, m, lay
 
 

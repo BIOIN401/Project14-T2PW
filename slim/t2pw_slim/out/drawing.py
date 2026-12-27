@@ -304,6 +304,7 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     import contextlib
     import copy
     import re
+    from html import unescape
 
     from ..vendor import diagram
     from .apart import under
@@ -356,6 +357,8 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         if m is None:
             raise ValueError("no svg in the page")
         svg = m.group(1)
+        if kept := re.match(r'<svg data-kept="([^"]*)"', svg):  # slim job 262: never a silent fallback
+            problems.append(f'no "also at" lines and no label repair on the map: {unescape(kept[1])}')
         try:
             svg = _post(svg, title, cap)
         except Exception as e:  # the picture is then the renderer's own; never lose both files
