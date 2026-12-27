@@ -45,9 +45,11 @@ def one_box(dm: dict[str, Any]) -> dict[str, Any]:
         members.sort(key=lambda m: _first_order(rec_of[m])[1])
         recs = [rec_of[m] for m in members]
         etype, key = members[0][0], f"box_{group[0]['key']}"
-        box = {"key": key, "name": f"{_first_order(recs[0])[0]} +{len(recs) - 1} more", "info": {},
-               "no_database_id": all(r.get("no_database_id") for r in recs),
-               "fold_note": f"all {len(recs)} enzymes of this step: " + " | ".join(map(_said, recs))}
+        bare = sum(bool(r.get("no_database_id")) for r in recs)  # the mark is worn when all lack an id; some is said in words
+        part = f" ({bare} of {len(recs)} without id)" if 0 < bare < len(recs) else ""
+        box = {"key": key, "name": f"{_first_order(recs[0])[0]} +{len(recs) - 1} more{part}", "info": {},
+               "no_database_id": bare == len(recs),
+               "fold_note": f"all {len(recs)} enzymes of this step{part}: " + " | ".join(map(_said, recs))}
         if etype == "protein_complex":
             box.update({k: recs[0][k] for k in ("members", "single_protein") if k in recs[0]})
         ents["protein_complexes" if etype == "protein_complex" else "proteins"].append(box)

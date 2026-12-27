@@ -26,7 +26,7 @@ def _pw():
 def test_one_box_per_step_and_the_links_follow():
     dm = to_drawing_model(_pw())
     box = {p["key"]: p for p in dm["entities"]["proteins"]}["box_rxn_r1"]
-    assert box["name"] == "Beta synthase +2 more" and not box["no_database_id"]  # a name before a number; one has an id
+    assert box["name"] == "Beta synthase +2 more (2 of 3 without id)" and not box["no_database_id"]  # a name before a number
     assert all(n in box["fold_note"] for n in ("EC 1.1.1.1", "Beta synthase; BS [UniProt P00002]", "Gamma synthase"))
     it = dm["processes"]["interactions"][0]
     assert it["right"]["entity_key"] == "box_rxn_r1" and it["name"] == "Kay inhibits Gamma synthase"
@@ -36,6 +36,7 @@ def test_one_box_per_step_and_the_links_follow():
     steps = [n for n in m.nodes.values() if n.kind == "junction"]
     assert [[z.ent for z in n.enz] for n in steps] == [["box_rxn_r1"], ["p3"]]
     assert {n.ent for n in m.nodes.values() if n.kind == "protein"} == {"box_rxn_r1", "p3"}  # no extra drawing for a link
+    assert "+N more" in importlib.import_module("t2pw_slim.vendor.diagram").render_html(dm, title="t")  # explained in the legend
 
 
 def test_a_complex_first_named_stays_one_entity_of_its_box():

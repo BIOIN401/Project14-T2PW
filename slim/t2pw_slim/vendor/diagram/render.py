@@ -3726,6 +3726,8 @@ def legend_plan(m, lay):
         items.append(("small", "small white = ion or cofactor"))
     if "protein" in kinds:
         items.append(("protein", "protein / enzyme"))
+    if any(str(n.ent).startswith("box_") for n in m.nodes.values()):
+        items.append(("protein", "+N more = N more enzymes of the same step; the hover text names them all"))
     if "complex" in kinds:
         items.append(("complex", "complex"))
     if "nucleic" in kinds:
