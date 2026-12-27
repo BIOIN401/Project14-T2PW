@@ -231,7 +231,8 @@ def _main(route: _Route) -> tuple[list[list[str]], bool, str]:
 def _way(route: _Route, path: list[str], loop: bool) -> tuple[list[str], list[str], str]:
     """(start molecules, end molecules, "starts from ..." words) of one route."""
     t, by = route.t, route.by
-    first, last = t.real(t.main(by[path[0]].inputs)), t.real(t.main(by[path[-1]].outputs))
+    from .overview import ends  # job 252: the same rule as the chain picture's end boxes
+    first, last = (ends(t, x) for x in (by[path[0]].inputs, by[path[-1]].outputs))
     links = list(dict.fromkeys(m for a, b in zip(path, path[1:]) if (m := route.carried(a, b)) and m not in first + last))
     through = links if len(links) <= 3 else [links[k * (len(links) - 1) // 2] for k in range(3)]
     parts = [f"starts from {t.names(first)}"] + ([f"passes through {t.names(through)}"] if through else [])
