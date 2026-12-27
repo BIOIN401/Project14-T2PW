@@ -109,10 +109,17 @@ def pair_group(fam):
     return _PAIR.get(fam)
 
 
+# water, H+, phosphate and diphosphate end many longer names ("pyridoxal 5'-phosphate"); never a big molecule beside carbon
+INORGANIC = ("h2o", "h+", "pi", "ppi")
+CARBONLESS = frozenset(INORGANIC + ("o2", "nh3", "mg2+", "mgcl2", "ca2+", "na+", "k+", "fe2+", "fe3+", "zn2+", "mn2+", "cu2+", "cl-"))
+
+
 def is_subject(fam, pathway_name) -> bool:
     """True when the pathway is about this molecule (CoA in 'Coenzyme A biosynthesis', NAD in 'NAD salvage'): it is then
     the story, not a side molecule, and stays a main node."""
     if not fam or not pathway_name:
         return False
     hay = " " + fold(pathway_name) + " "
-    return any(" " + fold(s) + " " in hay for s in _F[fam][0] if len(fold(s)) > 2)
+    # an inorganic one counts only where it starts a name of its own: first in the title, or after punctuation, "of" or "and"
+    before = r"(?:^|[,;:/(]| of| and) " if fam in INORGANIC else " "
+    return any(re.search(before + re.escape(fold(s)) + " ", hay) for s in _F[fam][0] if len(fold(s)) > 2)
