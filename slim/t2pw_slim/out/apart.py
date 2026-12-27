@@ -15,7 +15,7 @@ from ..vendor import diagram
 from .describe_terms import _Text
 from .sbml import shown
 
-M, ROW = 16, 17  # margin and line height, px
+M, ROW, LINE = 16, 17, 1900  # margin, line height and longest line, px: a wider map keeps its list readable at its left
 
 
 def _as_step(x: Any) -> Reaction:
@@ -100,7 +100,7 @@ def _panel(said: list[list[str]], width: float, top: float) -> tuple[str, int]:
 
     def say(s: str, style: str = "", hang: int = 0) -> None:
         nonlocal y
-        room = (width - 2 * M - hang) * (0.9 if style else 1)  # bold is wider than measured
+        room = (min(width, LINE) - 2 * M - hang) * (0.9 if style else 1)  # bold is wider than measured
         for n, line in enumerate(_wrap(s, room)):
             y += ROW
             attr = f' style="{style}"' if style else ""
