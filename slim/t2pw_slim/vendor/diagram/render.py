@@ -14,6 +14,7 @@ from xml.sax.saxutils import escape
 from PIL import ImageFont
 
 from ..currency import CARBONLESS, CURRENCY, INORGANIC, family, is_currency, is_subject, pair_group  # noqa: F401  one list with checks/layout_metrics
+from .stubs import clear_stubs
 
 
 def _font(size):
@@ -205,6 +206,7 @@ def ent_family(e, pathway_name):
 def build(ir):
     m = Model()
     m.route = ir.get("main_route") or []  # slim job 215: the reaction keys of the pathway's own main route, in order
+    m.clear = bool(ir.get("clear_labels"))  # slim job 259: set by diagram._draw on the drawing it chose
     ent = {}
     for t, k in ENT_KEYS.items():
         for e in ir["entities"].get(k, []):
@@ -3054,6 +3056,9 @@ def place_view(m, lay):
         n.y = math.floor(n.y / CELL) * CELL + CELL / 2
     unoverlap(nodes)
     clear_stub_slots(nodes)
+    if getattr(m, "clear", False):  # slim job 259
+        areas = [(r.x, r.y, r.x + r.w, r.y + r.h) for r in getattr(m, "regions", [])]
+        clear_stubs(nodes, text_boxes(m, lay, style, nodes), areas, lay["W"], lay["H"], CELL)
     for n in nodes:
         if style == "spine" and n.kind == "junction" and n.jkind == "transport":
             n.cross = cross_caption(m, n)
