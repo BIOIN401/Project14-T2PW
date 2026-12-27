@@ -12,8 +12,7 @@ from pathlib import Path
 from ..lookup.db_place import place_names
 from ..model import Participant, Pathway, Reaction, clean
 from .describe import _Route, _solid
-from .describe_terms import _spans
-from .describe_terms import _Text
+from .describe_terms import _Text, _spans
 from .route import _links
 from .sbml import shown
 
@@ -70,8 +69,14 @@ def organic(t: _Text, ids: list[str], parts) -> list[str]:
     return [i for i in ids if has.get(i, True)] or [i for i in has if has[i]]
 
 
-def meets(t: _Text, steps: list[Reaction], before: list[Reaction]) -> str:
-    """Where a further chain leaves or meets the steps drawn before it, in words ("" when it shares no molecule)."""
+def ends(t: _Text, parts) -> list[str]:
+    """What a chain's end box may hold: no carrier while a main molecule (or the title's) stands on that side, then organic()."""
+    real = [p for p in parts if p.ref in t.targets or p.ref not in t.carriers and not (p.ref in t.comp and t.currency(p.ref))]
+    return organic(t, t.main(real or parts), real or parts)
+
+
+def meets(t: _Text, steps: list[Reaction], ms: list[str], before: list[Reaction]) -> str:
+    """Where the chain ``steps`` with boxes ``ms`` meets the steps drawn before it, in words; "" when nothing is drawn before."""
     def mols(r: Reaction, side: str) -> list[str]:
         return [i for i in t.main(getattr(r, side))
                 if i not in t.carriers and (i in t.targets or i not in t.comp or not t.currency(i))]
@@ -81,12 +86,40 @@ def meets(t: _Text, steps: list[Reaction], before: list[Reaction]) -> str:
     for m in dict.fromkeys(ins + outs):
         made, used = ([r.id.upper() for r in before if m in mols(r, side)] for side in ("outputs", "inputs"))
         if m in ins and made:
-            said.append(f"from {t.name(m)}, made in {', '.join(made)}")
+            lead, other = "from " * (m == ms[0]), f"made in {', '.join(made)}"
         elif m in outs and used:
-            said.append(f"to {t.name(m)}, used in {', '.join(used)}")
+            lead, other = "to " * (m == ms[-1]), f"used in {', '.join(used)}"
         elif made or used:
-            said.append(f"{t.name(m)}, also {'made' if made else 'used'} in {', '.join(made or used)}")
-    return "; ".join(said)
+            lead, other = "", f"also {'made' if made else 'used'} in {', '.join(made or used)}"
+        else:
+            continue
+        side, verb = ("inputs", "goes in") if m in ins else ("outputs", "comes out")
+        here = ", ".join(r.id.upper() for r in steps if m in mols(r, side))
+        where = lead + t.name(m) if m in (ms[0], ms[-1]) else f"{t.name(m)} {verb} at {here}"  # a molecule the reader can find
+        said.append(f"{where}, {other}")
+    return "; ".join(said) or ("Shares no main molecule with the steps drawn above." if before else "")
+
+
+def named(t: _Text, steps: list[Reaction], moves: list, boxes: set) -> tuple[dict[str, str], list[str]]:
+    """The molecules the title names: (the words under their boxes, the lines under the caption)."""
+    synth = re.search(r"(?i)synthesis", t.pw.name)
+    words, lines = {}, []
+    for name in dict.fromkeys(t.name(c.id) for c in t.pw.compounds if c.id in t.targets):
+        ids = {i for i in t.targets if t.name(i) == name}
+        goes, comes = ([r.id.upper() for r in steps if ids & {p.ref for p in getattr(r, side)}] for side in ("inputs", "outputs"))
+        made = comes or any(r.reversible and ids & {p.ref for p in r.inputs} for r in steps)
+        words.update(dict.fromkeys(ids, "product named in the title" if synth and made else
+                                   "start named in the title" if goes and not made else "named in the title"))
+        if not goes and not comes:
+            at = ", ".join(x.id.upper() for x in moves if ids & set(x.cargo))
+            lines.append(f"No confirmed step here makes or uses {name}, named in the title." + (f" It is only moved, at {at}." if at else ""))
+            continue
+        if synth and not made:
+            lines.append(f"No confirmed step here makes {name}, named in the title.")
+        if not ids & boxes:
+            at = " and ".join(f"{verb} at {', '.join(x)}" for verb, x in (("goes in", goes), ("comes out", comes)) if x)
+            lines.append(f"{name}, named in the title, has no box of its own: it {at}.")
+    return words, lines
 
 
 def chains(pw: Pathway, routes: list[list[str]]) -> list[list[tuple[list[Reaction], list[str | None], bool]]]:
@@ -110,7 +143,7 @@ def chains(pw: Pathway, routes: list[list[str]]) -> list[list[tuple[list[Reactio
                         next((c for c in both if c in route.outs[a.id] & route.ins[b.id]), None))
 
         def end(r: Reaction, side: str) -> str:
-            ids = organic(t, t.main(getattr(r, side)), getattr(r, side))
+            ids = ends(t, getattr(r, side))
             joins = (ins if side == "inputs" else outs)[r.id]
             return next((c for c in ids if c in t.targets and c in joins), next((c for c in ids if c in joins), ids[0]))
 
@@ -217,9 +250,10 @@ def _arrow(x1: float, x2: float, y: float, dashed: bool, both: bool) -> str:
 
 
 def _row(t: _Text, top: float, steps: list[Reaction], mols: list[str], above_box: str = "", below_box: str = "",
-         x0: float = MARGIN, moves: dict[str, str] | None = None) -> tuple[str, float]:
+         x0: float = MARGIN, moves: dict[str, str] | None = None, marks: dict[str, str] | None = None) -> tuple[str, float]:
     """One row from x ``x0``, y ``top``: (its SVG, its height). above_box marks the first box, below_box the last one."""
     boxes = [_wrap(t.name(m), BOX - 16, MOL) for m in mols]
+    named_as = [_wrap((marks or {})[m], BOX, SMALL) if m in (marks or {}) else [] for m in mols]
     heads, tails = [], []
     for k, r in enumerate(steps):
         enz, enz_tip = _enzyme(t, r)
@@ -233,7 +267,7 @@ def _row(t: _Text, top: float, steps: list[Reaction], mols: list[str], above_box
         tails.append(_side_lines(t, r, mols[k], mols[k + 1]))
     half = max(len(b) for b in boxes) * 19 / 2 + 8
     above = max(half + 18, 17 * max(len(h) for h, _ in heads) + 12)
-    below = max(half + 22, 17 * max(sum(len(lines) for _, _, lines in s) for s in tails) + 26)
+    below = max(half + 22 + 17 * max(map(len, named_as)), 17 * max(sum(len(lines) for _, _, lines in s) for s in tails) + 26)
     y = top + above
     out = []
     for k, (m, lines) in enumerate(zip(mols, boxes)):
@@ -241,11 +275,12 @@ def _row(t: _Text, top: float, steps: list[Reaction], mols: list[str], above_box
         h = len(lines) * 19 + 12
         out.append(f'<g class="mol" data-mol="{html.escape(m)}"><title>{html.escape(t.name(m))}</title>'
                    f'<rect x="{x}" y="{y - h / 2:.0f}" width="{BOX}" height="{h}" rx="8"/>'
-                   + _lines(x + BOX / 2, y - h / 2 + 21, [(s, "") for s in lines], 19) + "</g>")
+                   + _lines(x + BOX / 2, y - h / 2 + 21, [(s, "") for s in lines], 19)
+                   + _lines(x + BOX / 2, y + h / 2 + 16, [(s, "muted") for s in named_as[k]], 17) + "</g>")
     for k, mark, over in ((0, above_box, True), (len(mols) - 1, below_box, False)):
         if mark:
             x, h = x0 + k * (BOX + GAP) + BOX / 2, len(boxes[k]) * 19 + 12
-            out.append(_text(x, y - h / 2 - 6 if over else y + h / 2 + 16, mark, "muted"))
+            out.append(_text(x, y - h / 2 - 6 if over else y + h / 2 + 16 + 17 * len(named_as[k]), mark, "muted"))
     for k, r in enumerate(steps):
         x1 = x0 + k * (BOX + GAP) + BOX
         mid = x1 + GAP / 2
@@ -282,63 +317,63 @@ def svg(pw: Pathway, routes: list[list[str]], caption: str) -> str:
         y += 14
         say(s, "head", 18)
 
+    moves, moved = {}, []
+    for x in _confirmed(pw)[1]:
+        known = x.from_place or x.to_place
+        moves[x.id] = f"moves from {t.place(x.from_place)} to {t.place(x.to_place)}" if known else "moves between places not known"
+        cargo = [Participant(c) for c in x.cargo]
+        r = Reaction(id=x.id, inputs=cargo, outputs=cargo, enzymes=x.transporters, status=x.status, scope=x.scope)
+        moved.append(([r], ends(t, cargo)[:1] * 2, False))
+    first = [b for route in got[:len(main)] for b in route]
+    rest = [b for route in got[len(main):] for b in route]
+    singles = [b for b in rest if len(b[0]) == 1] + moved
+    marks, notes = named(t, [r for p, _, _ in first + rest for r in p if r.status != "possible"], _confirmed(pw)[1],
+                         {m for _, ms, _ in first + rest + moved for m in ms})
+
+    need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})  # the full drawing's tag
+    say(f"{clean(pw.name)} [confirmed steps]" + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""), "head", 18)
+    for line in [caption, *notes]:
+        say(line)
+    both = any(r.reversible for p, _, _ in first + rest for r in p)
+    say("Read each row left to right. Under an arrow, + is also taken in and - also comes out. A dashed arrow is not confirmed."
+        + (" An arrow with two heads is a step that runs both ways." if both else ""))
+    before: list[Reaction] = []  # the steps drawn so far, as drawn
+
     def chain(part: list[Reaction], ms: list[str], closed: bool) -> None:
         nonlocal y
         for a in range(0, len(part), PER_ROW):
             b = min(a + PER_ROW, len(part))
             under = "continues below" if b < len(part) else f"back to the first box (cycle): {t.name(ms[0])}" if closed else ""
-            drawn, height = _row(t, y + 6, part[a:b], ms[a:b + 1], "carried on from above" if a else "", under)
+            drawn, height = _row(t, y + 6, part[a:b], ms[a:b + 1], "carried on from above" if a else "", under, marks=marks)
             body.append(drawn)
             y += height + 6
+        before.extend(part)
 
-    need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})  # the full drawing's tag
-    say(f"{clean(pw.name)} [confirmed steps]" + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""), "head", 18)
-    say(caption)
-    moved = _confirmed(pw)[1]
-    both = any(r.reversible for route in got for p, _, _ in route for r in p)
-    say("Read each row left to right. Under an arrow, + is also taken in and - also comes out. A dashed arrow is not confirmed."
-        + (" An arrow with two heads is a step that runs both ways." if both else ""))
-    before: list[Reaction] = []  # the steps drawn so far, as drawn
-    singles: list[tuple[Reaction, list[str]]] = []
-    for route in got[:len(main)]:
+    if first:
         head("Main route")
-        last = None
-        for part, ms, closed in route:
-            if last:
-                say(f"No molecule joins {last.id.upper()} to {part[0].id.upper()}: a new start.")
-            last = part[-1]
-            chain(part, ms, closed)
-            before += part
-    for part, ms, closed in (x for route in got[len(main):] for x in route):
-        if len(part) == 1:
-            singles.append((part[0], ms))
-            continue
+    for k, (part, ms, closed) in enumerate(first):
+        if k:
+            say(f"No molecule joins {before[-1].id.upper()} to {part[0].id.upper()}: a new start.")
+        chain(part, ms, closed)
+    for part, ms, closed in (b for b in rest if len(b[0]) > 1):
         head(f"{'Other confirmed' if main else 'Confirmed'} steps: {t.name(ms[0])} to {t.name(ms[-1])} ({_spans([r.id for r in part])})")
-        if said := meets(t, part, before):
+        if said := meets(t, part, ms, before):
             say(said)
         chain(part, ms, closed)
-        before += part
-    moves = {}
-    for x in moved:
-        places = (f"from {t.place(x.from_place)} to {t.place(x.to_place)}" if x.from_place or x.to_place else "between places not known")
-        moves[x.id] = f"moves {places}"
-        cargo = [Participant(c) for c in x.cargo]
-        r = Reaction(id=x.id, inputs=cargo, outputs=cargo, enzymes=x.transporters, status=x.status, scope=x.scope)
-        singles.append((r, organic(t, x.cargo, cargo)[:1] * 2))
     if singles:
         head("Other confirmed steps: single steps" if before else "Confirmed steps: single steps")
         cell = 2 * BOX + GAP  # two to a row, the space between them stays clear
         for a in range(0, len(singles), 2):
             tall = 0.0
-            for k, (r, ms) in enumerate(singles[a:a + 2]):
+            for k, (part, ms, _) in enumerate(singles[a:a + 2]):
                 x0 = MARGIN + k * (WIDTH / 2)
-                said = _wrap(meets(t, [r], before), cell, SMALL) if meets(t, [r], before) else []
+                said = [line for line in _wrap(meets(t, part, ms, before), cell, SMALL) if line]
                 body.extend(_text(x0, y + 22 + n * 17, line, "left muted") for n, line in enumerate(said))
                 under = 17 * len(said) + 8
-                drawn, height = _row(t, y + under, [r], ms, x0=x0, moves=moves)
+                drawn, height = _row(t, y + under, part, ms, x0=x0, moves=moves, marks=marks)
                 body.append(drawn)
                 tall = max(tall, under + height)
-                before.append(r)
+                before.extend(part)
             y += tall + 6
     h = int(y) + 20
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {h}" width="{WIDTH}" height="{h}">'

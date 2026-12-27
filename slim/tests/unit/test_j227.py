@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 from t2pw_slim.model import Compound, Participant, Pathway, Protein, Reaction, Transport
 from t2pw_slim.out.describe_terms import _Text
-from t2pw_slim.out.overview import amounts, chains, further, organic, route_steps, sides, svg
+from t2pw_slim.out.overview import amounts, chains, ends, further, organic, route_steps, sides, svg
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -131,3 +131,33 @@ def test_the_amount_of_a_boxed_molecule_is_said_on_either_side():
     assert "(amount: uses 4 mol a)" in texts and "(amount: makes 2 mol b)" in texts
     assert "p [confirmed steps] [ABSTRACT ONLY, needs PDF: PMID 1]" in texts
     assert not any("two heads" in s for s in texts)
+
+
+def test_the_title_molecule_is_marked_at_its_box_or_said_to_be_missing():
+    pw = _pw(_chain(2), [["r0", "r1"]], names={"m2": "serine"})
+    pw.name = "Serine biosynthesis"
+    root, texts = _texts(pw, [["r0", "r1"]])
+    box = next(g for g in root.findall(NS + "g") if g.get("data-mol") == "m2")
+    assert "product named in the title" in [t.text for t in box.findall(NS + "text")]
+    pw.name = "Glycine biosynthesis"
+    pw.compounds.append(Compound("g", "glycine"))
+    assert "No confirmed step here makes or uses glycine, named in the title." in _texts(pw, [["r0", "r1"]])[1]
+    pw = _pw([_r("r1", "a", "b"), _r("r2", "b w", "c"), _r("r3", "c", "d")], [["r1", "r2", "r3"]], names={"w": "serine"})
+    pw.name = "Serine biosynthesis"
+    said = _texts(pw, [["r1", "r2", "r3"]])[1]
+    assert "serine, named in the title, has no box of its own: it goes in at R2." in said
+    assert "No confirmed step here makes serine, named in the title." in said
+
+
+def test_a_piece_that_joins_nothing_says_so_and_a_shared_molecule_is_found_by_the_reader():
+    pw = _pw([_r("r1", "a", "b"), _r("r2", "b", "c"), _r("r3", "x b", "y"), _r("r4", "y", "z"), _r("r5", "q", "s")], [["r1", "r2"]])
+    texts = _texts(pw, [["r1", "r2"]])[1]
+    assert "mol b goes in at R3, made in R1" in texts
+    assert "Shares no main molecule with the steps drawn above." in texts
+
+
+def test_an_end_box_holds_no_carrier_beside_a_main_molecule():
+    pw = _pw([_r("r1", "a", "atp coa")], [], names={"atp": "ATP", "coa": "Coenzyme Q"})
+    t = _Text(pw)
+    assert ends(t, pw.reactions[0].outputs) == ["coa"]
+    assert ends(t, [Participant("atp")]) == ["atp"]
