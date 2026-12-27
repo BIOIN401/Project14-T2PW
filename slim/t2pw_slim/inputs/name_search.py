@@ -20,6 +20,9 @@ def search_by_name(pw: Pathway, f: Any, llm: Any, settings: Any, name: str, run_
     frame = scout(pw, f, _soft)
     names = frame_names(frame) if frame else None
     res = find_papers(f, llm, settings, name, pw.organism_names(), run_dir, names)
+    import json  # job 239, TEST ONLY, never merge: the given papers replace what the search returned
+    from pathlib import Path
+    res.pmids = json.loads((Path(run_dir).parent / "given.json").read_text(encoding="utf-8"))[name]
     if not frame:
         if not res.pmids and settings.agent_calls <= 0:
             raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))
