@@ -44,8 +44,8 @@ the literature" is allowed. Never a made-up step. A percentage always comes with
 
 ## Never retry
 
-Jobs a safety filter stopped: 128, 151, 152, 154, 173, 185, 147 (at its end), and the check of why thin plant rows are thin. No retry, no rewording,
-no other model. Angad does them by hand. Log: `docs/output_quality/FILTER_STOPS.md`; add a row when it happens. No new stop in this session.
+Jobs a safety filter stopped: 128, 151, 152, 154, 173, 185, 147 (at its end), the check of why thin plant rows are thin, and the blind reading of the human rows of 226. No retry, no rewording,
+no other model. Angad does them by hand. Log: `docs/output_quality/FILTER_STOPS.md`; add a row when it happens. New on Dec 26: the human rows of 226.
 154 is the biggest lever on gaps: 33 of the 76 real gaps of job 201.
 
 ## Tools
