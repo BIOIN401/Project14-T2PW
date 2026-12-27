@@ -1,42 +1,52 @@
-# Handoff, 2026-12-27
+# Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (its job table is the full record), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
-- `slim/loop` is pushed. Last code merge is `800d2417` (job 236).
-- Weekly usage 38% on day 3 of 7, stop at 90%. Paid tests up to about $0.15 each, cost read before EVERY pathway.
-- Not merged and not to be merged as they are: `slim/fetch-j218`, `j225`, `j228`, `j229`, `j232`, `j238`, `j239`, `j241`.
-- All labels are AI-made. No person has checked them.
+- `slim/loop` is pushed. Last code merge is `e05e72ed` (job 259, label repair). 720 unit tests pass.
+- Weekly usage about 42% on day 3 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
+- All labels and readings are AI-made. No person has looked at the new pictures yet.
+- Clarity went up. The gaps did not move.
 
-## The target
+## Merged this session
 
-A pathway with no large gap, connected, right, and clear enough for a person to follow. Judge by the largest gap and whether the reactions connect, not by known steps. Every gap gets a cause. Never a made-up step.
-Paper-only steps stay dashed, no exemptions.
+| What | Before | After |
+|---|---|---|
+| Chain picture for every pathway with 2 confirmed steps (252, 255, 258) | maps over 25 steps only, main route only | easier than the map in 11 of 12, 0 false notes in 144 |
+| One enzyme box per step, all enzymes in `description.md` (251, 254, 256) | 422 boxes in 13 rows | 250, easier in 11 of 13 |
+| Water, H+, phosphate small (253 part 1) | 46 big in 81 rows | 6, easier in 7 of 10 |
+| Side labels never cover each other (259) | 14 names in 138 rows | 0 |
 
-## Jobs of Dec 26 and 27
+## Tried and not merged
 
-- **236**, list of the unjoined dashed steps under an unchanged map: merged, both checks passed. **242**, ruler fix: not merged by its mark.
-- **237**, where right papers are lost: 17 of 28 matched by no query, 11 buried, 0 refused. **238**, search the model's other names: 4 of 20 papers on the subject, dropped.
-- **239**, hand the run a right paper: 2 better, 1 worse, 7 the same. Search words are closed. Nine of ten papers were abstracts, so full texts are not tested.
-- **241**, four of those papers in full: 1 better, 1 worse, 2 the same. Not decided: two runs on the same abstract differ as much. Two of the four rows had no room to improve.
-- **243**, two equal runs differ because the model answers the same prompt differently. Pinning a provider or a seed helps too little (69% to 45% and 41%, mark 34%). One run a side settles nothing: see row 101 of `NOW.md` for the draws a test needs.
-- **244**, main route: no one cause to repair. **245**, a place taken from a neighbour: marks not met, no third test. **240**, free stand-ins for closed papers: a no.
+- **247**, main route through dashed steps: 7 better, 6 worse. Next form: keep today's route, let a dashed step only extend an open end or bridge a gap. Needs new pathways, the saved pool is used up.
+- **248** join runs and **261** keep the fuller of two runs: both a no. In 9 of 9 rows with a large gap the gap was the same in both runs. Chance is not what keeps large gaps open.
+- **249**, one provider for extraction: a no, answers differ as much.
+- **260**, box molecule by nearest formula: 37 better, 27 worse. Error H8 stays open.
+- **253 and 259 part 2**, what KEGG's map leaves out goes small: easier in 10 of 10 and 7 of 10, but 8 of 161 were real molecules. Code on `slim/fetch-j259` at c85de2ec.
 
 ## Next
 
-1. The five jobs Angad approved on 2026-12-26 are done but for the last. 246, the sharper full-text test, is not written: only 5 fair rows exist and it needs 8 to 12. Angad decides whether to drop it, run it small, or get more papers.
-2. Angad decides: may the main route run through a dashed step, marked as not confirmed (row 102)? If yes, a new job with its own marks on rows not used by 244.
-3. For every new brief: name `C:/t/fast/j226`, `C:/t/slimfetch/j226`, read10, new30 and the hold rows as off limits BY PATH, before a file is opened (two wide scans read j226 files). A rerun needs a new `llm` cache folder, else it replays old answers.
-   `--pdf` skips the name search and the database frame. Never commit PDFs or paper text: `C:/t/slimfetch/j240` holds much of it.
-4. Small, open: 25 steps that differ both ways from their KEGG record; two boxes with one enzyme name (120 steps); a refused key at the last route question marks a finished run "incomplete"; A175, A176, A194;
-   a paper's wrong dashed step can block a KEGG frame step (one case, `next/VERDICT239.md`); two solid steps carry the record of another reaction (r21 r14, r19 r15, same file).
-   a PDF can read with its spaces lost (`pdfplumber` is not installed, `pypdf` is used; r26 of job 241, not noted by the run); the gap ruler misses a step whose record has HCO3- where the list has CO2.
+1. **257**, "also at R11" under a molecule drawn in two places: running, `C:/t/slimfetch/j257`. Then a blind reading, a code review, the merge.
+2. Part 2 of 253 again: keep big what any other drawn step makes or uses, mend the ring fault, canvas at most 1.15. New marks, rows nobody labelled (few are left in pool C of `next/RANK250.md`).
+3. Idea 5, a part of an organelle in its organelle's band. Then the lower ideas b3, b2 and c3 of `next/RANK250.md`.
+4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
+5. Gaps: no open idea closes one. A new one should start from the steps missing in both runs of job 261 (`next/RESULT261.md`), within the limits under "Never retry".
+
+## Lessons of this session
+
+- A check that uses the code's own helpers cannot see the code's fault (255: 0 false notes by the coder, 6 by the reviewer). Ask for a check that reads the finished file.
+- Do not ask for "more than the old one" where the old one already scores full marks (252).
+- Before a brief is sent, check that its rows exist and can be measured (261).
 
 ## Open with Angad
 
-- "Unjoined" goes by shared molecule (236 steps). Going by drawn line would list 627. Kept as it is unless he says otherwise.
-- To clear by hand (`git worktree remove` is denied to Claude): frz-229a, frz-229b, frz-d6be, frz-227m, wt227, wt228, wt229, wt232, wt235, wt237, wt238, wt239, wt236, wt240 to wt245, frz-241f. Keep frz-239a and frz-239g until item 1 is decided.
+- May a step with no recorded place be drawn beside its neighbour, still labelled "place not stated"? Not built until he answers.
+- 246, the sharper full-text test, stays off. Only 5 fair rows exist and it needs 8 to 12.
+- "Unjoined" goes by shared molecule (236 steps). Kept unless he says otherwise.
+- To clear by hand (`git worktree remove` is denied to Claude): under `C:/t`: frz-229b, frz-d6be, frz-227m, frz-241f, frz-ce76; under `C:/t/slimfetch`: wt227 to wt229, wt232, wt235 to wt245, wt247 to wt249, wt251, wt252.
+  Keep frz-229a and frz-220m (saved runs of 261), frz-239a and frz-239g, wt253 (part 2), mrg (the merge tree) and the worktree of 257.
 - The 14 empty plant pathways are not run again unless he says so.
 
 ## Never retry
@@ -46,6 +56,8 @@ Log: `docs/output_quality/FILTER_STOPS.md`. No new stop in this session.
 
 ## Tools
 
-- Live batch: `bash C:/t/fast/par2.sh <list> <out> <worktree> <P>`. Replay of saved runs: `C:/t/slimfetch/on/part.sh`. Compare with a base replay of the same day.
-- Merge: `git merge-tree --write-tree`, `git commit-tree` with both parents, unit tests in a detached tree, then `git merge --ff-only`.
-- `run.py` is at 400 lines, the limit.
+- `C:/t/slimfetch/OFFLIMITS.md` holds the off-limits paths, the stopped jobs and the working limits: append it to every new brief. `C:/t/slimfetch/run1.sh <job> <tree> <label> <script> [args]` is the bounded wrapper for scripts.
+- Live batch: `bash C:/t/fast/par2.sh <list> <out> <worktree> <P>`; a rerun needs a new `llm` cache folder. Never commit PDFs or paper text: `C:/t/slimfetch/j240` holds much of it.
+- Merge: `git merge-tree --write-tree`, `git commit-tree` with both parents, unit tests in the detached tree `C:/t/slimfetch/mrg`, then `git merge --ff-only`.
+- At or near the 400 line limit: `run.py` 400, `overview.py` 392, `describe.py` 387, `drawing.py` 377.
+- Small and open from before: list in the handoff of 3f0d60c0, item 4.
