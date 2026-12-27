@@ -70,11 +70,12 @@ def test_the_list_says_every_molecule_enzyme_and_place_by_name():
     pw = _pw(steps, [Transport("t1", ["z"], "cyt", None, status="possible")], atp="ATP", adp="ADP")
     pw.proteins = [Protein("p1", "kinase <k>; other name"), Protein("p2", "insulin")]
     pw.reactions[1].inputs[1].coef = 2
+    pw.reactions[2].scope = "neighbour"
     found = groups(pw, pw.reactions, pw.transports)
     said = [s for g in entries(pw, found, {"r2": "R2", "r3": "R2", "t1": "T1"}) for s in g]
     assert said == [
         "R2:  mol x + 2 ATP  ↔  mol y + ADP.  Enzyme: kinase <k>.  Place: not stated.",
-        "R2 (R3 in the data, same box):  mol y  →  mol z + insulin.  Enzyme: EC 1.1.1.1.  Place: not stated.",
+        "R2:  mol y  →  mol z + insulin.  Enzyme: EC 1.1.1.1.  Place: not stated.  Part of another pathway.",
         "T1:  mol z  →  mol z.  Transporter: not named.  Place: transport from cyt to a place not known."]
 
 
@@ -107,3 +108,15 @@ def test_the_drawing_holds_the_list_in_the_svg_and_the_page(tmp_path):
     svg, page = ((tmp_path / f"pathway.{x}").read_text("utf-8") for x in ("svg", "html"))
     ET.fromstring(svg)
     assert "join no confirmed step (1)" in svg and '<g class="apart">' in page and "R2:  mol x" in svg
+
+
+def test_the_note_names_steps_joined_only_through_a_step_that_is_not_drawn_and_says_steps_are_left_out():
+    jn = '<g class="jn reaction" data-p="R{0}" data-k="rxn_r{0}"></g>'
+    svg = ('<svg viewBox="0 0 900 80" width="900" height="80" data-core="900 80"><g class="view-core">'
+           + jn.format(1) + jn.format(3) + jn.format(4) + '</g></svg>')
+    steps = [_r("r1", "a", "b", dashed=False), _r("r2", "b", "c"), _r("r3", "c", "d"), _r("r4", "x", "y")]
+    said = " ".join(re.findall(r">([^<]*)</text>", under(svg, _pw(steps))))
+    assert "no confirmed step (1)" in said and "Joined only through steps that are not drawn: R3." in said
+    assert "leaves out are not in this list" in said
+    said = " ".join(re.findall(r">([^<]*)</text>", under(svg, _pw([steps[0], steps[3]]))))
+    assert "no confirmed step (1)" in said and "not drawn" not in said and "leaves out" not in said

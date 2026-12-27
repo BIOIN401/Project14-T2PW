@@ -55,6 +55,7 @@ def entries(pw: Pathway, found: list[list[Reaction]], labels: dict[str, str]) ->
     """Per group, one sentence per step. ``labels``: the number the map shows for each step id."""
     t = _Text(pw)
     moves = {x.id: x for x in pw.transports}
+    other = {x.id for x in [*pw.reactions, *pw.transports] if x.scope == "neighbour"}  # the map fades these
 
     def name(i: str) -> str:
         return clean(t.prot[i].name.split(";")[0].strip()) if i in t.prot else t.name(i)
@@ -67,8 +68,6 @@ def entries(pw: Pathway, found: list[list[Reaction]], labels: dict[str, str]) ->
         said = []
         for r in group:
             move = moves.get(r.id)
-            own = ("T" if move else "R") + re.sub(r"\D", "", r.id)
-            number = labels[r.id] + ("" if labels[r.id] == own else f" ({own} in the data, same box)")
             if move:
                 place = f"transport from {t.place(move.from_place)} to {t.place(move.to_place)}"
             else:
@@ -76,7 +75,8 @@ def entries(pw: Pathway, found: list[list[Reaction]], labels: dict[str, str]) ->
             by = ", ".join(map(name, r.enzymes)) or ", ".join(f"EC {e}" for e in r.ec) or "not named"
             arrow = "↔" if r.reversible else "→"
             who = "Transporter" if move else "Enzyme"
-            said.append(f"{number}:  {side(r.inputs)}  {arrow}  {side(r.outputs)}.  {who}: {by}.  Place: {place}.")
+            said.append(f"{labels[r.id]}:  {side(r.inputs)}  {arrow}  {side(r.outputs)}.  {who}: {by}.  Place: {place}."
+                        + "  Part of another pathway." * (r.id in other))
         out.append(said)
     return out
 
@@ -93,7 +93,7 @@ def _wrap(s: str, width: float) -> list[str]:
     return out
 
 
-def _panel(said: list[list[str]], width: float, top: float) -> tuple[str, int]:
+def _panel(said: list[list[str]], hidden: list[str], left: bool, width: float, top: float) -> tuple[str, int]:
     """(SVG group from y ``top``, its height). Flat: a background, lines and texts, styled by the drawing's own CSS."""
     body: list[str] = []
     y = top + 6
@@ -107,14 +107,20 @@ def _panel(said: list[list[str]], width: float, top: float) -> tuple[str, int]:
             body.append(f'<text x="{M + hang * bool(n)}" y="{y:.0f}"{attr}>{html.escape(line)}</text>')
 
     say(f"Dashed steps on this map that join no confirmed step ({sum(map(len, said))})", "font-weight:700")
-    say('These steps are also drawn on the map above. "Join" goes by the molecule as named and identified here: two names '
-        "for one molecule can hide a join. A line separates groups of steps that join each other.")
+    say("These steps are also drawn on the map above. Two steps join when they share a main molecule, directly or through "
+        "other dashed steps. A shared carrier such as ATP or water, or a regulation line, is not a join. The map can draw one "
+        "molecule in several places, so a joined step may show no line. Two names for one molecule can hide a join. A rule "
+        "across the list separates groups."
+        + " Dashed steps that the map leaves out are not in this list. The strip above the map gives their count." * left)
     for group in said:
         y += 8
         body.append(f'<line class="sep" x1="{M}" x2="{width - M:.0f}" y1="{y:.0f}" y2="{y:.0f}"/>')
         for s in group:
             y += 3
             say(s, hang=24)
+    if hidden:
+        y += 8
+        say(f"Joined only through steps that are not drawn: {', '.join(hidden)}.")
     h = int(y - top) + M
     back = f'<rect class="legendbg" x="0" y="{top:.0f}" width="{width:.0f}" height="{h}"/>'
     return f'<g class="apart">{back}{"".join(body)}</g>', h
@@ -125,17 +131,24 @@ def under(svg: str, pw: Pathway) -> str:
     map holds no such step."""
     labels = {k.split("_", 1)[1]: label for label, keys in re.findall(r'data-p="([^"]*)" data-k="((?:rxn|tr)_[^"]*)"', svg)
               for k in keys.split()}
-    found = groups(pw, [r for r in pw.reactions if shown(r)], pw.transports, set(labels))
+    steps = [r for r in pw.reactions if shown(r)]
+    found = groups(pw, steps, pw.transports, set(labels))
     if not found:
         return svg
     said = entries(pw, found, labels)
+    every = [*steps, *pw.transports]
+    # joined by the data, but only through steps the map does not draw: unjoined when the rule reads the drawn steps alone
+    alone = groups(pw, [r for r in steps if r.id in labels], [t for t in pw.transports if t.id in labels])
+    cut = {r.id for g in alone for r in g} - {r.id for g in found for r in g}
+    hidden = list(dict.fromkeys(labels[x.id] for x in every if x.id in cut))
+    left = any(x.status == "possible" and x.id not in labels for x in every)
     head, *views = re.split(r'(?=<g class="view-(?:core|full)")', svg)
     for n, v in enumerate(views):
         key = re.match(r'<g class="view-(core|full)"', v).group(1)
         dims = re.search(rf'data-{key}="([\d.]+) ([\d.]+)"', head)
         width, height = float(dims[1]), float(dims[2])
         moved = re.match(r'<g class="view-\w+" transform="translate\(0,([\d.]+)\)"', v)  # the notice strip above
-        panel, more = _panel(said, width, height - (float(moved[1]) if moved else 0))
+        panel, more = _panel(said, hidden, left, width, height - (float(moved[1]) if moved else 0))
         end = v.rindex("</g>")
         views[n] = v[:end] + panel + v[end:]
         tall = f"{height + more:.0f}"
