@@ -24,7 +24,9 @@ Paper-only steps stay dashed, no exemptions.
 
 ## Next
 
-1. Finish 236 as above.
+1. Finish 236. The repair is built on `slim/fetch-j236`, head `04c0769b` (pushed): 708 unit tests, map byte for byte the same, 0 bad. Three steps are left: a fresh blind reader on `C:/t/slimfetch/read236b/TASK.md` (it holds the
+   whole task; marks: told in 12 of 12, found in at least 11 of 12, 0 joined by a drawn line through a main molecule); a short Opus review of `67f1b94f..04c0769b` against the repair round in `C:/t/slimfetch/j236/JOB.md` and the
+   condition in `C:/t/slimfetch/j236rev/VERDICT.md`; then merge if both pass. The new "joined only through steps that are not drawn" line is not written on a map that has no list (pb36_12, set32_s_glutathione): accepted.
 2. Job 241, the four PDFs in full. They are in `C:/t/slimfetch/j239/pdf/`, each checked as whole and the right paper. Brief ready, marks fixed, not started: `C:/t/slimfetch/j241/JOB.md`. Angad asked for this run: do it first after 236.
    Trap: `--pdf` skips the name search and the database frame, which makes the pair unfair; the brief says how to do it. Never commit the PDFs or their text.
 3. Job 240, free stand-ins for closed papers: brief ready, marks fixed, not started: `C:/t/slimfetch/j240/JOB.md`.
