@@ -144,7 +144,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 116 | 257: a molecule drawn in two places says where else it stands (idea 4) | clear | WAITS for 253 and 254 (same file). `next/JOB257.md` |
 | 117 | 258: the chain picture says nothing false (repairs of 255) | right, clear | MERGED 080f92c8 with 252 and 255. False notes 25 to 0 in 144 pictures, chains unchanged, so the readings of 255 hold (easier 11 of 12, 35 of 36 answers). 1 true line lost. 716 unit tests. Every pathway with 2 confirmed steps now has `overview.svg`; before, only maps over 25. `next/RESULT258.md`, `next/VERDICT258.md` |
 | 118 | 259: part 2 of 253 without names that cover each other | clear | WAITS for 254 and 256 (same files). `next/JOB259.md` |
-| 119 | 260: the boxes of a chain follow the main molecule | right, clear | RUNNING. `next/JOB260.md` |
+| 119 | 260: the boxes of a chain follow the main molecule | right, clear | NO by M2, not merged. Nearest formula picks the box: 76 boxes changed, 37 better, 27 worse, 11 equal, 1 unsure (blind AI labels; my sheet left out the box across the arrow, about 13 lines lean on it). M1 4 of 5. Formula alone cannot tell the main pair from the cofactor pair, or which half of a split goes on. Do not try formulas again. What may: the pair KEGG's own map draws, which job 259 stores. `next/RESULT260.md`, `next/LABELS260.md` |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
