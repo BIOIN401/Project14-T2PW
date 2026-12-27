@@ -28,7 +28,7 @@ from ..llm.agent_ground import LOOP
 from ..lookup.http import FetchError
 from ..lookup.kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from ..lookup.kegg_split import GUARD
-from ..lookup.kegg_parse import _get, entries, equation, parse_flat, parse_module
+from ..lookup.kegg_parse import _get, equation, parse_flat, parse_module
 from ..lookup.kegg_solid import _kegg_ids, hub_ids
 
 RID = re.compile(r"R\d{5}")
@@ -197,55 +197,8 @@ def one_way(pw: Any) -> None:
             out.append(drop.id)
 
 
-def _drawn(kgml: dict, rids: Any) -> set[str]:
-    """The compounds (or glycans) the parsed KGML draws for the reactions ``rids``."""
-    return {c for rid in rids for _, sub, prod in kgml.get(rid, []) for x in sub | prod for c in re.findall(r"[CG]\d{5}", x)}
-
-
-def _twins(mine: dict[str, list[str]], theirs: list[dict]) -> set[str]:
-    """Of ``mine`` {KEGG id: names}, the ids that carry a name one of the drawn entries carries too: one molecule under two ids."""
-    drawn = {n.strip().rstrip(";").casefold() for e in theirs for n in e.get("NAME", [])}
-    return {k for k, names in mine.items() if drawn & {n.casefold() for n in names}}
-
-
-def map_drawn(pw: Any, f: Any) -> dict[str, list[str]]:
-    """{step id: the compounds KEGG's own map draws for its reactions}, for the drawing (job 253): the map the step's note names, else those
-    its reaction's record lists. A step whose map does not draw it has no entry: nothing is known. A participant under another id that names
-    a drawn compound counts as drawn (job 259). The first lookup KEGG does not answer ends it: what is known is kept."""
-    out, kgml, mine = {}, {}, {}
-    try:
-        for r in pw.reactions:
-            rids, maps = _cites(r), {m for e in r.evidence for m in MAPNOTE.findall(e.note or "")}
-            for rid in () if maps else rids:
-                maps |= set(OWN_MAP.findall(_get(f, "get/rn:" + rid)))
-            ids: set = set()
-            for mp in maps if rids else ():
-                if mp not in kgml:
-                    one: dict = {}
-                    parse_kgml(_get(f, f"get/rn{mp}/kgml"), one)
-                    kgml[mp] = one
-                ids |= _drawn(kgml[mp], rids)
-            if ids:
-                out[r.id] = sorted(ids)
-                mine[r.id] = {c.kegg: [c.name, *c.synonyms] for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) and c.kegg and c.kegg not in ids}
-        ask = sorted({x for rid, m in mine.items() if m for x in out[rid]})
-        named = entries(f, "cpd", ask)
-        for rid, m in mine.items():
-            out[rid] = sorted(set(out[rid]) | _twins(m, [named[x] for x in out[rid] if x in named]))
-    except FetchError as e:
-        pw.note("pathway", "warn", f"Drawing data: KEGG could not be reached ({e}), so some molecules stay big.")
-    return out
-
-
 def orient(pw: Any, f: Any) -> dict:
-    """Turn the database steps that run against KEGG's direction and against the route, then read what KEGG's maps draw."""
-    out = _turn(pw, f)
-    pw.run["map_drawn"] = map_drawn(pw, f)
-    return out
-
-
-def _turn(pw: Any, f: Any) -> dict:
-    """The turning half of orient. Records run["orient"]."""
+    """Turn the database steps that run against KEGG's direction and against the route. Records run["orient"]."""
     out: dict = {"turned": [], "kept_by_route": [], "kept_by_chemistry": [], "agreed": []}
     pw.run["orient"] = out
     cand = {}

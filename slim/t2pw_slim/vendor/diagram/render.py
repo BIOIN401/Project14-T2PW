@@ -419,18 +419,9 @@ def build(ir):
             return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], ck) not in cargo
                     and (fam_of(x) in INORGANIC and organic[side]
                          or not sideall[side] and (x["entity_key"], ck, i) not in linked))
-        off = set()  # slim job 253: what KEGG's map does not draw for the step goes small, while its side keeps one big molecule
-        for s in ("left", "right"):
-            big = [x for x in r[s] if not cur(x, s)]
-            out = [x for x in big if x.get("off_map") and (x["entity_type"], x["entity_key"], ck) not in cargo
-                   and (x["entity_key"], ck, i) not in linked]
-            if len(out) < len(big):
-                off |= {id(x) for x in out}
-        lx = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") or id(x) in off else None)) for x in r["left"]]
-        px = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") or id(x) in off else None)) for x in r["right"]]
-        for x, n in lx + px:
-            if id(x) in off and n is not None:
-                n.offmap = True
+        lx = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None)) for x in r["left"]]
+        px = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None)) for x in r["right"]]
+        for _, n in lx + px:
             if n is not None and len(n.id) == 4 and n.id[3][0] == "cur":
                 n.make_side(n.fam)
         # I2: one enzyme drawing per catalysed reaction (suffix = the reaction key), so it sits beside its reaction
@@ -1124,7 +1115,6 @@ def path_d(pts, rad=9):
 # --------------------------------------------------------------------------- regions / layout
 ROWGAP, COLGAP, TIERGAP = 22, 47, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40); VIS-29a: 56 -> 47 so lipid-a fits 3000 px
 SLOT_GAP = 16  # between side stubs sharing a slot beside one step
-SLOT_W = 300  # slim job 259: with off-map stubs, those on one side of a step stack in rows no wider than this, away from the step
 
 
 def row_height(nodes):
@@ -1307,22 +1297,8 @@ def cw_of(n):
     return n.w
 
 
-def slot_rows(mem):
-    """``mem`` cut into rows no wider than SLOT_W; a cofactor pair stays in one row. A slot with no off-map
-    stub is one row, as ever."""
-    if not any(getattr(s, "offmap", False) for s in mem):
-        return [mem]
-    rows = []
-    for s in mem:
-        if rows and (s.mate is rows[-1][-1] or sum(z.w + SLOT_GAP for z in rows[-1]) + s.w <= SLOT_W):
-            rows[-1].append(s)
-        else:
-            rows.append([s])
-    return rows
-
-
 def slot_width(mem):
-    return max(sum(s.w for s in row) + SLOT_GAP * (len(row) - 1) for row in slot_rows(mem))
+    return sum(s.w for s in mem) + SLOT_GAP * (len(mem) - 1)
 
 
 def scope_columns(nodes_by_region, x0):
@@ -3070,16 +3046,10 @@ def place_view(m, lay):
             mem.sort(key=lambda s: (0 if s.pair_role else 1, 0 if s in j.subs else 1))  # a pair first, in before out
             if sg < 0:
                 mem.reverse()
-            y = 0
-            for k, row in enumerate(slot_rows(mem)):
-                x = j.x + 14 if j.shift else j.x - slot_width(row) / 2
-                for s in row:
-                    s.x = x + s.w / 2
-                    x += s.w + SLOT_GAP
-                    s.y += y
-                    if k:  # no short leg through the row before: the router draws its line
-                        s.slot = None
-                y += side * (max(s.h for s in row) + CELL)
+            x = j.x + 14 if j.shift else j.x - slot_width(mem) / 2
+            for s in mem:
+                s.x = x + s.w / 2
+                x += s.w + SLOT_GAP
     for n in nodes:  # snap centres to the routing grid so edges meet nodes orthogonally
         n.x = math.floor(n.x / CELL) * CELL + CELL / 2
         n.y = math.floor(n.y / CELL) * CELL + CELL / 2
