@@ -593,8 +593,33 @@ def build(ir):
     decorate(m, ir, ent)
     # sign unknown regulation count
     m.stats.update(t=len(P.get("transports", [])), r=len(P.get("reactions", [])), i=ni)
+    if ir.get("captions"):  # slim job 257: set by diagram._draw on the drawing it chose; the box grows by the caption's line
+        for n, t in also_at(m).items():
+            n.cap, n.h, n.w = t, n.h + CAP_H, max(n.w, tw(t, True) + (30 if n.kind == "nucleic" else 18))
     # drop comps without content
     return m
+
+
+def also_at(m):
+    """Slim job 257: {molecule drawing: "also at R5, R9"}. A main molecule with two or more step drawings that confirmed (not dashed) steps
+    touch: under each drawing, the confirmed steps at its other drawings that do not touch this one. Side molecules, carriers, currency and
+    a drawing that only a regulation link names get none."""
+    at, copies = defaultdict(set), defaultdict(list)  # drawing -> its confirmed steps; entity -> drawings a step touches
+    for e in m.edges:
+        if e.kind in ("sub", "prod", "xin", "xout"):
+            n, j = (e.a, e.b) if e.kind in ("sub", "xin") else (e.b, e.a)
+            if n.kind in ("compound", "nucleic") and not n.side and not n.fam:
+                if n not in at:
+                    copies[(n.et, n.ent)].append(n)
+                at[n].update([] if e.poss else [j.label])
+    out = {}
+    for ns in copies.values():
+        if sum(bool(at[n]) for n in ns) > 1:
+            for n in ns:
+                tags = sorted(set().union(*(at[o] for o in ns if o is not n)) - at[n], key=lambda t: (t[0], int(t[1:])))
+                if tags:
+                    out[n] = "also at " + ", ".join(tags[:3]) + (f", +{len(tags) - 3} more" if len(tags) > 3 else "")
+    return out
 
 
 def entity_hover(e, etype, name):
@@ -1114,6 +1139,7 @@ def path_d(pts, rad=9):
 
 
 # --------------------------------------------------------------------------- regions / layout
+CAP_H = 8  # slim job 257: the "also at" line of a molecule's box
 ROWGAP, COLGAP, TIERGAP = 22, 47, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40); VIS-29a: 56 -> 47 so lipid-a fits 3000 px
 SLOT_GAP = 16  # between side stubs sharing a slot beside one step
 
@@ -3409,6 +3435,7 @@ NOID_WHAT = {"compound": "no ChEBI id in the data", "protein": "no UniProt id in
 def node_svg(n, style, m=None):
     x, y, w, h = n.x, n.y, n.w, n.h
     chip = getattr(n, "chip", None)
+    cap = getattr(n, "cap", "")  # slim job 257: a last small line inside the shape
     body_h = h - (14 if chip else 0)
     by = y - h / 2
     if n.kind == "junction":
@@ -3471,12 +3498,12 @@ def node_svg(n, style, m=None):
     pvt = {"inferred": "inferred: the paper does not state it", "default": "default: the paper does not state it",
            "db": "from a database: the paper does not state it"}.get(n.prov, "") if n.prov else ""
     tip = f"<title>{escape(n.full)}{(' [' + n.cls + ']') if n.cls else ''}{chr(10) + pvt if pvt else ''}</title>"
-    cx0 = y - h / 2 + body_h / 2
+    cx0 = y - h / 2 + (body_h - (CAP_H if cap else 0)) / 2
     shape = ""
     if n.kind == "compound":
         cl = ("n compound" + (" small" if n.cls in ("ion", "cofactor") or n.fam else "") + (" cur" if getattr(n, "cur", False) else "")
               + (" side" if n.side else ""))
-        shape = f'<rect x="{x - w / 2:.1f}" y="{by:.1f}" width="{w:.1f}" height="{body_h:.1f}" rx="{body_h / 2:.1f}"/>'
+        shape = f'<rect x="{x - w / 2:.1f}" y="{by:.1f}" width="{w:.1f}" height="{body_h:.1f}" rx="{min(body_h / 2, 14) if cap else body_h / 2:.1f}"/>'
     elif n.kind == "protein":
         cl = "n protein"
         shape = f'<rect x="{x - w / 2:.1f}" y="{by:.1f}" width="{w:.1f}" height="{body_h:.1f}" rx="3"/>'
@@ -3506,6 +3533,8 @@ def node_svg(n, style, m=None):
     ly = cx0 - (len(n.lines) - 1) * lh / 2 + 4
     for i, l in enumerate(n.lines):
         s += f'<text x="{x:.1f}" y="{ly + i * lh:.1f}" text-anchor="middle">{escape(l)}</text>'
+    if cap:
+        s += f'<text class="chip" x="{x:.1f}" y="{by + body_h - 5:.1f}" text-anchor="middle">{escape(cap)}</text>'
     for k, (ch, c) in enumerate(marks):  # small discs on the top-right corner, after the shape and the text
         hov = "<title>no database id: %s</title>" % NOID_WHAT.get(n.et, "no database id in the data") if c == "noid" else ""
         s += (f'<g class="mark {c}">{hov}<circle cx="{x + w / 2 - 2 - 11 * k:.1f}" cy="{by + 1:.1f}" r="5"/>'
@@ -3735,6 +3764,8 @@ def legend_plan(m, lay):
         items.append(("compound", "molecule"))
     if any(n.kind == "compound" and n.cls in ("ion", "cofactor") for n in m.nodes.values()):
         items.append(("small", "small white = ion or cofactor"))
+    if any(getattr(n, "cap", "") for n in m.nodes.values()):
+        items.append(("compound", "also at R#, T# = the same molecule is drawn again, at these confirmed steps"))
     if "protein" in kinds:
         items.append(("protein", "protein / enzyme"))
     if any(str(n.ent).startswith("box_") for n in m.nodes.values()):
