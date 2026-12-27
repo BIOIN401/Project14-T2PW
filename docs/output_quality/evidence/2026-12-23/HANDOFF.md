@@ -25,10 +25,8 @@ Paper-only steps stay dashed, no exemptions.
 ## Next
 
 1. Finish 236 as above.
-2. The four PDFs. Angad asked another session to download them in his own browser. Do not fetch them or work around the publisher's block. They are to land in `C:/t/slimfetch/j239/pdf/`: 10601204 (r12, the useful one), 15901686 (r10),
-   26023160 (r11), 8962082 (r26). Check they are there, and that each is the right paper, first. Then rerun those rows of job 239 with the full text against `C:/t/frz-239a`, both sides the same day.
-   Trap: `--pdf` ties a PMID and so skips the name search and the database frame, which makes the pair unfair. The test tree has to hand the PDF text to the paper the same way 3d6d216a hands over the PMID.
-   Fix the mark before the run. Four rows can show a lead, not prove one.
+2. Job 241, the four PDFs in full. They are in `C:/t/slimfetch/j239/pdf/`, each checked as whole and the right paper. Brief ready, marks fixed, not started: `C:/t/slimfetch/j241/JOB.md`. Angad asked for this run: do it first after 236.
+   Trap: `--pdf` skips the name search and the database frame, which makes the pair unfair; the brief says how to do it. Never commit the PDFs or their text.
 3. Job 240, free stand-ins for closed papers: brief ready, marks fixed, not started: `C:/t/slimfetch/j240/JOB.md`.
 4. Small, open: 25 steps that differ both ways from their KEGG record; two boxes with one enzyme name (120 steps); a refused key at the last route question marks a finished run "incomplete"; A175, A176, A194;
    a paper's wrong dashed step can block a KEGG frame step (one case, `next/VERDICT239.md`); two solid steps carry the record of another reaction (r21 r14, r19 r15, same file).
