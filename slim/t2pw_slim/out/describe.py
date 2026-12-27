@@ -314,6 +314,23 @@ def _details(t: _Text, steps: list[Reaction]) -> list[str]:
     return out
 
 
+def _enzymes(t: _Text, steps: list[Reaction]) -> list[str]:
+    """Every enzyme of each drawn step with two or more: the map prints one name and "+N more" (out/onebox.py)."""
+    if len(steps) + len(t.pw.transports) > DRAW_MAX:  # as drawing.draw leaves them out
+        steps = [r for r in steps if r.status != "possible" or r.unconfirmed] or steps[:DRAW_MAX]
+    drawn: dict[tuple, list[Reaction]] = {}  # identical steps are one step on the map, with one box
+    for r in steps:
+        sig = (frozenset(p.ref for p in r.inputs), frozenset(p.ref for p in r.outputs), r.place, r.reversible)
+        drawn.setdefault(sig, []).append(r)
+    out = []
+    for rs in drawn.values():
+        ids = list(dict.fromkeys(e for r in rs for e in r.enzymes))
+        if len(ids) > 1:
+            names = " | ".join(clean(t.prot[e].name) if e in t.prot else t.name(e) for e in ids)
+            out.append(f"- {_and([r.id.upper() for r in rs])}: {names}")
+    return out
+
+
 def describe(pw: Pathway) -> str:
     t = _Text(pw)
     all_steps = [r for r in pw.reactions if shown(r)]
@@ -340,6 +357,8 @@ def describe(pw: Pathway) -> str:
         out += ["", "## Follow it", "", " ".join(said[:cut]), "", " ".join(said[cut:] + other), ""] + route.branches(paths[0] + rest)
     stops = _stops(ends) if core else ["No step is confirmed, so no loose end is listed."]
     out += ["", "## Where it stops", ""] + (stops or ["Nothing to list."]) + _twins(t)
+    if enzymes := _enzymes(t, all_steps):
+        out += ["", "## Steps with several enzymes", ""] + enzymes
     if details := ([CHOSEN[chosen]] if chosen in CHOSEN else []) + _details(t, all_steps):
         out += ["", "## Details", ""] + details
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
