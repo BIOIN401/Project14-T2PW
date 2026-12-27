@@ -1,9 +1,10 @@
-"""Job 227: overview.svg is the main route as a plain chain: its order, where it wraps, and what is named at each step."""
+"""Jobs 227, 252: overview.svg is the confirmed steps as plain chains: its order, where it wraps, and what is named at each step."""
 import re
 import xml.etree.ElementTree as ET
 
-from t2pw_slim.model import Compound, Participant, Pathway, Protein, Reaction
-from t2pw_slim.out.overview import amounts, chains, route_steps, sides, svg
+from t2pw_slim.model import Compound, Participant, Pathway, Protein, Reaction, Transport
+from t2pw_slim.out.describe_terms import _Text
+from t2pw_slim.out.overview import amounts, chains, further, organic, route_steps, sides, svg
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -27,12 +28,12 @@ def _texts(pw, routes):
     return root, [t.text for t in root.iter(NS + "text")]
 
 
-def test_overview_needs_more_than_25_solid_steps_and_2_route_steps():
-    assert route_steps(_pw(_chain(25), [["r1", "r2"]])) is None
-    assert route_steps(_pw(_chain(26), [["r1", "gone"]])) is None
-    routes, cap = route_steps(_pw(_chain(26), [["r2", "gone", "r3"]]))
+def test_overview_needs_2_confirmed_steps_and_takes_the_first_route():
+    assert route_steps(_pw(_chain(1), [["r0"]])) is None
+    assert route_steps(_pw(_chain(2, status="possible"), [["r0", "r1"]])) is None
+    routes, cap = route_steps(_pw(_chain(4), [["r2", "gone", "r3"], ["r0"]]))
     assert routes == [["r2", "r3"]]
-    assert cap.startswith("Main route only: 2 of 26 confirmed steps.")
+    assert cap.startswith("All 4 confirmed steps: 2 on the main route, 2 off it.")
 
 
 def test_chain_is_in_route_order_and_joins_by_what_the_next_step_takes():
@@ -80,11 +81,30 @@ def test_every_other_input_and_output_is_named_and_long_names_are_whole_and_esca
     assert any("two heads" in s for s in texts)
 
 
-def test_two_routes_say_what_they_share():
-    pw = _pw([_r("r1", "a", "b"), _r("r2", "b", "c"), _r("r3", "x", "b")], [["r1", "r2"], ["r3", "r2"]])
-    texts = _texts(pw, [["r1", "r2"], ["r3", "r2"]])[1]
-    assert "Route 1 of 2: mol a to mol c" in texts and "Route 2 of 2: mol x to mol c" in texts
-    assert "Also on route 1: R2; mol b; mol c" in texts
+def test_every_confirmed_step_is_drawn_once_and_a_further_chain_says_where_it_meets():
+    pw = _pw([_r("r1", "a", "b"), _r("r2", "b", "c"), _r("r3", "c", "d"), _r("r4", "b", "e"), _r("r5", "x", "y"),
+              _r("r6", "y", "z"), _r("r7", "q", "s"), _r("r8", "s", "w", status="possible")], [["r1", "r2", "r3"], ["r4"]])
+    pw.transports = [Transport("t1", ["d"], "cy", "mi")]
+    assert further(pw, ["r1", "r2", "r3"]) == [["r5", "r6"], ["r4"], ["r7"]]
+    root, texts = _texts(pw, [["r1", "r2", "r3"], ["r4"]])
+    assert sorted(g.get("data-k") for g in root.findall(NS + "g") if g.get("class") == "step") == [
+        f"rxn_{i}" for i in ("r1", "r2", "r3", "r4", "r5", "r6", "r7", "t1")]
+    assert "Other confirmed steps: mol x to mol z (R5 and R6)" in texts
+    assert "from mol b, made in R1" in texts and "from mol d, made in R3" in texts
+    assert "moves from cy to mi" in texts
+    assert not any("Route 1" in s for s in texts)
+
+
+def test_an_end_box_holds_the_molecule_with_carbon():
+    pw = _pw([_r("r1", "h2o2 a", "po4 b"), _r("r2", "b", "o2 c"), ], [["r1", "r2"]])
+    formulas = {"h2o2": "H2O2", "a": "C3H4O3", "po4": "H3PO4", "b": "C2H4O", "o2": "O2"}
+    for c in pw.compounds:
+        c.formula = formulas.get(c.id)
+    [[(_, mols, _)]] = chains(pw, [["r1", "r2"]])
+    assert mols == ["a", "b", "o2"]  # c has no formula, so no carbon is known on that side: left as it is
+    t = _Text(pw)
+    assert organic(t, ["o2"], [Participant("o2")]) == ["o2"]
+    assert organic(t, ["po4"], [Participant("po4"), Participant("a")]) == ["a"]
 
 
 def test_a_cycle_ends_on_the_molecule_it_returns_to():
@@ -109,5 +129,5 @@ def test_the_amount_of_a_boxed_molecule_is_said_on_either_side():
     pw.run["needs_pdf"] = {"1": {}}
     texts = _texts(pw, [["r1", "r2"]])[1]
     assert "(amount: uses 4 mol a)" in texts and "(amount: makes 2 mol b)" in texts
-    assert "p [main route] [ABSTRACT ONLY, needs PDF: PMID 1]" in texts
+    assert "p [confirmed steps] [ABSTRACT ONLY, needs PDF: PMID 1]" in texts
     assert not any("two heads" in s for s in texts)
