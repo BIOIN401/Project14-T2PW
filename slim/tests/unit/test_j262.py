@@ -3,7 +3,7 @@ from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Place, Pro
 from t2pw_slim.out.drawing import to_drawing_model
 from t2pw_slim.vendor.diagram import _draw
 
-SAYS = "no line if only at dashed steps"
+SAYS = "some repeats lack it"
 
 
 def _ir(steps):
@@ -49,3 +49,4 @@ def _loop():
 def test_a_ring_with_no_room_for_the_captions_keeps_the_first_drawing():
     style, svg = _draw(to_drawing_model(_loop()), "ring")[:2]
     assert style == "ring" and "also at " not in svg
+    assert 'data-kept="ValueError: no room next to R7"' in svg  # said, not silent

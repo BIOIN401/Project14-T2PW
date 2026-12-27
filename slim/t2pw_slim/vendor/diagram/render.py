@@ -3766,7 +3766,7 @@ def legend_plan(m, lay):
     if any(n.kind == "compound" and n.cls in ("ion", "cofactor") for n in m.nodes.values()):
         items.append(("small", "small white = ion or cofactor"))
     if any(getattr(n, "cap", "") for n in m.nodes.values()):
-        items.append(("compound", "also at R#, T# = drawn again at these steps; no line if only at dashed steps" if getattr(m, "dashed_only", False)  # slim job 262:
+        items.append(("compound", "also at R#, T# = drawn again at these confirmed steps; some repeats lack it" if getattr(m, "dashed_only", False)  # slim job 262:
                       else "also at R#, T# = the same molecule is drawn again, at these confirmed steps"))  # never the wider one, so no row is added
     if "protein" in kinds:
         items.append(("protein", "protein / enzyme"))

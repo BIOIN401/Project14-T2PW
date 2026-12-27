@@ -130,8 +130,9 @@ def _draw(ir, style=None, ident="b"):
             _, m, lay = _R.render({**ir, **extra}, s, ident, tiers=t, order=order)
         if extra:
             svg = m.whole()
-    except Exception:  # noqa: BLE001  slim job 262: a ring can have no room for the larger boxes; the drawing already chosen stands
+    except Exception as e:  # noqa: BLE001  slim job 262: a ring can have no room for the larger boxes; the drawing already chosen stands
         svg, m, lay = first
+        svg = svg.replace("<svg ", f'<svg data-kept="{_esc(f"{type(e).__name__}: {e}")}" ', 1)  # draw() reports it
     return s, svg, m, lay
 
 
