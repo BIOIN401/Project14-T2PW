@@ -1,6 +1,6 @@
 # Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (rows 106 to 127 are this session), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 128 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
@@ -30,7 +30,7 @@ Read `NOW.md` first (rows 106 to 127 are this session), then this. Earlier hando
 
 ## Next
 
-1. **267**, no "1x" pills: running in wt263, `C:/t/slimfetch/j267`; then a blind reading, a code review, the merge.
+1. **269**, the number 1 is not printed and nothing moves (267 changed the layout and was a no): running in wt263, `C:/t/slimfetch/j269`; then a blind reading, a code review, the merge.
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
