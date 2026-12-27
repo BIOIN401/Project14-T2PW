@@ -20,4 +20,6 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
   on one of its enzymes only; diagram/selfcheck.py fails when an enzyme of such a box is nowhere in it (slim job 256).
 - diagram/render.py place_view and the new diagram/stubs.py: a side label under or over another box is moved last to the nearest free
   spot inside its place box (slim job 259, ERRORS.md H9). diagram/__init__.py _draw does that only to the drawing it chose.
+- diagram/render.py also_at: a molecule drawn in two places says "also at R5" inside its box, with one legend line; only on the drawing
+  diagram/__init__.py _draw chose (slim job 257).
 """
