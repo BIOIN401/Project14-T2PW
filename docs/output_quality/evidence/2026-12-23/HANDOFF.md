@@ -23,7 +23,8 @@ Paper-only steps stay dashed, no exemptions.
 
 ## Next
 
-1. Angad said yes on 2026-12-26 to five jobs: 236 (done), 243 random results, 244 main route, 245 places from a neighbour, and last the sharper full-text test with job 240 to find free texts. Rows 101 to 103 of `NOW.md` hold their state.
+1. Angad said yes on 2026-12-26 to five jobs. Done: 236 merged; 243, 244, 245 reviewed, nothing to build. Running: 240 (free search). Last: 246, the sharper full-text test, not written; it needs about 48 to 72 runs, so ask Angad about the cost first.
+   Every brief from now on names `C:/t/fast/j226`, `C:/t/slimfetch/j226`, read10, new30 and the hold rows as off limits BY PATH, before a file is opened: two wide scans read j226 files.
 2. Job 241 is done, not decided (`next/VERDICT241.md`). Angad decides: a new test that can answer (only rows whose paper names the gap steps, three draws a side, a new reply cache for each draw), or leave full texts.
    For any new pair: the shared reply cache replays old answers, so a rerun needs a new `llm` cache folder. `--pdf` skips the name search and the database frame. Never commit the PDFs or their text.
 3. Job 240, free stand-ins for closed papers: brief ready, marks fixed, not started: `C:/t/slimfetch/j240/JOB.md`. Its start was tied to a clear lead from 241, which did not come: Angad decides.

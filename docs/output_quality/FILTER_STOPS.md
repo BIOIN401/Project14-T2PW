@@ -49,6 +49,7 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Files: brief `C:/t/slimfetch/read10/JOB.md`, folders `h01` to `h10` beside it, key `C:/t/slimfetch/j226/key.json` (do not open it before labelling).
 - Got to: some reference pages were fetched. No label was written.
 - Left: all ten rows. Six of them have no solid step on either build, so only h01, h04, h08 and h09 hold steps to label.
+- Exposure, 2026-12-26: wide scans of jobs 244 and 245 opened job 226 files (27 and 30 pathway files; names, organisms, step counts, routes and the build folder were read, and five name lines of its row list). No answer key was seen. One step of one row was labelled for its place. The rows are out of both jobs. Agents and the main session of that day should not be the blind reader.
 
 ## Stopped partway
 
