@@ -123,7 +123,7 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
         if not req.pathway_name:
             raise Stop("Give PubMed ids, a PDF, pasted text, or a pathway name to search for.")
         from .inputs.name_search import search_by_name  # A9: database frame first; stops only with no paper and no frame
-        pmids, found_by = search_by_name(pw, f, llm, settings, req.pathway_name, run_dir), "search"  # B5: no paper and no frame goes to the search loop
+        pmids, found_by = search_by_name(pw, f, llm, settings, req.pathway_name, run_dir), "search"; tied.update({p: str(run_dir.parent / f"{p}.pdf") for p in pmids if (run_dir.parent / f"{p}.pdf").is_file()})  # noqa: E702  job 241 TEST ONLY, never merge: the PDF beside the runs is read
     if pmids and not settings.core_api_key:  # once per run, not per paper
         pw.note("pathway", "info", "CORE was skipped: CORE_API_KEY is not set.")
     for pmid in pmids:
