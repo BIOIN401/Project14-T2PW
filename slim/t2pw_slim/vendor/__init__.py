@@ -22,4 +22,6 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
   spot inside its place box (slim job 259, ERRORS.md H9). diagram/__init__.py _draw does that only to the drawing it chose.
 - diagram/render.py also_at: a molecule drawn in two places says "also at R5" inside its box, with one legend line; only on the drawing
   diagram/__init__.py _draw chose (slim job 257).
+- diagram/render.py, legend_plan: where the drawing has a molecule drawn again only at dashed steps, the "also at" entry says such a one has
+  no line; diagram/__init__.py _draw keeps the first drawing when the second one raises (slim job 262).
 """
