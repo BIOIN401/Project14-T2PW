@@ -21,7 +21,7 @@ Read `NOW.md` first (rows 106 to 127 are this session), then this. Earlier hando
 
 ## Tried and not merged
 
-- **247**, main route through dashed steps: 7 better, 6 worse. Next form: keep today's route, let a dashed step only extend an open end or bridge a gap. Needs new pathways, the saved pool is used up.
+- **247, 266, 268**, main route through dashed steps: 247 read 7 better, 6 worse. A rule that only adds dashed steps to today's route (266) acts on 39 of 179 names, but only 23 of 48 added steps are right and 21 are wrong or of another pathway (268). The idea rests. Bridging a gap alone looked better (4 of 6 right, 0 wrong) but acts on 5 names.
 - **248** join runs and **261** keep the fuller of two runs: both a no. In 9 of 9 rows with a large gap the gap was the same in both runs. Chance is not what keeps large gaps open.
 - **249**, one provider for extraction: a no, answers differ as much.
 - **260**, box molecule by nearest formula: 37 better, 27 worse. Error H8 stays open.
@@ -30,7 +30,7 @@ Read `NOW.md` first (rows 106 to 127 are this session), then this. Earlier hando
 
 ## Next
 
-1. **268**, labels on the dashed steps 266's rule adds (`C:/t/slimfetch/j268`): only if they hold, run about 15 new names for a real test of the rule. **267**, no "1x" pills: running in wt263, `C:/t/slimfetch/j267`; then a blind reading, a code review, the merge.
+1. **267**, no "1x" pills: running in wt263, `C:/t/slimfetch/j267`; then a blind reading, a code review, the merge.
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.

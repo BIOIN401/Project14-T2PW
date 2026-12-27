@@ -152,7 +152,7 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 124 | 265: what KEGG's map leaves out goes small, unless another drawn step makes or uses it (third form of 253 part 2) | clear | NO at its free check, no code. The rule keeps 7 of the 8 real molecules big, but 104 of the 153 others go big again (49 stay small, 77 needed). The idea rests. AI-made labels. `next/RESULT265.md` |
 | 125 | 266: today's main route stays, a dashed step may only extend an open end or bridge a gap (follow-up of 247) | gap, clear | STOPPED at its gate, no code: 9 unjudged names, 12 needed. The rule acts on 39 of 179 names, 34 extend, 5 bridge, 63 dashed steps added. Cost $0.0031. `next/RESULT266.md` |
 | 126 | 267: the number 1 is not drawn on a line | clear | RUNNING. Today 187 of 213 maps, 4357 of 4792 number pills say 1. `next/JOB267.md` |
-| 127 | 268: are the dashed steps that 266's rule adds right? 30 names already judged elsewhere, labels only | gap | RUNNING. Decides whether new pathways are bought for a real test. `next/JOB268.md` |
+| 127 | 268: are the dashed steps that 266's rule adds right? 30 names already judged elsewhere, labels only | gap | NO on M1 and M2, the idea rests, no new pathways bought. Of 48 added steps 23 right (48%, 80% needed), 14 wrong, 7 of another pathway, 1 repeat, 3 unclear. 10 of the 14 wrong have no such enzyme found in the organism. Rows: 14 better, 13 worse, 3 unclear. Bridging a gap did better than growing an end (4 of 6 right, 0 wrong) but acts on 5 of 179 names. AI-made labels, one reader. `next/LABELS268.md` |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
