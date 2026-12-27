@@ -1,11 +1,11 @@
 # Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 124 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
 - `slim/loop` is pushed. Last code merge is `1d645332` (job 262). 726 unit tests pass.
-- Weekly usage about 42% on day 3 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
+- Weekly usage 54% on day 4 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
 - All labels and readings are AI-made. No person has looked at the new pictures yet.
 - Clarity went up. The gaps did not move.
 
@@ -26,11 +26,12 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 - **249**, one provider for extraction: a no, answers differ as much.
 - **260**, box molecule by nearest formula: 37 better, 27 worse. Error H8 stays open.
 - **253 and 259 part 2**, what KEGG's map leaves out goes small: easier in 10 of 10 and 7 of 10, but 8 of 161 were real molecules. Code on `slim/fetch-j259` at c85de2ec.
+- **263 and 264**, a part of an organelle in its organelle's band: 263 read easier in 7 of 10 but lost step numbers and enzyme names; 264 lost none but line crossings rose 16.2% (limit 14%). The idea rests. Code 62048f26 on `slim/fetch-j264`.
 
 ## Next
 
-1. **264**, a part in its organelle's band (idea 5, second form after 263): running in wt263, `C:/t/slimfetch/j264`. Then a blind reading, a code review, the merge. If it is not decided again, the idea rests.
-2. Part 2 of 253 again: keep big what any other drawn step makes or uses, mend the ring fault, canvas at most 1.15. New marks, rows nobody labelled (few are left in pool C of `next/RANK250.md`).
+1. **265**, part 2 of 253, third form: running in wt253, `C:/t/slimfetch/j265`. Free check on the old labels, then code, a labelling, a blind reading, a code review, the merge.
+2. If 265 is not a clear yes, that idea rests too.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
 5. Gaps: no open idea closes one. A new one should start from the steps missing in both runs of job 261 (`next/RESULT261.md`), within the limits under "Never retry".
@@ -44,7 +45,7 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 ## Open with Angad
 
 - May a step with no recorded place be drawn beside its neighbour, still labelled "place not stated"? Not built until he answers.
-- When one reaction is recorded in both the stroma and the plastid: two boxes, as today, or one box with both places? 264 keeps two.
+- When one reaction is recorded in both the stroma and the plastid: two boxes, as today, or one box with both places? It stays two while no job changes it.
 - 246, the sharper full-text test, stays off. Only 5 fair rows exist and it needs 8 to 12.
 - "Unjoined" goes by shared molecule (236 steps). Kept unless he says otherwise.
 - To clear by hand (`git worktree remove` is denied to Claude): under `C:/t`: frz-229b, frz-d6be, frz-227m, frz-241f, frz-ce76; under `C:/t/slimfetch`: wt227 to wt229, wt232, wt235 to wt245, wt247 to wt249, wt251, wt252.
