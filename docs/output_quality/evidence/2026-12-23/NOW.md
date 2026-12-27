@@ -142,8 +142,9 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 114 | 255: the chain picture again, reader's faults repaired, 12 unused rows, new marks | clear | NO by M5, not merged. Readings passed: chain 35 of 36, map 35 of 36; chain easier in 11 of 12, map in 1. The review found false notes in 10 of 77 pool rows, two of them test rows; the coder's own check used the same helpers and saw none. Repairs in 258. `next/RESULT255.md`, `next/READ255a.md` to `c`, `next/VERDICT255.md` |
 | 115 | 256: a regulated enzyme is named on its box, and description.md lists every enzyme of a step | clear | RUNNING, merges together with 254. `next/JOB256.md` |
 | 116 | 257: a molecule drawn in two places says where else it stands (idea 4) | clear | WAITS for 253 and 254 (same file). `next/JOB257.md` |
-| 117 | 258: the chain picture says nothing false (repairs of 255) | right, clear | RUNNING. `next/JOB258.md` |
+| 117 | 258: the chain picture says nothing false (repairs of 255) | right, clear | MERGED 080f92c8 with 252 and 255. False notes 25 to 0 in 144 pictures, chains unchanged, so the readings of 255 hold (easier 11 of 12, 35 of 36 answers). 1 true line lost. 716 unit tests. Every pathway with 2 confirmed steps now has `overview.svg`; before, only maps over 25. `next/RESULT258.md`, `next/VERDICT258.md` |
 | 118 | 259: part 2 of 253 without names that cover each other | clear | WAITS for 254 and 256 (same files). `next/JOB259.md` |
+| 119 | 260: the boxes of a chain follow the main molecule | right, clear | RUNNING. `next/JOB260.md` |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
