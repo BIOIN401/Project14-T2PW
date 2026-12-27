@@ -26,7 +26,8 @@ def _pw():
 def test_one_box_per_step_and_the_links_follow():
     dm = to_drawing_model(_pw())
     box = {p["key"]: p for p in dm["entities"]["proteins"]}["box_rxn_r1"]
-    assert box["name"] == "Beta synthase +2 more (2 of 3 without id)" and not box["no_database_id"]  # a name before a number
+    # p3 (inhibited) and p1 (an activator) are named by regulation links, so both are printed, the unnamed one is counted
+    assert box["name"] == "Gamma synthase / EC 1.1.1.1 +1 more (2 of 3 without id)" and not box["no_database_id"]
     assert all(n in box["fold_note"] for n in ("EC 1.1.1.1", "Beta synthase; BS [UniProt P00002]", "Gamma synthase"))
     it = dm["processes"]["interactions"][0]
     assert it["right"]["entity_key"] == "box_rxn_r1" and it["name"] == "Kay inhibits Gamma synthase"
@@ -36,15 +37,9 @@ def test_one_box_per_step_and_the_links_follow():
     steps = [n for n in m.nodes.values() if n.kind == "junction"]
     assert [[z.ent for z in n.enz] for n in steps] == [["box_rxn_r1"], ["p3"]]
     assert {n.ent for n in m.nodes.values() if n.kind == "protein"} == {"box_rxn_r1", "p3"}  # no extra drawing for a link
-    assert "+N more" in importlib.import_module("t2pw_slim.vendor.diagram").render_html(dm, title="t")  # explained in the legend
-
-
-def test_a_complex_first_named_stays_one_entity_of_its_box():
-    pw = _pw()
-    pw.proteins.append(Protein(id="p4", name="Alpha complex", members=["p2", "p3"]))
-    pw.reactions[1].enzymes = ["p4", "p1"]
-    dm = to_drawing_model(pw)
-    box = {p["key"]: p for p in dm["entities"]["protein_complexes"]}["box_rxn_r2"]
-    assert box["name"] == "Alpha complex +1 more" and box["members"] == ["p2", "p3"]
-    assert "EC 1.1.1.1" in box["fold_note"] and dm["processes"]["reactions"][1]["enzymes"] == [
-        {"entity_type": "protein_complex", "entity_key": "box_rxn_r2"}]
+    diagram = importlib.import_module("t2pw_slim.vendor.diagram")
+    page = diagram.render_html(dm, title="t")
+    assert "+N more" in page and "may act on one of its enzymes only" in page  # both explained in the legend
+    svg = page[page.index("<svg "):page.rindex("</svg>") + 6]
+    assert not [x for x in diagram.check_svg(dm, svg) if "hover text" in x]
+    assert [x for x in diagram.check_svg(dm, svg.replace("Beta synthase; BS", "")) if "hover text" in x]

@@ -394,6 +394,11 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     for e in edges:
         for k in (e.get("data-ik") or "").split():  # one line may carry several keys (identical copies of a step stating one modifier)
             drawn_ik.setdefault(k, []).append(e)
+    for p in ir["entities"].get("proteins", []):  # a box of several enzymes (out/onebox.py): each is printed or in its hover text
+        for g in (g for g in view.iter(NS + "g") if p.get("enzymes") and g.get("data-ent") == f"protein:{p['key']}"):
+            said = " ".join("".join(g.itertext()).split())
+            issues += [f"{label}: enzyme {n[:40]!r} is neither printed nor in its box's hover text"
+                       for n in p["enzymes"] if " ".join(n.split()) not in said]
     # reactions: substrates, products, every enzyme of every copy, in the reaction's compartment
     merged = {}
     for r in P.get("reactions", []):

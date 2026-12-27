@@ -3728,6 +3728,8 @@ def legend_plan(m, lay):
         items.append(("protein", "protein / enzyme"))
     if any(str(n.ent).startswith("box_") for n in m.nodes.values()):
         items.append(("protein", "+N more = N more enzymes of the same step; the hover text names them all"))
+    if any(e.kind in REG_KINDS and any(str(n.ent).startswith("box_") for n in (e.a, e.b)) for e in m.edges):
+        items.append(("protein", "a regulation line to such a box may act on one of its enzymes only"))
     if "complex" in kinds:
         items.append(("complex", "complex"))
     if "nucleic" in kinds:
