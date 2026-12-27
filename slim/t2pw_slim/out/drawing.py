@@ -13,6 +13,7 @@ from typing import Any
 
 from ..lookup.db_place import place_names
 from ..model import Pathway, clean
+from .onebox import one_box
 from .sbml import RECORDS, shown
 
 AUTO = "__auto_state__"
@@ -201,10 +202,10 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     if need_auto[0]:
         states.append({"key": "bs_auto", "name": AUTO, "subcellular_location_key": None, "cell_type_key": None,
                        "place": "", "place_basis": "not_stated"})
-    return _scrub({"pathway": {"name": pw.name}, "entities": ents, "cell_types": ctypes, "subcellular_locations": locs,
+    return _scrub(one_box({"pathway": {"name": pw.name}, "entities": ents, "cell_types": ctypes, "subcellular_locations": locs,
             "biological_states": states,
             "processes": {"reactions": reactions, "transports": transports, "interactions": interactions},
-            "drawing_source": "slim", "main_route": [f"rxn_{i}" for i in ((pw.run.get("main_route") or {}).get("routes") or [[]])[0]]})
+            "drawing_source": "slim", "main_route": [f"rxn_{i}" for i in ((pw.run.get("main_route") or {}).get("routes") or [[]])[0]]}))
 
 
 def _n(pw: Pathway, eid: str) -> str:
