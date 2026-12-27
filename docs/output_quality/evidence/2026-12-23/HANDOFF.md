@@ -4,7 +4,7 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 
 ## State
 
-- `slim/loop` is pushed. Last code merge is `e05e72ed` (job 259, label repair). 720 unit tests pass.
+- `slim/loop` is pushed. Last code merge is `9b856e91` (job 257). 724 unit tests pass.
 - Weekly usage about 42% on day 3 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
 - All labels and readings are AI-made. No person has looked at the new pictures yet.
 - Clarity went up. The gaps did not move.
@@ -17,6 +17,7 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 | One enzyme box per step, all enzymes in `description.md` (251, 254, 256) | 422 boxes in 13 rows | 250, easier in 11 of 13 |
 | Water, H+, phosphate small (253 part 1) | 46 big in 81 rows | 6, easier in 7 of 10 |
 | Side labels never cover each other (259) | 14 names in 138 rows | 0 |
+| "also at R11" under a molecule drawn in two places (257) | no note | easier in 10 of 10, 0 false in 95 rows |
 
 ## Tried and not merged
 
@@ -28,9 +29,9 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 
 ## Next
 
-1. **257**, "also at R11" under a molecule drawn in two places: running, `C:/t/slimfetch/j257`. Then a blind reading, a code review, the merge.
+1. **262** (legend sentence, ring guard) and **263** (idea 5, a part in its organelle's band): running, `C:/t/slimfetch/j262` and `j263`. 263 needs a blind reading, both a code review, then the merge.
 2. Part 2 of 253 again: keep big what any other drawn step makes or uses, mend the ring fault, canvas at most 1.15. New marks, rows nobody labelled (few are left in pool C of `next/RANK250.md`).
-3. Idea 5, a part of an organelle in its organelle's band. Then the lower ideas b3, b2 and c3 of `next/RANK250.md`.
+3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
 5. Gaps: no open idea closes one. A new one should start from the steps missing in both runs of job 261 (`next/RESULT261.md`), within the limits under "Never retry".
 
