@@ -13,6 +13,7 @@ from typing import Any
 
 from ..lookup.db_place import place_names
 from ..model import Pathway, clean
+from .offmap import off_map
 from .onebox import one_box
 from .sbml import RECORDS, shown
 
@@ -121,6 +122,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
 
     reactions = []
     steps = [r for r in pw.reactions if shown(r)]
+    off = off_map(pw, steps)
     for r in steps:
         filled = {e.accession for e in r.evidence if e.kind == "db" and e.db == "Rhea"}
         db = _db_only(r)
@@ -128,6 +130,9 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         left = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.inputs]
         right = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.outputs]
         name = " + ".join(_n(pw, p.ref) for p in r.inputs) + " -> " + " + ".join(_n(pw, p.ref) for p in r.outputs)
+        for x in left + right:
+            if x["entity_key"] in off.get(r.id, ()):
+                x["off_map"] = True
         rec = {"key": f"rxn_{r.id}", "type": "reaction", "name": name[:200],
                "direction": "<>" if r.reversible else ">", "direction_stated": bool(r.reversible and quote),
                "biological_state_key": skey(r.place), "place_basis": _pbasis(r),

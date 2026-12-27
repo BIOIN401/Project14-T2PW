@@ -19,4 +19,8 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
 - diagram/render.py, legend_plan: a line explaining "+N more" when a step's enzymes are one box (slim jobs 251, 254), and one saying a regulation line to such a box may act
   on one of its enzymes only; diagram/selfcheck.py fails when an enzyme of such a box is nowhere in it (slim job 256).
 - diagram/render.py place_view and the new diagram/stubs.py: a side label under or over another box is moved last to the nearest free
-  spot inside its place box (slim job 259, ERRORS.md H9)."""
+  spot inside its place box (slim job 259, ERRORS.md H9).
+- diagram/render.py, build(): a participant the model marks "off_map" (KEGG's map does not draw it for the step) is a small molecule
+  while its side keeps a big one (slim job 253).
+- diagram/__init__.py _draw: the style is chosen on the model without the "off_map" marks, so they never change it (slim job 259).
+- diagram/render.py slot_width and place_view: where off-map labels make one side of a step wider than SLOT_W they stack in rows (slim job 259)."""

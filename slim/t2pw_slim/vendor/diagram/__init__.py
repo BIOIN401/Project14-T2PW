@@ -113,11 +113,24 @@ def _draw(ir, style=None, ident="b"):
     """Best of several (DRAW-RENDERER): every style (or the one asked for), unwrapped and wrapped, scored by the
     readability gate (layout_metrics.layout_score, weights in SCORE_W); the lowest score wins (ties: the old auto-pick
     first). Deterministic: same IR, same drawing."""
-    best = None
-    for s, order, t, svg, m, lay, q, sc in candidates(ir, style, ident):
+    best, plain = None, _plain(ir)
+    for s, order, t, svg, m, lay, q, sc in candidates(plain, style, ident):
         if best is None or sc < best[0]:
-            best = (sc, s, svg, m, lay)
-    return best[1:]
+            best = (sc, s, svg, m, lay, order, t)
+    s, svg, m, lay, order, t = best[1:]
+    if plain is not ir:  # slim job 259: "off_map" never chooses the style, band order or wrap; the chosen one is drawn again with it
+        _, m, lay = _R.render(ir, s, ident, tiers=t, order=order)
+        svg = m.whole()
+    return s, svg, m, lay
+
+
+def _plain(ir):
+    """``ir`` without the participants' "off_map" marks, or ``ir`` itself when it has none."""
+    rx = (ir.get("processes") or {}).get("reactions") or []
+    if not any(x.get("off_map") for r in rx for x in r["left"] + r["right"]):
+        return ir
+    bare = lambda side: [{k: v for k, v in x.items() if k != "off_map"} for x in side]  # noqa: E731
+    return {**ir, "processes": {**ir["processes"], "reactions": [{**r, "left": bare(r["left"]), "right": bare(r["right"])} for r in rx]}}
 
 
 def render_svg(ir: dict, *, style: str | None = None, ident: str = "b") -> str:
