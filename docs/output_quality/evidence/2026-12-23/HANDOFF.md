@@ -4,7 +4,7 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 
 ## State
 
-- `slim/loop` is pushed. Last code merge is `9b856e91` (job 257). 724 unit tests pass.
+- `slim/loop` is pushed. Last code merge is `1d645332` (job 262). 726 unit tests pass.
 - Weekly usage about 42% on day 3 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
 - All labels and readings are AI-made. No person has looked at the new pictures yet.
 - Clarity went up. The gaps did not move.
@@ -29,9 +29,8 @@ Read `NOW.md` first (rows 106 to 120 are this session), then this. Earlier hando
 
 ## Next
 
-1. **262** (legend sentence, ring guard): one repair round after its review, `C:/t/slimfetch/j262`. Then the reviewer again, then the merge.
+1. **264**, a part in its organelle's band (idea 5, second form after 263): running in wt263, `C:/t/slimfetch/j264`. Then a blind reading, a code review, the merge. If it is not decided again, the idea rests.
 2. Part 2 of 253 again: keep big what any other drawn step makes or uses, mend the ring fault, canvas at most 1.15. New marks, rows nobody labelled (few are left in pool C of `next/RANK250.md`).
-   **264**, a part in its organelle's band (idea 5, second form after 263): brief written, starts when 262 is merged. If it is not decided again, the idea rests.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
 5. Gaps: no open idea closes one. A new one should start from the steps missing in both runs of job 261 (`next/RESULT261.md`), within the limits under "Never retry".
