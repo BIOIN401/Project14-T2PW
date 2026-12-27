@@ -1,6 +1,6 @@
 # Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (rows 106 to 124 are this session), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 126 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
@@ -25,13 +25,13 @@ Read `NOW.md` first (rows 106 to 124 are this session), then this. Earlier hando
 - **248** join runs and **261** keep the fuller of two runs: both a no. In 9 of 9 rows with a large gap the gap was the same in both runs. Chance is not what keeps large gaps open.
 - **249**, one provider for extraction: a no, answers differ as much.
 - **260**, box molecule by nearest formula: 37 better, 27 worse. Error H8 stays open.
-- **253 and 259 part 2**, what KEGG's map leaves out goes small: easier in 10 of 10 and 7 of 10, but 8 of 161 were real molecules. Code on `slim/fetch-j259` at c85de2ec.
+- **253 and 259 part 2**, what KEGG's map leaves out goes small: easier in 10 of 10 and 7 of 10, but 8 of 161 were real molecules. Code on `slim/fetch-j259` at c85de2ec. **265**, a third rule, failed its free check: it makes 104 of 153 side molecules big again. The idea rests.
 - **263 and 264**, a part of an organelle in its organelle's band: 263 read easier in 7 of 10 but lost step numbers and enzyme names; 264 lost none but line crossings rose 16.2% (limit 14%). The idea rests. Code 62048f26 on `slim/fetch-j264`.
 
 ## Next
 
-1. **265**, part 2 of 253, third form: running in wt253, `C:/t/slimfetch/j265`. Free check on the old labels, then code, a labelling, a blind reading, a code review, the merge.
-2. If 265 is not a clear yes, that idea rests too.
+1. **266**, dashed steps only added to today's route (follow-up of 247): running in wt247, `C:/t/slimfetch/j266`. **267**, no "1x" pills: running in wt263, `C:/t/slimfetch/j267`. Each then needs its blind reading or labels, a code review, the merge.
+2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
 5. Gaps: no open idea closes one. A new one should start from the steps missing in both runs of job 261 (`next/RESULT261.md`), within the limits under "Never retry".
