@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 from t2pw_slim.model import Compound, Participant, Pathway, Protein, Reaction, Transport
 from t2pw_slim.out.describe_terms import _Text
-from t2pw_slim.out.overview import amounts, chains, ends, further, organic, route_steps, sides, svg
+from t2pw_slim.out.overview import amounts, chains, ends, further, route_steps, sides, svg
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -103,8 +103,8 @@ def test_an_end_box_holds_the_molecule_with_carbon():
     [[(_, mols, _)]] = chains(pw, [["r1", "r2"]])
     assert mols == ["a", "b", "o2"]  # c has no formula, so no carbon is known on that side: left as it is
     t = _Text(pw)
-    assert organic(t, ["o2"], [Participant("o2")]) == ["o2"]
-    assert organic(t, ["po4"], [Participant("po4"), Participant("a")]) == ["a"]
+    assert ends(t, [Participant("o2")]) == ["o2"]
+    assert ends(t, [Participant("po4"), Participant("a")]) == ["a"]
 
 
 def test_a_cycle_ends_on_the_molecule_it_returns_to():
@@ -138,7 +138,7 @@ def test_the_title_molecule_is_marked_at_its_box_or_said_to_be_missing():
     pw.name = "Serine biosynthesis"
     root, texts = _texts(pw, [["r0", "r1"]])
     box = next(g for g in root.findall(NS + "g") if g.get("data-mol") == "m2")
-    assert "product named in the title" in [t.text for t in box.findall(NS + "text")]
+    assert "named in the title" in [t.text for t in box.findall(NS + "text")]
     pw.name = "Glycine biosynthesis"
     pw.compounds.append(Compound("g", "glycine"))
     assert "No confirmed step here makes or uses glycine, named in the title." in _texts(pw, [["r0", "r1"]])[1]
@@ -161,3 +161,38 @@ def test_an_end_box_holds_no_carrier_beside_a_main_molecule():
     t = _Text(pw)
     assert ends(t, pw.reactions[0].outputs) == ["coa"]
     assert ends(t, [Participant("atp")]) == ["atp"]
+
+
+def test_a_currency_molecule_in_a_box_counts_as_shared_and_a_move_makes_nothing():
+    names = {"amp": "AMP", "b": "beta"}
+    pw = _pw([_r("r1", "a", "amp"), _r("r2", "amp", "c"), _r("r3", "x", "b")], [["r1"]], names=names)
+    assert "from AMP, made in R1" in _texts(pw, [["r1"]])[1]
+    pw.transports = [Transport("t1", ["b"], "cy", "mi"), Transport("t2", ["b"], "mi", "nu")]
+    texts = _texts(pw, [["r1"]])[1]
+    assert "from beta, made in R3" in texts and not any("made in T" in s or "R3, T1" in s for s in texts)
+
+
+def test_no_line_about_the_title_that_could_be_wrong():
+    def said(title, names, synonyms=()):
+        pw = _pw([_r("r1", "a", "b")] + [_r("r2", "b", "c")], [["r1", "r2"]], names=names)
+        pw.name = title
+        pw.compounds.append(Compound("x", title.split()[0] if "biosynthesis" in title else title))
+        pw.compounds[0].synonyms = list(synonyms)
+        return [s for s in _texts(pw, [["r1", "r2"]])[1] if "in the title" in s]
+
+    assert said("Galactose biosynthesis", {}) == ["No confirmed step here makes or uses Galactose, named in the title."]
+    assert said("Galactose biosynthesis", {"b": "D-Galactose"}) == []  # the name stands in a molecule of the picture
+    assert said("Galactose biosynthesis", {}, ["UDP-galactose"]) == []
+    assert said("Gluconeogenesis", {}) == []  # a compound that is just the title
+
+    def made(product):
+        pw = _pw([_r("r1", "u", "b"), _r("r2", "b", "c")], [["r1", "r2"]], names={"u": "uridine", "c": product})
+        pw.name = "Uridine biosynthesis"
+        return "No confirmed step here makes uridine, named in the title." in _texts(pw, [["r1", "r2"]])[1]
+
+    assert made("uridine 5'-monophosphate") and not made("beta-uridine")  # another molecule, against a form of the same one
+    pw = _pw(_chain(2), [["r0", "r1"]], names={"m2": "D-Serine", "m1": "L-Serine"})
+    pw.name = "Serine biosynthesis"
+    root, texts = _texts(pw, [["r0", "r1"]])
+    marked = [g.get("data-mol") for g in root.findall(NS + "g") if "named in the title" in [t.text for t in g.findall(NS + "text")]]
+    assert marked == ["m1"]
