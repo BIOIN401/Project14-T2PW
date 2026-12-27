@@ -1,5 +1,5 @@
 """Slim job 259 (ERRORS.md H9): no side label of a step is left under or over another box. render.place_view calls clear_stubs last,
-after the grid snap and the two older nudges; a drawing where no side label meets anything is not touched."""
+after the grid snap and the two older nudges, on the chosen drawing only (diagram._draw), so it never changes which style is chosen."""
 from __future__ import annotations
 
 PAD = 4  # the gap a moved label keeps, so lines and arrowheads still have room beside it
@@ -23,6 +23,11 @@ def legs(stubs):
             out.append((s, (s.x - 1, min(yb, s.y), s.x + 1, max(yb, s.y))))
             out.append((s, (min(j.x, s.x), yb - 1, max(j.x, s.x), yb + 1)))
     return out
+
+
+def crowded(nodes):
+    """True when a side label meets another box: only then is a drawing made again with clear_stubs."""
+    return any(_meets(s.rect(), n.rect()) for s in nodes if s.side for n in nodes if n is not s)
 
 
 def clear_stubs(nodes, texts, areas, W, H, cell):

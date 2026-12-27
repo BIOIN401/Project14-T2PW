@@ -8,6 +8,7 @@ from importlib import resources
 from . import metrics as _M
 from . import render as _R
 from .selfcheck import check_svg
+from .stubs import crowded
 
 __all__ = ["render_svg", "render_html", "diagram_metrics", "selfcheck", "drawing_geometry"]
 
@@ -116,8 +117,12 @@ def _draw(ir, style=None, ident="b"):
     best = None
     for s, order, t, svg, m, lay, q, sc in candidates(ir, style, ident):
         if best is None or sc < best[0]:
-            best = (sc, s, svg, m, lay)
-    return best[1:]
+            best = (sc, s, svg, m, lay, order, t)
+    s, svg, m, lay, order, t = best[1:]
+    if any(crowded(v.nodes.values()) for v in (m, getattr(m, "full", None)) if v is not None):  # slim job 259
+        _, m, lay = _R.render({**ir, "clear_labels": True}, s, ident, tiers=t, order=order)
+        svg = m.whole()
+    return s, svg, m, lay
 
 
 def render_svg(ir: dict, *, style: str | None = None, ident: str = "b") -> str:
