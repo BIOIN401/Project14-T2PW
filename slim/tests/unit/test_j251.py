@@ -2,6 +2,7 @@
 import importlib
 
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Protein, Reaction, Regulation
+from t2pw_slim.out.describe import describe
 from t2pw_slim.out.drawing import to_drawing_model
 
 render = importlib.import_module("t2pw_slim.vendor.diagram.render")
@@ -43,3 +44,10 @@ def test_one_box_per_step_and_the_links_follow():
     svg = page[page.index("<svg "):page.rindex("</svg>") + 6]
     assert not [x for x in diagram.check_svg(dm, svg) if "hover text" in x]
     assert [x for x in diagram.check_svg(dm, svg.replace("Beta synthase; BS", "")) if "hover text" in x]
+
+
+def test_the_description_names_every_enzyme_of_a_box():
+    text = describe(_pw())
+    assert "## Steps with several enzymes\n\n- R1 and R3: EC 1.1.1.1 | Beta synthase; BS | Gamma synthase\n" in text
+    assert "R2:" not in text  # one enzyme: nothing to add
+    assert "several enzymes" not in describe(Pathway(name="Dee biosynthesis", organism="Testus"))
