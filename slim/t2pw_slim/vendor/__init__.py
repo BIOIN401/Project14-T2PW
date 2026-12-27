@@ -13,4 +13,6 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
 - diagram/render.py, the place badge of a step with no place names the places recorded for its enzymes (all in the hover text), with a
   legend line (slim job 190).
 - diagram/render.py, build() and main_row: the marked row of the spine style is the given main route (the model input's "main_route")
-  when the row can hold all of it, else the longest chain, labelled so (slim job 215)."""
+  when the row can hold all of it, else the longest chain, labelled so (slim job 215).
+- currency.py is_subject and diagram/render.py build(): water, H+, phosphate and diphosphate are a title's subject only as a word of
+  their own, and are never a big molecule while one with carbon stands on that side (slim job 253)."""

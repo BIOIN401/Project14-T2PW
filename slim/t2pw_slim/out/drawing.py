@@ -70,7 +70,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             continue
         t = "nucleic_acid" if c.nucleic else "compound"
         etype[c.id] = t
-        rec = {"key": c.id, "name": _clean(c.name), "chebi_id": c.chebi, "no_database_id": not any(
+        rec = {"key": c.id, "name": _clean(c.name), "chebi_id": c.chebi, "formula": c.formula, "no_database_id": not any(
             (c.chebi, c.pubchem, c.hmdb, c.kegg, c.pathbank)), "info": {}}
         if c.synonyms:
             rec["db_name"] = c.synonyms[0] if c.chebi else None

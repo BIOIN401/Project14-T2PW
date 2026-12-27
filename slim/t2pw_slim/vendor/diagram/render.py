@@ -13,7 +13,7 @@ from xml.sax.saxutils import escape
 
 from PIL import ImageFont
 
-from ..currency import CURRENCY, family, is_currency, is_subject, pair_group  # noqa: F401  one list with checks/layout_metrics
+from ..currency import CARBONLESS, CURRENCY, INORGANIC, family, is_currency, is_subject, pair_group  # noqa: F401  one list with checks/layout_metrics
 
 
 def _font(size):
@@ -409,9 +409,15 @@ def build(ir):
         # as curated maps draw them, however often they are used; a molecule the pathway is about stays a main node
         sideall = {"left": all_side(r["left"]), "right": all_side(r["right"])}
 
+        def has_carbon(x):  # by formula; with none, by family (a molecule of no family is taken to hold carbon)
+            f = (ent.get((x["entity_type"], x["entity_key"])) or {}).get("formula")
+            return bool(re.search(r"C(?![a-z])", f)) if f else fam_of(x) not in CARBONLESS
+        organic = {s: any(has_carbon(x) for x in r[s]) for s in ("left", "right")}
+
         def cur(x, side):
             return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], ck) not in cargo
-                    and not sideall[side] and (x["entity_key"], ck, i) not in linked)
+                    and (fam_of(x) in INORGANIC and organic[side]
+                         or not sideall[side] and (x["entity_key"], ck, i) not in linked))
         lx = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None)) for x in r["left"]]
         px = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None)) for x in r["right"]]
         for _, n in lx + px:
