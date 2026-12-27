@@ -46,7 +46,9 @@ CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", 
             "fmn", "fmnh2", "flavin mononucleotide", "reduced ferredoxin", "oxidized ferredoxin", "ferredoxin",
             # job 42: GDP/GTP cycle through many steps (pantothenate gold 7 is found through them)
             "gdp", "gtp", "guanosine diphosphate", "guanosine triphosphate", "guanosine 5'-diphosphate",
-            "guanosine 5'-triphosphate"}
+            "guanosine 5'-triphosphate",
+            # job 242: hydrogencarbonate is CO2 in water, so it is currency as CO2 is
+            "hco3-", "hco3", "bicarbonate", "hydrogen carbonate", "hydrogencarbonate", "carbonate", "carbonic acid"}
 # The same carriers by id: ChEBI (neutral and charged form), KEGG compound, PathWhiz compound.
 CURRENCY_IDS = {"CHEBI:15414", "CHEBI:59789", "C00019", "PW_C000921",            # S-adenosylmethionine
                 "CHEBI:16680", "CHEBI:57856", "C00021", "PW_C000749",            # S-adenosylhomocysteine
@@ -68,7 +70,8 @@ CURRENCY_IDS = {"CHEBI:15414", "CHEBI:59789", "C00019", "PW_C000921",           
                 "CHEBI:17513", "C00138", "PW_C041102",                           # reduced ferredoxin
                 "CHEBI:17908", "C00139", "PW_C041101",                           # oxidized ferredoxin
                 "CHEBI:17552", "CHEBI:58189", "C00035",                          # GDP
-                "CHEBI:15996", "CHEBI:37565", "C00044", "PW_C000986"}            # GTP
+                "CHEBI:15996", "CHEBI:37565", "C00044", "PW_C000986",             # GTP
+                "CHEBI:17544", "C00288", "PW_C000463"}                            # hydrogencarbonate
 
 
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta", "θ": "theta",
@@ -77,13 +80,15 @@ GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsil
 
 CIS = re.compile(r"((?:\d+'?,)*\d+'?)(?=-?(?:di|tri|tetra|penta|hexa)?-?(?:cis|trans)\b)")
 LOC = re.compile(r"(\d+)")
+CARBON = {"co2", "hco3", "hco3−", "bicarbonate", "hydrogencarbonate", "carbonate"}  # job 242: forms of carbondioxide, as norm writes them
 
 
 def norm(name: str) -> str:
     """Names compared as one key: lower case, Greek letters spelled out both ways (ζ-carotene is zeta-carotene), no
     spaces or punctuation, no leading L-/D-. Job 31, each the same compound by the ids in the commit message: ChEBI's
     <em>/<i> markup is dropped; the locants in front of cis/trans are sorted (9,15,9'-tricis = 9,9',15-tri-cis); a name
-    ending in "ic acid" ends in "ate" (abscisic acid = abscisate); "N-stemene" is "stem-N-ene" for diterpene stems (ent-16-kaurene = ent-kaur-16-ene)."""
+    ending in "ic acid" ends in "ate" (abscisic acid = abscisate); "N-stemene" is "stem-N-ene" for diterpene stems (ent-16-kaurene = ent-kaur-16-ene).
+    Job 242: CO2, hydrogencarbonate and carbonate are one key: one carbon source in either form."""
     s = re.sub(r"</?[a-z]+>", "", (name or "").lower().strip())
     for g, w in GREEK.items():
         s = s.replace(g, w)
@@ -92,7 +97,7 @@ def norm(name: str) -> str:
     s = re.sub(r"ic acid$", "ate", s)
     s = re.sub(r"^(ent-)?(\d+)-(kaur|pimar|abiet|labd|cembr|beyer|atis)ene$", r"\1\3-\2-ene", s)
     s = re.sub(r"[\s\-_,'()\[\]]+", "", s)
-    return s
+    return "carbondioxide" if s in CARBON else s
 
 
 TRAIL = re.compile(r"\s*\([^()]*\)\s*$")  # "(24:6 n-3)", "(ETA)"
