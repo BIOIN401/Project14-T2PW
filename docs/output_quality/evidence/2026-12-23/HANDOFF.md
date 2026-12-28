@@ -1,11 +1,13 @@
 # Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (rows 106 to 136 are this session), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 139 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
 - `slim/loop` is pushed. Last code merge is `c3ba3332` (job 279). 742 unit tests pass.
-- Weekly usage 57% on day 4 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
+- **On hold since 2026-12-27, Angad's word:** stay where we are and run more papers. No new improvement job and no merge until he says so. No agent runs. He starts the paper batch himself in a new session.
+- Parked: **278** (unfinished code 1a633d26, `slim/fetch-j278`) and **280** (free count only, no code, $0 spent). **270** stays unmerged, he has not ruled on it. State of each in `NOW.md`, rows 137 and 139.
+- Weekly usage 58% on day 4 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
 - All labels and readings are AI-made. No person has looked at the new pictures yet.
 - Clarity went up. The gaps did not move.
 
@@ -21,6 +23,9 @@ Read `NOW.md` first (rows 106 to 136 are this session), then this. Earlier hando
 | Chain picture on the first screen, long lists under the map (272) | 0 of 12 pages | 12 of 12, easier in 10 of 12 |
 | One enzyme name in text, chain picture and map (275) | 244 and 247 steps differed | 0 |
 | Pages that deny a product a confirmed step makes under another name (276) | 16 more than now | 16 mended, 0 false |
+| Main route marked on the full map (273) | 0 of 858 steps | 858, easier in 12 of 12 |
+| Chain picture runs past a 1366 px page (277) | 153 of 174 rows | 0, easier in 10 of 10 |
+| Reactome's internal id as a molecule's name (279) | 2 in 217 rows | 0 on replay; saved rows need a rerun |
 
 ## Tried and not merged
 
@@ -34,7 +39,7 @@ Read `NOW.md` first (rows 106 to 136 are this session), then this. Earlier hando
 ## Next
 
 1. **270**, the number 1 left out of the map: a no by the letter of its marks (in 2 of 213 maps the panel under the map sits 24 px lower). A blind reading for information found it easier in 8 of 10, the old map in 0. Code acaee66d on `slim/fetch-j270`, needs Angad's word and a code review before any merge.
-   **271**, the second idea round, is done (`next/RANK271.md`). 272, 273, 275, 276 and 277 are merged. Running: **278** true words for a place (rank 3, wt253). 279 (internal ids as names) is merged. Running: **280** a reply with broken letters is asked again (wt247). Next: rank 5 (colour on the chain picture, after 278); a second stored route is not marked on the map (11 of 106 maps); the renderer still prints "longest chain" on 4 of 213 maps (`render.py:2205`, not checked whether true); one shared function for "the part that is drawn" (`next/VERDICT275.md`, finding 2).
+   **271**, the second idea round, is done (`next/RANK271.md`). 272, 273, 275, 276 and 277 are merged. Parked: **278** true words for a place (rank 3, wt253). 279 (internal ids as names) is merged. Parked: **280** a reply with broken letters is asked again (wt247). Next: rank 5 (colour on the chain picture, after 278); a second stored route is not marked on the map (11 of 106 maps); the renderer still prints "longest chain" on 4 of 213 maps (`render.py:2205`, not checked whether true); one shared function for "the part that is drawn" (`next/VERDICT275.md`, finding 2).
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
