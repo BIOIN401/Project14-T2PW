@@ -1,4 +1,4 @@
-"""description.md and the top of pathway.html, written by code from the Pathway, so it names nothing else: at a glance, follow
+"""description.md and the words on pathway.html, written by code from the Pathway, so it names nothing else: at a glance, follow
 it (main route as prose, then branches), where it stops (``loose_ends``, also data), details (step ids). The route runs over
 the solid core steps, along run["main_route"] (out/route.py) when the file has it; with none, over the others, each said to be dashed or neighbour. A general carrier joins no two steps."""
 from __future__ import annotations
@@ -377,11 +377,20 @@ def to_html(text: str) -> str:  # only the marks describe() writes: headings, li
     return "\n".join(out)
 
 
+def _section(text: str) -> str:
+    return f'<section class="description" style="max-width:60em">\n{to_html(text)}\n</section>\n'
+
+
 def write_description(pw: Pathway, run_dir: Path) -> None:
+    """description.md, and on pathway.html (job 272) the glance and route above the pictures, the rest under them."""
     text = describe(pw)
     (run_dir / "description.md").write_text(text, encoding="utf-8")
     page = run_dir / "pathway.html"
     if page.exists():
-        body = f'<section class="description" style="max-width:60em">\n{to_html(text)}\n</section>\n'
+        cut = re.search(r"(?m)^(### Branches and separate pieces|## Where it stops)$", text)  # the second is always there
+        more = "Branches and open ends" if "Branches" in cut[0] else "Open ends"
         s = page.read_text(encoding="utf-8")
-        page.write_text(s.replace('<div class="scroll">', body + '<div class="scroll">', 1), encoding="utf-8")
+        top = _section(f"{text[:cut.start()]}{more} follow below the map.")
+        s = s.replace('<div class="scroll">', top + '<div class="scroll">', 1)  # the chain picture, else the map
+        end = s.rfind("</body>")
+        page.write_text(s[:end] + _section(text[cut.start():]) + s[end:], encoding="utf-8")
