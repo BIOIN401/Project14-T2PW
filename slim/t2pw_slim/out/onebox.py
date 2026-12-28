@@ -52,6 +52,7 @@ def one_box(dm: dict[str, Any]) -> dict[str, Any]:
         bare = sum(bool(r.get("no_database_id")) for r in recs)  # the mark is worn when all lack an id; some is said in words
         part = f" ({bare} of {len(recs)} without id)" if 0 < bare < len(recs) else ""
         box = {"key": key, "name": " / ".join(_first_order(x)[0] for x in recs[:shown]) + more + part, "info": {},
+               "ids": [m[1] for m in members],  # the text and the chain picture keep this order (out/describe_terms.py)
                "enzymes": [x["name"] for x in recs],  # the selfcheck looks for each of them
                "no_database_id": bare == len(recs),
                "fold_note": f"all {len(recs)} enzymes of this step{part}: " + " | ".join(map(_said, recs))}
