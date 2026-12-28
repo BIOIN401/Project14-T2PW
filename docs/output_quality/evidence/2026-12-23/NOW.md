@@ -162,6 +162,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 134 | 275: one enzyme name in all three places, a regulated enzyme first (second form of 274) | clear | MERGED a5851058, in the reviewer's smaller form. Steps that lead with another enzyme: text against chain picture 244 to 0, text against map 247 to 0, chain picture against map 7 to 0. 0 names lost from the page; 65 genes or EC numbers of enzymes that do not lead left `description.md`. Blind: text and picture name one enzyme 10 of 10 (old 0 of 10); old text easier in 2 of 10, the limit. 731 unit tests. AI-made. `next/RESULT275.md`, `next/READ275.md`, `next/VERDICT275.md` |
 | 135 | 276: the text knows the title's molecule by its other names | right, clear | MERGED 55203e8f after one repair round. 16 of 217 pages said the title's product was not in the file or not made, although a confirmed step makes it: now true, 0 false of 16 (AI-made labels). The first form changed 22 and 3 misled (class names such as thyroid hormones), so that clause came out. 11 of the 12 known names mended. In 28 rows the words no longer call the route the longest. 735 unit tests. `next/RESULT276.md`, `next/LABELS276.md`, `next/VERDICT276.md` |
 | 136 | 277: the chain picture fits a laptop screen, three steps a row | clear | RUNNING. `next/JOB277.md` |
+| 137 | 278: true words for where a step's place comes from | right, clear | WAITS for 277 (same file). `next/JOB278.md` |
+| 138 | 279: a molecule's name is not a database's internal id or a broken letter (H10, H11) | right | RUNNING, cause first. `next/JOB279.md` |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
