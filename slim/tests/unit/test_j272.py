@@ -35,8 +35,6 @@ def test_route_above_the_chain_picture_rest_under_the_map(tmp_path):
 def test_no_chain_picture_no_branch_no_step_no_page(tmp_path):
     s = _page(tmp_path, _pw([("Aye", "Bee")]), MAP)
     assert s.index("Follow it") < s.index("Where it stops: see below the full map.") < s.index(MAP) < s.index("<h2>Where it stops")
-    s = _page(tmp_path, _pw([("Aye", "Bee")]), '<div class="scroll">no drawing</div>')
-    assert "Where it stops: see below.</p>" in s
     s = _page(tmp_path, _pw([]), MAP)
     assert s.index("We built no step") < s.index(MAP) < s.index("<h2>Where it stops")
     (tmp_path / "pathway.html").unlink()

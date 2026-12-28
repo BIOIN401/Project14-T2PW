@@ -16,6 +16,7 @@ from ..model import Pathway, Reaction, clean
 from .describe_terms import _Text, _and, _solid, _spans
 from .drawing import DRAW_MAX
 from .sbml import shown
+from .title import named
 
 BUDGET = 200  # words of the glance and the main route together; a longer route has its middle named as a group
 class _Route:
@@ -349,6 +350,7 @@ def describe(pw: Pathway) -> str:
             other = route.tell(rest, keep=keep) if rest else []
             if len(t.uncounted(" ".join([glance] + said + other)).split()) < BUDGET:
                 break
+        out[2] = named(route, glance)  # job 276: after the budget, so the route is told as before
         if rest:
             shared = [x for x in paths[1] if x in paths[0]]
             other[0] = f"The second route: {other[0]}"
@@ -390,7 +392,7 @@ def write_description(pw: Pathway, run_dir: Path) -> None:
         cut = re.search(r"(?m)^(### Branches and separate pieces|## Where it stops)$", text)  # the second is always there
         more = "Branches and where it stops" if "Branches" in cut[0] else "Where it stops"  # the headings below
         s = page.read_text(encoding="utf-8")
-        top = _section(f"{text[:cut.start()]}{more}: see below{' the full map' * ('<svg' in s)}.")
+        top = _section(f"{text[:cut.start()]}{more}: see below the full map.")
         s = s.replace('<div class="scroll">', top + '<div class="scroll">', 1)  # the chain picture, else the map
         end = s.rfind("</body>")
         page.write_text(s[:end] + _section(text[cut.start():]) + s[end:], encoding="utf-8")
