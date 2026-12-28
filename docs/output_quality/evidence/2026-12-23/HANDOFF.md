@@ -4,7 +4,7 @@ Read `NOW.md` first (rows 106 to 136 are this session), then this. Earlier hando
 
 ## State
 
-- `slim/loop` is pushed. Last code merge is `566554ca` (job 277). 741 unit tests pass.
+- `slim/loop` is pushed. Last code merge is `c3ba3332` (job 279). 742 unit tests pass.
 - Weekly usage 57% on day 4 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
 - All labels and readings are AI-made. No person has looked at the new pictures yet.
 - Clarity went up. The gaps did not move.
@@ -34,7 +34,7 @@ Read `NOW.md` first (rows 106 to 136 are this session), then this. Earlier hando
 ## Next
 
 1. **270**, the number 1 left out of the map: a no by the letter of its marks (in 2 of 213 maps the panel under the map sits 24 px lower). A blind reading for information found it easier in 8 of 10, the old map in 0. Code acaee66d on `slim/fetch-j270`, needs Angad's word and a code review before any merge.
-   **271**, the second idea round, is done (`next/RANK271.md`). 272, 273, 275, 276 and 277 are merged. Running: **278** true words for a place (rank 3, wt253). In review: **279** internal ids as names (wt247). Next: rank 5 (colour on the chain picture, after 278); a second stored route is not marked on the map (11 of 106 maps); the renderer still prints "longest chain" on 4 of 213 maps (`render.py:2205`, not checked whether true); one shared function for "the part that is drawn" (`next/VERDICT275.md`, finding 2).
+   **271**, the second idea round, is done (`next/RANK271.md`). 272, 273, 275, 276 and 277 are merged. Running: **278** true words for a place (rank 3, wt253). 279 (internal ids as names) is merged. Running: **280** a reply with broken letters is asked again (wt247). Next: rank 5 (colour on the chain picture, after 278); a second stored route is not marked on the map (11 of 106 maps); the renderer still prints "longest chain" on 4 of 213 maps (`render.py:2205`, not checked whether true); one shared function for "the part that is drawn" (`next/VERDICT275.md`, finding 2).
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
