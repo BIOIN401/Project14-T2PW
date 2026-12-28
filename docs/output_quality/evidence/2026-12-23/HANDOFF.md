@@ -1,11 +1,11 @@
 # Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (rows 106 to 134 are this session), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 135 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
-- `slim/loop` is pushed. Last code merge is `1d645332` (job 262). 726 unit tests pass.
-- Weekly usage 54% on day 4 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
+- `slim/loop` is pushed. Last code merge is `01163694` (job 272). 728 unit tests pass.
+- Weekly usage 57% on day 4 of 7, stop at 90%. Paid tests about $0.24 in all this session, cost read before every pathway.
 - All labels and readings are AI-made. No person has looked at the new pictures yet.
 - Clarity went up. The gaps did not move.
 
@@ -18,6 +18,7 @@ Read `NOW.md` first (rows 106 to 134 are this session), then this. Earlier hando
 | Water, H+, phosphate small (253 part 1) | 46 big in 81 rows | 6, easier in 7 of 10 |
 | Side labels never cover each other (259) | 14 names in 138 rows | 0 |
 | "also at R11" under a molecule drawn in two places (257) | no note | easier in 10 of 10, 0 false in 95 rows |
+| Chain picture on the first screen, long lists under the map (272) | 0 of 12 pages | 12 of 12, easier in 10 of 12 |
 
 ## Tried and not merged
 
@@ -31,7 +32,7 @@ Read `NOW.md` first (rows 106 to 134 are this session), then this. Earlier hando
 ## Next
 
 1. **270**, the number 1 left out of the map: a no by the letter of its marks (in 2 of 213 maps the panel under the map sits 24 px lower). A blind reading for information found it easier in 8 of 10, the old map in 0. Code acaee66d on `slim/fetch-j270`, needs Angad's word and a code review before any merge.
-   **271**, the second idea round, is done (`next/RANK271.md`). Running side by side: **272** page order (wt247), **273** main route on the map (wt263; labels of the 12 routes are done, 0 wrong), **275** one enzyme name (wt253; 274 was a no, 7 steps differed from the map). Then rank 3 (words for a place), 5 (colour on the chain picture, after 273), 6 (the text knows the title molecule's other names, after 272).
+   **271**, the second idea round, is done (`next/RANK271.md`). 272 is merged. In review: **273** main route on the map (wt263, readings passed: easier 12 of 12, route written right 12 of 12) and **275** one enzyme name (wt253, reading passed). Running: **276** the title molecule's other names (wt247). Next: the last box of the chain picture is cut off on a 1366 px screen (6 of 12 pages, `overview.py`, after 275); rank 3 (words for a place); rank 5 (colour on the chain picture, after 273); a second stored route is not marked on the map.
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
