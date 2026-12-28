@@ -1,4 +1,6 @@
 """Job 273: mainroute marks the route's lines, pills and end boxes on a finished SVG, adds one legend row and moves nothing above it."""
+import pytest
+
 from t2pw_slim.out.mainroute import mark
 
 VIEW = ('<g class="view-core">\n<rect class="canvas" x="0" y="0" width="500" height="200"/>\n'
@@ -20,7 +22,7 @@ def test_marks_the_route_only():
     assert 'class="mr e sub" data-p="R1" data-ek="sub" data-e="compound:a"' in out and "url(#arrs)" not in out
     assert 'class="mr jn reaction"' in out and 'class="mr n compound" data-ent="compound:a"' in out
     assert 'class="n compound" data-ent="compound:atp"' in out  # a side molecule of a route step stays as it is
-    assert "order was chosen by a model" in out and "longest chain of confirmed" in mark(SVG, [("r1", "a", "b")], False)
+    assert "order was chosen by a model" in out and "picked by code" in mark(SVG, [("r1", "a", "b")], False)
 
 
 def test_grows_by_one_row_and_keeps_the_strip_caption_of_an_exact_strip():
@@ -30,6 +32,12 @@ def test_grows_by_one_row_and_keeps_the_strip_caption_of_an_exact_strip():
     assert ">main chain</text>" in out  # the strip holds R1 and nothing else
     other = SVG.replace('<g class="legend">', '<g class="jn reaction" data-p="R2" data-k="rxn_r2"><rect x="80.0" y="42.0" width="20" height="16"/></g><g class="legend">')
     assert ">main chain</text>" not in mark(other, [("r1", "a", "b")], True)
+
+
+@pytest.mark.parametrize("route", [[("r9", "a", "b")], [("r1", "a", "zz")]])  # no pill; no line to a molecule
+def test_a_step_that_cannot_be_marked_raises(route):
+    with pytest.raises(ValueError, match="route step r"):
+        mark(SVG, route, True)
 
 
 def test_no_route_no_change():

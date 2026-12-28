@@ -9,7 +9,7 @@ from .overview import chains, further, route_steps
 
 ROW = 24  # the one legend row added (render.LEG_ROW); what stands under the legend moves down by it
 TEXT = {True: "main route, as in the text; its order was chosen by a model",
-        False: "main route, as in the text: the longest chain of confirmed steps"}
+        False: "main route, as in the text: a chain of confirmed steps picked by code"}
 # the route colour: not a molecule's, an activation's or an inhibition's. The arrowhead keeps its size while the line grows.
 STYLE = ('<style>:root{--route:#B000D0}'
          '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--route:#F27CFF}}'
@@ -47,15 +47,20 @@ def _view(v: str, route: list[tuple[str, str, str]], text: str) -> str:
             if f"rxn_{rid}" in keys.split():
                 ends.setdefault(label, set()).update((a, b))
     drawn: list[str] = []  # the d of every marked line
+    reached: set[tuple[str, str]] = set()  # (label, molecule) that got a line
 
     def line(m: re.Match) -> str:
         tag, label, mol = m[0], m[1], m[2]
         if mol not in ends.get(label, ()):
             return tag
         drawn.append(re.search(r' d="([^"]*)"', tag)[1])
+        reached.add((label, mol))
         return _add(re.sub(r"url\(#arrs?\)", "url(#mr)", tag))
 
     v = re.sub(r'<path class="e (?:sub|prod)[^"]*" data-p="([^"]*)" data-ek="(?:sub|prod)" data-e="[a-z_]+:([^"]*)"[^>]*>', line, v)
+    label_of = {k: label for label, keys in jns for k in keys.split()}
+    if lost := [rid for rid, a, b in route if not {(label_of.get(f"rxn_{rid}"), a), (label_of.get(f"rxn_{rid}"), b)} <= reached]:
+        raise ValueError(f"no pill or line on the map for route step {', '.join(lost)}")  # a part mark would mislead
 
     def node(m: re.Match) -> str:
         return _add(m[0]) if any(m[1] in ends.get(p, ()) for p in m[2].split()) else m[0]
