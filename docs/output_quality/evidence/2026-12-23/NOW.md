@@ -158,7 +158,8 @@ Recount: `C:/t/slimfetch/miss4/` (`p1.py`, `p2.py`, logs beside them).
 | 130 | 271: a second idea round on today's output, 12 other pathways, three readers (student, biochemist, figure designer), then a fresh Opus ranks | gap, clear | DONE, nine ideas ranked, five with marks. In five minutes the student could say what the pathway does in 7 of 12, half in 2, not in 3. No idea adds a missing step. `next/RANK271.md`, `next/IDEAS271a.md` to `c` |
 | 131 | 272: the chain picture comes right after the main route, the long lists stand under the map | clear | RUNNING. `next/JOB272.md` |
 | 132 | 273: the main route is marked on the full map, nothing moves | clear | RUNNING. Part A, labels of the 12 stored routes from records: 10 right, 2 partly, 0 wrong (3 wrong would have been a no), so the code is being written. AI-made labels. `next/JOB273.md`, `next/ROUTES273.md` |
-| 133 | 274: one enzyme name for a step in the text and both pictures | clear | RUNNING. `next/JOB274.md` |
+| 133 | 274: one enzyme name for a step in the text and both pictures | clear | NO by one mark, not merged. Text against chain picture 244 differing steps to 0, but 7 steps still differ from the full map (0 allowed), which puts a regulated enzyme first. Nothing lost from the page, 0 route questions changed. No reading. Second form: 275. Code 1a5a63e9. `next/RESULT274.md` |
+| 134 | 275: one enzyme name in all three places, a regulated enzyme first (second form of 274) | clear | RUNNING. `next/JOB275.md` |
 
 The 121 steps KEGG has with a gene are not one fixable cause (job 166, A161). Do not start another map or module search for them: A52, A53, jobs 128 and 147 tried the wider forms.
 
