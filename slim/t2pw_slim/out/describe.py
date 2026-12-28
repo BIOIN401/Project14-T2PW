@@ -249,7 +249,7 @@ def _glance(route: _Route, paths: list[list[str]], ring: bool, confirmed: bool, 
     by = route.by
     ways = [_way(route, p, ring) for p in paths]
     first, last = [m for w in ways for m in w[0]], [m for w in ways for m in w[1]]
-    how = ("" if confirmed else "has no confirmed step; its longest unconfirmed route ") + ways[0][2]
+    how = ("" if confirmed else "has no confirmed step; its chosen unconfirmed route ") + ways[0][2]
     if len(ways) > 1:
         how = f"has two main routes. The first {ways[0][2]}. The second {ways[1][2]}"
     places = list(dict.fromkeys(t.place(by[x].place) for p in paths for x in p if by[x].place))
@@ -290,7 +290,7 @@ def _twins(t: _Text) -> list[str]:
 
 
 CHOSEN = {"model": "- The order of the main route was chosen by a model from the steps in this file.",
-          "longest chain": "- The main route is the longest chain of steps in this file, because the model gave no usable order."}
+          "longest chain": "- The main route is a chain of steps in this file picked by code, because the model gave no usable order."}
 
 
 def _details(t: _Text, steps: list[Reaction]) -> list[str]:

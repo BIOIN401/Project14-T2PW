@@ -98,4 +98,4 @@ def choose(pw: Pathway, llm: Any) -> None:
         return
     path = route.main_path(list(route.by))
     pw.run["main_route"] = {"routes": [path], "shape": chain_shape(route, path), "from": "longest chain"}
-    pw.note("pathway", "info", f"Main route: {why}, so the longest chain is told.")
+    pw.note("pathway", "info", f"Main route: {why}, so a chain picked by code is told.")
