@@ -76,7 +76,7 @@ def check(t: _Text, by: dict[str, Reaction], answer: Any) -> dict | None:
 
 def question(t: _Text, by: dict[str, Reaction]) -> str:
     side = lambda ps: " + ".join(t.name(p.ref) for p in ps)
-    steps = "\n".join(f"{r.id}: {side(r.inputs)} -> {side(r.outputs)} {t.tag(r)}" for r in by.values())
+    steps = "\n".join(f"{r.id}: {side(r.inputs)} -> {side(r.outputs)} {t.asked(r)}" for r in by.values())
     return f"Title: {clean(t.pw.name)}\nSpecies: {clean(t.pw.organism)}\nSteps:\n{steps}"
 
 

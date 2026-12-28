@@ -7,7 +7,7 @@ from typing import Any
 
 from ..llm.second_look import target_ids
 from ..lookup.kegg_split import CARRIERS
-from ..model import Pathway, Reaction, clean
+from ..model import Pathway, Protein, Reaction, clean
 from ..vendor.currency import CURRENCY, family, is_currency
 
 # words that only say which of its two forms a carrier is in (reduced/oxidized, ferro/ferri, quinone/quinol, dithiol/disulfide)
@@ -81,25 +81,43 @@ class _Text:
         free = {i for i in self.main(parts) if i not in self.carriers}
         return {i for i in free if i in self.targets or i not in self.comp or not self.currency(i)} or free
 
+    def enzymes(self, r: Reaction) -> list[tuple[str, str]]:
+        """(name, entry id) of the step's enzymes, the one the text and the chain picture lead with first: a name before a
+        number, a whole number before "2.3.1.-"."""
+        names = [(clean(self.prot[e].name.split(";")[0].strip()) if e in self.prot else e, e) for e in r.enzymes]
+        return sorted(names, key=lambda n: (n[0].startswith("EC "), n[0].endswith("-")))
+
+    def _number(self, p: Protein) -> list[str]:  # job 214: a name we looked up keeps its number beside it
+        return [f"EC {x.accession}" for x in p.evidence if x.db == "ENZYME"][-1:]
+
+    def _close(self, r: Reaction, words: list[str]) -> str:
+        flags = [] if _solid(r) else ["dashed" if r.status == "possible" else "neighbour pathway"]
+        return f"({', '.join(words + [r.id.upper()] + flags + ['both ways'] * bool(r.reversible))})"
+
     def tag(self, r: Reaction) -> str:
-        """(short enzyme name, step id): the shortest gene or name that is not an EC number."""
+        """(enzyme name, its gene, step id), both of the entry the pictures lead with."""
+        p = next((self.prot[e] for _, e in self.enzymes(r) if e in self.prot), None)
+        name, gene = (clean(x.split(";")[0].strip()) if x else "" for x in ((p.name, p.gene) if p else ("", "")))
+        words = [w for w in (name, "" if gene.casefold() == name.casefold() else gene) if w]
+        number = self._number(p) if p else []
+        return self._close(r, words + [n for n in number if n not in words] if words else [f"EC {e}" for e in r.ec][:1])
+
+    def asked(self, r: Reaction) -> str:
+        """The words of the route question (shortest gene or name). Cached answers hang on them: do not change."""
         said = [clean(x.split(";")[0].strip()) for e in r.enzymes if e in self.prot
                 for x in (self.prot[e].gene, self.prot[e].name) if x]
         short = [x for x in said if x and not re.match(r"EC[ :]?\d", x)]
-        numbers = {clean(p.name.split(";")[0].strip()): f"EC {x.accession}" for e in r.enzymes if (p := self.prot.get(e))
-                   for x in p.evidence if x.db == "ENZYME"}
+        numbers = {clean(p.name.split(";")[0].strip()): n for e in r.enzymes if (p := self.prot.get(e)) for n in self._number(p)}
         own = [x for x in short if x not in numbers]  # a gene or a name from a paper leads, not a shorter one we looked up
         words = [min(own or short, key=len)] if short else (said or [f"EC {e}" for e in r.ec])[:1]
-        words += [numbers[w] for w in words if w in numbers]  # job 214: a name we looked up keeps its number beside it
-        flags = [] if _solid(r) else ["dashed" if r.status == "possible" else "neighbour pathway"]
-        return f"({', '.join(words + [r.id.upper()] + flags + ['both ways'] * bool(r.reversible))})"
+        return self._close(r, words + [numbers[w] for w in words if w in numbers])
 
     def uncounted(self, text: str) -> str:
         """For the word budget: a looked-up name and its number count as the bare number did, so no step is grouped away for them."""
         for p in self.prot.values():
-            for x in p.evidence:
-                if x.db == "ENZYME":
-                    text = text.replace(f"{clean(p.name.split(';')[0].strip())}, EC {x.accession}", f"EC {x.accession}")
+            name, gene = (clean((x or "").split(";")[0].strip()) for x in (p.name, p.gene))
+            for n in self._number(p):
+                text = text.replace(f"{name}, {gene}, {n}", f"{gene}, {n}").replace(f"{name}, {n}", n)
         return text
 
     def does(self, r: Reaction, carry: str) -> str:
