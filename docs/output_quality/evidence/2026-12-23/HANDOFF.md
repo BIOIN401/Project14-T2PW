@@ -1,6 +1,6 @@
 # Handoff, 2026-12-27, evening
 
-Read `NOW.md` first (rows 106 to 129 are this session), then this. Earlier handoffs are in git history.
+Read `NOW.md` first (rows 106 to 133 are this session), then this. Earlier handoffs are in git history.
 
 ## State
 
@@ -31,7 +31,7 @@ Read `NOW.md` first (rows 106 to 129 are this session), then this. Earlier hando
 ## Next
 
 1. **270**, the number 1 left out of the map: a no by the letter of its marks (in 2 of 213 maps the panel under the map sits 24 px lower). A blind reading for information found it easier in 8 of 10, the old map in 0. Code acaee66d on `slim/fetch-j270`, needs Angad's word and a code review before any merge.
-   **271**, a second idea round on 12 other pathways with today's output (`C:/t/slimfetch/j271`, `next/JOB271.md`): three readers, then a fresh Opus ranks, then build from the top.
+   **271**, the second idea round, is done (`next/RANK271.md`). Running side by side: **272** page order (wt247), **273** main route on the map (labels of the routes first, then wt263), **274** one enzyme name (wt253). Then rank 3 (words for a place), 5 (colour on the chain picture, after 273), 6 (the text knows the title molecule's other names, after 272).
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
