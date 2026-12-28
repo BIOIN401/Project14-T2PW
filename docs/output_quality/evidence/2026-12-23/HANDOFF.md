@@ -30,7 +30,7 @@ Read `NOW.md` first (rows 106 to 129 are this session), then this. Earlier hando
 
 ## Next
 
-1. **270**, the number 1 is left out after the drawing is chosen (267 and 269 changed the choice and were a no): running in wt263, `C:/t/slimfetch/j270`; then a blind reading, a code review, the merge. Anything but a pass: the idea rests.
+1. **270**, the number 1 left out of the map: a no by the letter of its marks (in 2 of 213 maps the panel under the map sits 24 px lower). A blind reading for information is under way (`C:/t/slimfetch/j270read`, key in `C:/t/slimfetch/j270`). Code acaee66d on `slim/fetch-j270`, needs Angad's word and a code review before any merge.
 2. Nothing is left of the first five ideas of `next/RANK250.md`.
 3. The lower ideas b3, b2 and c3 of `next/RANK250.md`. A dashed copy could also name the one confirmed copy (`next/VERDICT257.md`, finding 1): own marks and a new reading.
 4. The chain picture's main line: row p_26 (phenylketonuria) follows the cofactor, because the stored main route is that one step (`route.py`). Goes with the follow-up of 247.
@@ -46,6 +46,7 @@ Read `NOW.md` first (rows 106 to 129 are this session), then this. Earlier hando
 
 - May a step with no recorded place be drawn beside its neighbour, still labelled "place not stated"? Not built until he answers.
 - When one reaction is recorded in both the stroma and the plastid: two boxes, as today, or one box with both places? It stays two while no job changes it.
+- 270: may the number 1 be left out of the map, although the panel under the map moved 24 px in 2 of 213 maps? By its own marks it is a no.
 - 246, the sharper full-text test, stays off. Only 5 fair rows exist and it needs 8 to 12.
 - "Unjoined" goes by shared molecule (236 steps). Kept unless he says otherwise.
 - To clear by hand (`git worktree remove` is denied to Claude): under `C:/t`: frz-229b, frz-d6be, frz-227m, frz-241f, frz-ce76; under `C:/t/slimfetch`: wt227 to wt229, wt232, wt235 to wt245, wt247 to wt249, wt251, wt252.
