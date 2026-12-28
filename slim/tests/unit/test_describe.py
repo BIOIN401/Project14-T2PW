@@ -20,7 +20,7 @@ def test_the_route_is_prose_and_the_lists_go_last():
     pw.reactions[0].enzymes, pw.reactions[1].enzymes = ["p1", "p2"], ["p2"]
     text = describe(pw)
     assert "Dee biosynthesis in Testus starts from Aye, passes through Bee and Cee and ends in Dee." in text
-    assert "Aye becomes Bee (AYG, R1), which becomes Cee (EC 1.2.3.4, R2), which joins Zed to make Dee (R3)." in text
+    assert "Aye becomes Bee (aye long systematic isomerase, AYG, R1), which becomes Cee (EC 1.2.3.4, R2), which joins Zed to make Dee (R3)." in text
     assert "- Bee also becomes Eff (R4)." in text and "water" not in text
     assert text.rstrip().endswith("## Details\n\n- Dashed, not confirmed: R5.\n- Place not known: R1 to R5.")
     assert {(e["name"], e["kind"]) for e in loose_ends(pw)} == {

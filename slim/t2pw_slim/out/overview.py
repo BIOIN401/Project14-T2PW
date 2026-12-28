@@ -209,8 +209,7 @@ def _lines(x: float, y: float, rows: list[tuple[str, str]], step: int) -> str:
 
 def _enzyme(t: _Text, r: Reaction) -> tuple[list[tuple[str, str]], str]:
     """One enzyme name and "+n more"; the hover text names them all."""
-    names = [clean(t.prot[e].name.split(";")[0].strip()) if e in t.prot else e for e in r.enzymes]
-    names.sort(key=lambda n: (n.startswith("EC "), n.endswith("-")))  # a name before a number, a whole number before "2.3.1.-"
+    names = [n for n, _ in t.enzymes(r)]
     if not names:
         names = [f"EC {e}" for e in r.ec]
     if not names:
