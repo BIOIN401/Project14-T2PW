@@ -308,6 +308,7 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
 
     from ..vendor import diagram
     from .apart import under
+    from .mainroute import marked
     from .overview import write_overview
     with contextlib.suppress(OSError):  # an old one is not this drawing's; one held open must not cost the drawing
         (out_dir / "overview.svg").unlink(missing_ok=True)
@@ -367,6 +368,10 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
             svg = under(svg, pw)
         except Exception as e:  # a list must never cost the drawing
             problems.append(f"list of unjoined dashed steps not added: {e.__class__.__name__}: {e}")
+        try:  # last: it adds one legend row and moves nothing above it
+            svg = marked(svg, pw)
+        except Exception as e:
+            problems.append(f"main route not marked: {e.__class__.__name__}: {e}")
         (out_dir / "pathway.html").write_text(html[:m.start(1)] + svg + html[m.end(1):], encoding="utf-8")
         (out_dir / "pathway.svg").write_text(re.sub(r"(<svg [^>]*>)", lambda x: x.group(1) + "<style>" + diagram._css() + "</style>",
                                                     svg, count=1), encoding="utf-8")
