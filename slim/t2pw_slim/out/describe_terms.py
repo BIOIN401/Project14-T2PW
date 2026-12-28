@@ -9,6 +9,8 @@ from ..llm.second_look import target_ids
 from ..lookup.kegg_split import CARRIERS
 from ..model import Pathway, Protein, Reaction, clean
 from ..vendor.currency import CURRENCY, family, is_currency
+from .onebox import _first_order
+from .sbml import shown
 
 # words that only say which of its two forms a carrier is in (reduced/oxidized, ferro/ferri, quinone/quinol, dithiol/disulfide)
 FORM = re.compile(r"\b(reduced|oxidi[sz]ed|disulfide|dithiol)\b|ferr[oi](?=cyt)|(?<=quin)(?:one|ol)\b|[\W_]")
@@ -44,6 +46,27 @@ def _spans(ids: list[str]) -> str:  # four or more numbers in a row become "R5 t
     return _and([w for r in runs for w in ([f"{r[0]} to {r[-1]}"] if len(r) > 3 else r)])
 
 
+def _named(pw: Pathway, steps: dict[str, Reaction]) -> set[tuple[str, str | None]]:
+    """(element, place) of every end of a regulation the map draws (out/drawing.py): onebox prints such an enzyme first."""
+    places = {p.key for p in pw.places}
+    drawn_at: dict[str, str | None] = {}
+    for r in steps.values():
+        for eid in [p.ref for p in r.inputs + r.outputs] + r.enzymes:
+            drawn_at.setdefault(eid, r.place)
+    for x in pw.transports:
+        for eid in x.cargo:
+            drawn_at.setdefault(eid, x.from_place)
+    molecules = {x.id for x in pw.compounds} | {x.id for x in pw.proteins}
+    found = []
+    for g in pw.regulations:
+        if g.target in steps:  # on a step: only the regulator is an element
+            found.append((g.regulator, steps[g.target].place))
+        elif g.target in molecules:
+            found += [(g.regulator, drawn_at.get(g.regulator, drawn_at.get(g.target))),
+                      (g.target, drawn_at.get(g.target, drawn_at.get(g.regulator)))]
+    return {(e, at if at in places else None) for e, at in found}
+
+
 class _Text:
     def __init__(self, pw: Pathway):
         self.pw, self.targets = pw, target_ids(pw)
@@ -55,6 +78,8 @@ class _Text:
         self.comp = {c.id: c for c in pw.compounds}
         self.prot = {p.id: p for p in pw.proteins}
         self.places = {p.key: clean(p.name) for p in pw.places}
+        self.steps = {r.id: r for r in pw.reactions if shown(r)}
+        self.named = _named(pw, self.steps)
 
     def name(self, cid: str) -> str:
         return clean(self.comp[cid].name if cid in self.comp else cid)
@@ -82,10 +107,12 @@ class _Text:
         return {i for i in free if i in self.targets or i not in self.comp or not self.currency(i)} or free
 
     def enzymes(self, r: Reaction) -> list[tuple[str, str]]:
-        """(name, entry id) of the step's enzymes, the one the text and the chain picture lead with first: a name before a
-        number, a whole number before "2.3.1.-"."""
+        """(name, entry id) of the step's enzymes in the map's order (out/onebox.py), so text, chain picture and map lead with
+        one: an enzyme a drawn regulation names, then a name before a number."""
         names = [(clean(self.prot[e].name.split(";")[0].strip()) if e in self.prot else e, e) for e in r.enzymes]
-        return sorted(names, key=lambda n: (n[0].startswith("EC "), n[0].endswith("-")))
+        here = r.place if r.place in self.places else None
+        # a transport row of the chain picture is no step: the map does not box its transporters
+        return sorted(names, key=lambda n: (r.id not in self.steps or (n[1], here) not in self.named, _first_order({"name": n[0]})[1]))
 
     def _number(self, p: Protein) -> list[str]:  # job 214: a name we looked up keeps its number beside it
         return [f"EC {x.accession}" for x in p.evidence if x.db == "ENZYME"][-1:]
