@@ -392,7 +392,7 @@ def write_description(pw: Pathway, run_dir: Path) -> None:
         cut = re.search(r"(?m)^(### Branches and separate pieces|## Where it stops)$", text)  # the second is always there
         more = "Branches and where it stops" if "Branches" in cut[0] else "Where it stops"  # the headings below
         s = page.read_text(encoding="utf-8")
-        top = _section(f"{text[:cut.start()]}{more}: see below the full map.")
+        top = _section(f"{text[:cut.start()]}{more}: see below{' the full map' * ('<svg' in s)}.")
         s = s.replace('<div class="scroll">', top + '<div class="scroll">', 1)  # the chain picture, else the map
         end = s.rfind("</body>")
         page.write_text(s[:end] + _section(text[cut.start():]) + s[end:], encoding="utf-8")

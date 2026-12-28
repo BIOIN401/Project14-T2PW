@@ -38,7 +38,7 @@ def test_two_products_and_one_that_is_not_made():
     pw = _pw("Zed and Wye biosynthesis", {"Aye": [], "Zed": [], "W": ["Wye"]}, [("Aye", "Zed"), ("Zed", "W")])
     assert "confirmed steps make Zed and W, named in its title." in _glance(pw)
     pw = _pw("Zed biosynthesis", {"Aye": [], "ZD": ["Zed"]}, [("ZD", "Aye")])
-    assert "no confirmed step makes what the file calls ZD." in _glance(pw)
+    assert "no molecule in the file has the name of its product" in _glance(pw)  # nothing makes it: the sentence stays
 
 
 def test_the_route_is_told_as_before():

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import re
 
-from ..llm.second_look import TITLE_WORDS, _norm
+from ..inputs.target import STRIP
+from ..llm.second_look import _norm
 from ..model import Pathway
 from .describe_terms import _and
 
@@ -20,7 +21,7 @@ def title_matches(pw: Pathway) -> tuple[list[str], list[str]]:
     bare = lambda n: _norm(STEREO.sub("", tags(n)))  # noqa: E731
     ranks = lambda want: [[c.id for c in pw.compounds if want and want in {f(n) for n in names(c)}] for f, names in  # noqa: E731
                           ((plain, lambda c: [c.name]), (plain, lambda c: c.synonyms), (bare, lambda c: [c.name, *c.synonyms]))]
-    title = TITLE_WORDS.sub(" ", pw.name)
+    title = re.sub(STRIP, " ", pw.name)
     parts = [title] if any(ranks(plain(title))) else re.split(r"\band\b", title)
     best, every = [], []
     for found in (ranks(plain(p)) for p in parts):
@@ -39,8 +40,6 @@ def named(route, glance: str) -> str:
         if hit := [c for c in best if c in made]:
             verb = "confirmed steps make" if len(hit) > 1 else "a confirmed step makes"
             return f"{glance.removesuffix(NO_NAME)}{verb} {t.names(hit)}, named in its title."
-        if best:  # "what the file calls": the entry may be a class name, and members of the class may well be made
-            return f"{glance.removesuffix(NO_NAME)}no confirmed step makes what the file calls {t.names(best)}."
     elif t.targets and glance.endswith(f"no confirmed step makes {_and(sorted({t.name(i) for i in t.targets}))}."):
         if len(other := [c for c in every if c in made]) == 1:
             return f"{glance[:-1]} by that name; one makes {t.name(other[0])}."

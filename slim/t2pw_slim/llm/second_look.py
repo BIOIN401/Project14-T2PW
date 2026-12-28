@@ -27,7 +27,6 @@ MAX_GAPS = 12     # names per list in the prompt
 MAX_STEPS = 10    # steps kept from one reply
 MAX_LISTED = 40   # known steps shown to the model
 MIN_QUOTE = 6     # words
-TITLE_WORDS = re.compile(r"(?i)\b(biosynthesis|synthesis|pathway|metabolism|degradation|cycle)\b")
 
 
 def _name(pw: Pathway, cid: str) -> str:
@@ -54,7 +53,7 @@ def target_ids(pw: Pathway, extra: Any = ()) -> set[str]:
     """Compounds named like the pathway (what it makes), or like one of ``extra`` (its synonyms). A leading L-, D- or
     DL- does not matter: the pathway "Serine biosynthesis" makes L-serine."""
     key = lambda n: re.sub(r"^(l|d|dl) ", "", _norm(n))  # noqa: E731
-    names = {key(TITLE_WORDS.sub(" ", pw.name))}
+    names = {key(re.sub(r"(?i)\b(biosynthesis|synthesis|pathway|metabolism|degradation|cycle)\b", " ", pw.name))}
     names |= {key(n) for n in extra}
     names.discard("")
     return {c.id for c in pw.compounds if key(c.name) in names}
