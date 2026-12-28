@@ -60,7 +60,7 @@ def test_nine_steps_wrap_into_rows_that_repeat_the_last_molecule():
     pw = _pw(_chain(9), [[f"r{i}" for i in range(9)]])
     root, texts = _texts(pw, [[f"r{i}" for i in range(9)]])
     boxes = [g.get("data-mol") for g in root.findall(NS + "g") if g.get("class") == "mol"]
-    assert boxes == ["m0", "m1", "m2", "m3", "m4", "m4", "m5", "m6", "m7", "m8", "m8", "m9"]
+    assert boxes == ["m0", "m1", "m2", "m3", "m3", "m4", "m5", "m6", "m6", "m7", "m8", "m9"]
     assert texts.count("carried on from above") == 2 and texts.count("continues below") == 2
     assert [g.get("data-k") for g in root.findall(NS + "g") if g.get("class") == "step"] == [f"rxn_r{i}" for i in range(9)]
 

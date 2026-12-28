@@ -15,8 +15,10 @@ from .describe_terms import _Text, _spans
 from .route import _links
 from .sbml import shown
 
-PER_ROW = 4  # steps per row: the picture stays WIDTH wide, so at 1900 px the print is at its own size
-WIDTH, MARGIN, BOX, GAP = 1900, 15, 200, 217
+PER_ROW = 3  # steps per row
+MARGIN, BOX, GAP = 15, 200, 217
+WIDTH = 2 * MARGIN + (PER_ROW + 1) * BOX + PER_ROW * GAP  # what a full row takes
+FIT = 'style="max-width:100%;height:auto"'  # a narrower page shrinks the picture; a wider one shows it at its own size
 MOL, SMALL = 16, 14  # px of the print
 
 STYLE = (
@@ -374,7 +376,7 @@ def svg(pw: Pathway, routes: list[list[str]], caption: str) -> str:
                 before.extend(part)
             y += tall + 6
     h = int(y) + 20
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {h}" width="{WIDTH}" height="{h}">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {h}" width="{WIDTH}" height="{h}" {FIT}>'
             f'<style>{STYLE}</style><rect class="bg" width="{WIDTH}" height="{h}"/>' + "".join(body) + "</svg>")
 
 
@@ -387,5 +389,5 @@ def write_overview(pw: Pathway, out_dir: Path) -> None:
     page = out_dir / "pathway.html"
     s = page.read_text(encoding="utf-8")
     # its own scroll box, so write_description's text still goes above it; an <img>, so the two SVGs share no ids or styles
-    block = '<div class="scroll"><img src="overview.svg" alt="confirmed steps"></div>'
+    block = f'<div class="scroll"><img src="overview.svg" alt="confirmed steps" {FIT}></div>'
     page.write_text(s.replace('<div class="scroll">', block + '<div class="scroll">', 1), encoding="utf-8")
