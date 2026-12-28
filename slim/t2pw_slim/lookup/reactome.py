@@ -33,6 +33,7 @@ HUMAN = 9606
 TURNS = ("Reaction", "BlackBoxEvent")  # the event types that turn or move molecules
 IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
 GLOSS = re.compile(r"(?<!\S)\([^()]*\)(?!\S)")  # a bracket that stands alone; "(R)-mevalonate" is no gloss
+PLACEHOLDER = re.compile(r"phys-ent-participant\d+")  # H10: Plant Reactome's internal entry, listed among a molecule's names
 
 
 def site_for(pw: Pathway) -> Optional[str]:
@@ -107,6 +108,14 @@ def _doubt(r: dict, black_box: bool, cats: list[dict], get: Any, ins: list = (),
     return ""
 
 
+def molecule_names(names: list[str]) -> tuple[str, list[str]]:
+    """(name, synonyms) of a record's name list. A database's internal entry is no name, so a short real one ("O2", "ABA")
+    wins over it. In the synonyms it is replaced by the name, not removed: the joins take the first few."""
+    real = [n for n in names if not PLACEHOLDER.fullmatch(n)] or names
+    name = next((n for n in real if len(n) >= 5), real[0] if real else "?")
+    return name, [name if PLACEHOLDER.fullmatch(n) else n for n in names[:8]]
+
+
 def _entity(f: Any, base: str, x: Any) -> dict:
     """One input or output: {id, name, syns, place, chebi}. A set is named as Reactome names the set and takes no ChEBI id."""
     d = _get(f, base, x)
@@ -114,9 +123,9 @@ def _entity(f: Any, base: str, x: Any) -> dict:
     ref = d.get("referenceEntity") if isinstance(d.get("referenceEntity"), dict) else {}
     names += [n for n in ref.get("name") or [] if n not in names][:4]  # ChEBI's names for the same molecule
     m = IN_BRACKET.search(d.get("displayName") or "")
+    name, syns = molecule_names(names)
     return {"id": d.get("stId") or str(x), "simple": small(d, lambda k: _get(f, base, k)),
-            "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
-            "syns": names[:8], "place": m[1] if m else None, "formula": ref.get("formula"),
+            "name": name, "syns": syns, "place": m[1] if m else None, "formula": ref.get("formula"),
             "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
 

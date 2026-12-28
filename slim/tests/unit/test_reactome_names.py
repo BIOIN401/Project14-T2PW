@@ -1,6 +1,6 @@
 """A105: a Reactome entry is not joined to another molecule's compound through its list of names."""
 from t2pw_slim.lookup.http import FetchError
-from t2pw_slim.lookup.reactome import own_names, two_molecules
+from t2pw_slim.lookup.reactome import molecule_names, own_names, two_molecules
 
 
 def _e(name, chebi, *syns):
@@ -72,3 +72,11 @@ def test_the_entry_whose_full_name_it_is_keeps_it():
     owner, other = _e("4,4-diMe", "1", "4,4-diMe", "long one"), _e("other sterol", "2", "other sterol", "4,4-diMe")
     own_names([owner, other], [], _rec)
     assert owner["name"] == "4,4-diMe" and other["syns"] == ["other sterol", "other sterol"]
+
+
+def test_a_databases_internal_entry_is_no_name():
+    ph = "phys-ent-participant85083"
+    assert molecule_names(["O2", ph, "dioxygen"]) == ("dioxygen", ["O2", "dioxygen", "dioxygen"])
+    assert molecule_names(["O2", ph]) == ("O2", ["O2", "O2"])
+    assert molecule_names([ph]) == (ph, [ph])  # nothing better: what stood is kept
+    assert molecule_names(["ATP", "ATP(4-)"]) == ("ATP(4-)", ["ATP", "ATP(4-)"]) and molecule_names([]) == ("?", [])
