@@ -310,6 +310,7 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     from .apart import under
     from .mainroute import marked
     from .overview import write_overview
+    from .placewords import badges
     with contextlib.suppress(OSError):  # an old one is not this drawing's; one held open must not cost the drawing
         (out_dir / "overview.svg").unlink(missing_ok=True)
     problems: list[str] = []
@@ -368,6 +369,10 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
             svg = under(svg, pw)
         except Exception as e:  # a list must never cost the drawing
             problems.append(f"list of unjoined dashed steps not added: {e.__class__.__name__}: {e}")
+        try:  # job 278: the drawing is chosen, so the badges can say their source
+            svg = badges(svg, pw)
+        except Exception as e:
+            problems.append(f"place badges not reworded: {e.__class__.__name__}: {e}")
         try:  # last: it adds one legend row and moves nothing above it
             svg = marked(svg, pw)
         except Exception as e:

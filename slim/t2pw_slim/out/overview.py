@@ -12,6 +12,7 @@ from ..lookup.db_place import place_names
 from ..model import Participant, Pathway, Reaction, clean
 from .describe import _Route, _solid
 from .describe_terms import _Text, _spans
+from .placewords import words
 from .route import _links
 from .sbml import shown
 
@@ -226,7 +227,7 @@ def _place(t: _Text, r: Reaction) -> tuple[list[tuple[str, str]], str]:
     """The step's place in the full drawing's words."""
     tip = ""
     if r.place in t.places:
-        said = t.places[r.place] + (" (from the pathway)" if r.place_inferred else "")
+        said = t.places[r.place] + (f" ({words(r.place_from)})" if r.place_inferred else "")
     elif r.status != "possible" and len(names := [clean(n) for n, _ in place_names(r.recorded_places)]) > 1:
         said = "recorded in: " + ", ".join(names)
         if len(_wrap(said, GAP - 16, SMALL)) > 2:

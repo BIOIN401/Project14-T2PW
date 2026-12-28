@@ -13,6 +13,7 @@ from ..lookup.compounds import same_molecule
 from ..model import Participant, Pathway, Reaction, clean
 from ..vendor import diagram
 from .describe_terms import _Text
+from .placewords import words
 from .sbml import shown
 
 M, ROW, LINE = 16, 17, 1900  # margin, line height and longest line, px: a wider map keeps its list readable at its left
@@ -71,7 +72,7 @@ def entries(pw: Pathway, found: list[list[Reaction]], labels: dict[str, str]) ->
             if move:
                 place = f"transport from {t.place(move.from_place)} to {t.place(move.to_place)}"
             else:
-                place = t.places[r.place] + (" (from the pathway)" if r.place_inferred else "") if r.place in t.places else "not stated"
+                place = t.places[r.place] + (f" ({words(r.place_from)})" if r.place_inferred else "") if r.place in t.places else "not stated"
             by = ", ".join(map(name, r.enzymes)) or ", ".join(f"EC {e}" for e in r.ec) or "not named"
             arrow = "↔" if r.reversible else "→"
             who = "Transporter" if move else "Enzyme"
