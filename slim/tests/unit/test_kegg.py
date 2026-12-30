@@ -178,7 +178,7 @@ def test_no_module_falls_back_to_map_reactions_as_possible(tmp_path, monkeypatch
     res, pw = go(tmp_path, maps, {"steps": []})
     assert res.status == "abstract_only" and [r.status for r in pw.reactions] == ["possible", "possible"]
     assert pw.reactions[0].evidence[0].db == "KEGG" and "map map00340" in pw.reactions[0].evidence[0].note
-    assert pw.reactions[0].reversible is True and pw.run["kegg"]["kind"] == "map"
+    assert pw.reactions[0].reversible is None and pw.run["kegg"]["kind"] == "map"
     assert any("only possible" in n.text for n in pw.notes)
     assert "<reaction " not in (res.run_dir / "pathway.sbml").read_text(encoding="utf-8")  # dashed, not in the SBML
 

@@ -350,7 +350,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         was = {c.id for c in pw.compounds}
         statuses = {r.id: r.status for r in pw.reactions}
         step = Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
-                    from_place=None, to_place=None, cargo=[], reversible=None if is_module or sure else True,
+                    from_place=None, to_place=None, cargo=[], reversible=None,
                     certainty="stated" if sure else "possible", quote="", scope="core")
         got = m.add_step(step, ev)
         keep_ecs(m, got, step, ev, ec, hide, got.id not in statuses)
