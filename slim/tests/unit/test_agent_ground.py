@@ -263,3 +263,17 @@ def test_a_redox_or_currency_swap_does_not_make_the_pathways_title():
                        ("ATP biosynthesis", ["NADH", "NADP+"], ["NAD+", "NADPH"]), ("Uridine triphosphate biosynthesis", ["NADH", "NADP+"], ["NAD+", "NADPH"])):
         s = Seen(lines={"R00156": "R00156"}, parts={"R00156": i + o}, subject=subject_groups(name), title=title_families(name))
         assert ground(step(i, o), {"id": "R00156"}, s).status == "possible", name
+
+
+def test_only_a_triphosphate_title_made_from_currency_alone_passes():
+    from t2pw_slim.llm.agent_ground import title_families
+    def status(name, i, o):
+        s = Seen(lines={"R00156": "R00156"}, parts={"R00156": i + o}, subject=subject_groups(name), title=title_families(name))
+        return ground(step(i, o), {"id": "R00156"}, s).status
+    for name, i, o in (("AMP biosynthesis", ["ATP", "H2O"], ["AMP", "PPi"]), ("ADP biosynthesis", ["ATP", "H2O"], ["ADP", "Pi"]),
+                       ("GMP biosynthesis", ["GTP", "H2O"], ["GMP", "PPi"]), ("UMP biosynthesis", ["UTP", "H2O"], ["UMP", "PPi"]),
+                       ("Phosphate metabolism", ["ATP", "H2O"], ["ADP", "Pi"]), ("Diphosphate metabolism", ["ATP", "H2O"], ["AMP", "PPi"]),
+                       ("Uridine triphosphate biosynthesis", ["ATP", "H2O"], ["ADP", "UTP", "glycerol"])):
+        assert status(name, i, o) == "possible", name
+    assert status("Uridine triphosphate biosynthesis", ["ATP", "UDP"], ["ADP", "UTP"]) == "filled"
+    assert status("ATP biosynthesis", ["GTP", "ADP"], ["GDP", "ATP"]) == "filled"

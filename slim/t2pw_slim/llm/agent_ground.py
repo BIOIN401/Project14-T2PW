@@ -156,13 +156,13 @@ def title_families(pathway: str) -> frozenset:
     return frozenset(map(family, target_of(pathway).split(" and "))) - {None}
 
 
-NUCLEOTIDE = {pair_group(f) for f in ("atp", "gtp", "utp", "ctp")}  # the phosphate arrows; NADH to NAD+ is a redox swap, not a way to make NAD
+NUCLEOTIDE = {"atp", "gtp", "utp", "ctp"}  # the triphosphates themselves; AMP, ADP, Pi and the redox pairs never qualify
 
 
 def makes_title(st: Step, title: frozenset) -> bool:
-    """The step makes a nucleotide the pathway is named for (UDP to UTP in a UTP pathway): the title on the output side only, by exact family."""
+    """A step of currency alone makes a triphosphate the pathway is named for (UDP to UTP in a UTP pathway): the title on the output side only, by exact family."""
     out, inp = ({family(p.name) for p in side} for side in (st.outputs, st.inputs))
-    return any(pair_group(f) in NUCLEOTIDE for f in title & (out - inp))
+    return None not in out | inp and bool(title & (out - inp) & NUCLEOTIDE)
 
 
 def _names_step(st: Step, parts: list[str], subject: frozenset, title: frozenset = frozenset()) -> bool:
