@@ -60,6 +60,7 @@ class Seen:
     organism: Callable[[str], str] = lambda ident: ""            # id -> "" when the run's organism can have it, else why not
     cids: dict[str, str] = field(default_factory=dict)          # compound name a KEGG reaction showed -> its C number
     subject: frozenset[str] = frozenset()                        # currency families the pathway is about (subject_groups)
+    title: frozenset[str] = frozenset()                          # the exact currency families it is named for (UTP, not UDP)
 
 
 @dataclass
@@ -150,7 +151,21 @@ def subject_groups(pathway: str) -> frozenset:
     return frozenset(map(_group, target_of(pathway).split(" and "))) - {None}
 
 
-def _names_step(st: Step, parts: list[str], subject: frozenset) -> bool:
+def title_families(pathway: str) -> frozenset:
+    """The exact families the pathway is named for: UTP and UDP share a group, so the group cannot tell which one the step makes."""
+    return frozenset(map(family, target_of(pathway).split(" and "))) - {None}
+
+
+NUCLEOTIDE = {"atp", "gtp", "utp", "ctp"}  # the triphosphates themselves; AMP, ADP, Pi and the redox pairs never qualify
+
+
+def makes_title(st: Step, title: frozenset) -> bool:
+    """A step of currency alone makes a triphosphate the pathway is named for (UDP to UTP in a UTP pathway): the title on the output side only, by exact family."""
+    out, inp = ({family(p.name) for p in side} for side in (st.outputs, st.inputs))
+    return None not in out | inp and bool(title & (out - inp) & NUCLEOTIDE)
+
+
+def _names_step(st: Step, parts: list[str], subject: frozenset, title: frozenset = frozenset()) -> bool:
     """The equation names a compound of the step that is not currency. A step of currency alone must have the subject on one side
     only, and the step and the equation must hold the same compounds, water and protons aside: with one left out, a phosphatase reads
     as its kinase run backwards."""
@@ -159,7 +174,7 @@ def _names_step(st: Step, parts: list[str], subject: frozenset) -> bool:
         return any(_bare(n) and f" {_bare(n)} " in f" {equation} " for n in named)
     left, right = ({_group(p.name) for p in side} for side in (st.inputs, st.outputs))
     held = lambda names: {family(n) for n in names} - {"h2o", "h+"}  # noqa: E731
-    return bool(subject & (left ^ right)) and held(p.name for p in st.inputs + st.outputs) == held(parts)
+    return bool(subject & (left ^ right) or makes_title(st, title)) and held(p.name for p in st.inputs + st.outputs) == held(parts)
 
 
 FULL_EC = re.compile(r"\d+\.\d+\.\d+\.n?\d+")
@@ -204,11 +219,11 @@ def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     parts = seen.parts.get(ident, [])
     if not {None, *seen.subject} & {_group(n) for n in parts}:
         return f"{ident} names only currency compounds (ATP, water, NAD+, CoA ...)", "currency"
-    if not _names_step(st, parts, seen.subject):
-        return f"the equation of {ident} names none of the step's compounds", ""
+    if not _names_step(st, parts, seen.subject, seen.title):
+        return f"the equation of {ident} names none of the step's compounds, or the step is only currency and the pathway's own molecule is not made by it", ""
     if wrong := next((p.name for p in st.inputs + st.outputs if other_mark(p.name, seen.parts[ident])), ""):  # job 105: D- is never L-
         return f"{ident} writes the other D or L form of {wrong}", ""
-    if side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs]):  # job 52: row 14 r2 was only water -> ACP + acid
+    if (side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs])) and not makes_title(st, seen.title):  # job 52: row 14 r2 was only water -> ACP + acid
         return f"the step has no main {side}: its {side}s are only water, ions, cofactors or their partners, so an id cannot make it solid", "currency"
     why = seen.organism(ident)
     return (f"{ident}: {why}", "organism") if why else ("", "")
