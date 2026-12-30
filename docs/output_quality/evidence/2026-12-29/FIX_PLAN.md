@@ -40,6 +40,9 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 298 | D: a note in the SBML when a direction is not known | MERGED 60e55528, reviewed. 779 unit tests pass. The note says it is not recorded whether the step also runs backwards |
 | 299 | "Runs both ways" only when a source says so: unsure KEGG map steps get it today with none, and it spreads to confirmed steps | started |
 | 300 | C, the smaller fix: when Rhea's record is put on a step and exactly one molecule on a side has no ChEBI id and is the only one left, it takes the record's id, then same ids join as today | started |
+| 301 | P1: AraCyc (PlantCyc) matched by molecule ids. Today a step is taken only when the pathway name is the same. Count first: faded paper steps with no database record that AraCyc backs with a gene. Build only at 10 or more in Arabidopsis rows and 90% right in a reviewed sample. If built: one general lookup beside the KEGG one, predictions labelled as such | started |
+| 302 | P2: MetaNetX, count only: repeated steps left after 290 and 291 that share one MetaNetX reaction id. Licence CC BY 4.0 as reported, to be checked | next |
+| 303 | P3: BRENDA. Not downloaded: its licence is Angad's to accept. After 301, list what we would use it for | after 301 |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -258,3 +261,7 @@ General rules only. Count first, build only if the mark is met. The round stands
 
 **For every fix from now on the reviewer also asks: where else in the code is the same thing decided?**
 Left out: why a gene is missing, the other jobs a filter stopped, and the four held parts.
+
+## Focus from 2026-12-30: extraction from papers and databases
+
+Left out of 301: new steps that AraCyc offers next to a gap (close to stopped jobs 152 and 185), and steps faded because no gene was found (stopped job 154).
