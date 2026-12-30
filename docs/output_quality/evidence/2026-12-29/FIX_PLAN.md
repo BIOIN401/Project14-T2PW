@@ -121,5 +121,5 @@ All 9 rows of the plant batch that kept 3 papers, run again with 6 allowed on th
 | M2 confirmed steps that only a new paper brings, at least 5 | **2, a no** (h_218, h_251) |
 | M3 right or wrong | not asked, because M2 failed |
 
-- 10 papers came in over 6 rows and 31 steps name one of them, but nearly all of those are faded or were there already.
+- 11 papers came in over 6 rows and 31 steps name one of them. The other 29 are faded, or also rest on a paper the first run had.
 - Seen beside the marks: confirmed steps went up in 3 rows (h_218 7 to 8, h_222 4 to 5, h_213 7 to 10) and down in none. Four of these five do not hang on a new paper alone, so chance cannot be told from gain (job 243). They were not judged.
