@@ -18,7 +18,7 @@ No earlier record of B or D was found in `NOW.md`, `ERRORS.md` or `HAND_JOBS.md`
 - **Ten names**, chosen by rule from the 44 finished plant rows once job 310 has counted: in list order the first 6 where a gene-backed making reaction is known and no confirmed step makes the molecule, the first 2 where a confirmed step already makes it,
   and the first 2 where no database shows the plant making it. Fewer in a class: the next class fills up.
 - Old code against new, two runs each way, each run with its own model cache. The old runs are made once and serve every idea.
-- Winners are run again on ten names never used, `C:/t/plant50/t309/rows.txt`, fixed before any run.
+- Winners are run again on ten names never used, the 10 names of `C:/t/plant50/night/pair.txt` (job 309), fixed before any run.
 - New confirmed steps and lost ones are labelled right, wrong, repeat or other pathway from their records by a fresh Opus reviewer who does not know the side. Labels are AI-made.
 
 ## Marks, fixed before any run

@@ -27,7 +27,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 281b | The same marks, no overall pass | MERGED d67edc25, reviewed. 754 unit tests pass |
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
 | 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | MERGED 84b77d2d, reviewed. 764 unit tests pass. See below |
-| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 295, both touch `run.py` or the search. A missing formula must mean "cannot tell", see 283 below |
+| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | MERGED d657fb70, reviewed. 790 unit tests pass. No step or SBML changed. +30 -13 package lines. Findings in A222 |
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
 | 290 | The repeats again, under Angad's two rulings below | MERGED 230463ff, reviewed. 761 unit tests pass. See below |
 | 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | MERGED 3e0cc78a, reviewed. Angad accepted the 25 extra lines. See below |
