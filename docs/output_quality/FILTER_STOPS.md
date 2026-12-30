@@ -3,7 +3,7 @@
 For Angad, to do by hand. A record and not a queue: no session retries, rewords or moves these to another model.
 Add a row whenever a filter stops a job. No paper text here.
 
-The filter never said what it objected to. Scratch folders `C:/t/slimfetch/jNNN/` and worktrees `C:/t/slimfetch/wtNNN` are on this machine only. Each brief is `JOB.md` and each record `RESULT.md` in the scratch folder.
+The filter never said what it objected to, but for one message that says "bio" (outside review, reader C). Scratch folders `C:/t/slimfetch/jNNN/` and worktrees `C:/t/slimfetch/wtNNN` are on this machine only. Each brief is `JOB.md` and each record `RESULT.md` in the scratch folder.
 
 ## Short view
 
@@ -21,6 +21,7 @@ The filter never said what it objected to. Scratch folders `C:/t/slimfetch/jNNN/
 | 226, human part | blind reading of ten new human pathways, old code against new | start | the runs, the blind folders and the script counts |
 | outside review, reader B | an expert's own account of six pathways, before seeing ours | start | nothing; its six pathways are left out of the review |
 | outside review, reader A | an expert's verdict on four of our finished pathways | partway | its own account of the four, written before it saw ours; no verdict |
+| outside review, reader C | an expert's verdict on the last two pathways, and the end of the review | partway | the 12 rendered pathways and the readers' own accounts; no verdict |
 
 If only one is done by hand, the map listing (128 and 151) decides the most missing steps.
 Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in job 201).
@@ -75,6 +76,11 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Files: `C:/t/slimfetch/orev/SAMPLE_RULE.md`, `C:/t/slimfetch/orev/saved/A_stage1.md` (its own account). No branch.
 - Got to: the four texts and some of the pictures were opened. No verdict was written. The notice names no pathway and no reason.
 - Left: the verdicts on all four, for every reader, because nobody can tell which one it was. Biotin and sucrose go on with two other readers.
+
+**No number. Outside review, reader C, and the end of it (2026-12-29).** The reader was to judge biotin (E. coli) and sucrose (Arabidopsis), the last two of 12.
+- Files: `docs/output_quality/evidence/2026-12-29/OUTSIDE_REVIEW.md`, pages in `C:/t/slimfetch/orevread`. No branch.
+- Got to: judging, nothing handed in. This message does give a kind: biology.
+- Left: the whole review. Reader D, on the same two, was stopped by the main session.
 
 ## Stopped at the end
 
