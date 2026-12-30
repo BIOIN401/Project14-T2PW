@@ -266,6 +266,8 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         lines += widened([p.ref for p in r.inputs + r.outputs], r.place)
         if any(p.coef is None for p in r.inputs + r.outputs):
             lines.append("Stoichiometry 1 is written where the paper and Rhea gave none.")
+        if r.reversible is None:
+            lines.append("Not recorded whether this step can also run backwards. SBML needs an answer, so it is written as one way.")
         _notes(re_, lines)
         _check_ann(libsbml, re_, checks_by.get(r.id, []), r.scope)
 
