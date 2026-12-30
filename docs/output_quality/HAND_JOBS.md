@@ -4,19 +4,40 @@ For Angad. The full record of each stop is `FILTER_STOPS.md`, beside this file. 
 
 This page gives the starting points: the idea, the files, the lines of code and what to check. It does not hold finished code for the stopped jobs, because none was written before they stopped.
 Written 2026-12-29 by two AI sessions from the log and the code. File paths and line numbers were checked at commit `441a7666`. The stopped jobs' data was not opened.
+Checked again 2026-12-30 at 97089ac0: every code path and line number below still holds. Jobs 310 to 313 were added that day.
 
 ## Where to start
 
-The first four need code and database lookups. They do not need you to know if a pathway is right.
+The numbered ones need code and database lookups. They do not need you to know if a pathway is right.
 
 | Order | Job | What you do | Needs pathway knowledge | Worth it? |
 |---|---|---|---|---|
-| 1 | 154 | Look up whether the organism has the gene | No | Best one. 33 of the 76 real gaps job 201 looked at are held by such a step |
-| 2 | 151 | Change what a KEGG map shows the model | No | Maybe. Many missed steps stand on maps, but the wider form (150) did worse than today |
-| 3 | 185 | Look for a database reaction across a break | No for the count, some for the labels | Maybe. Never measured |
-| 4 | 152 | Let code search the loose ends when the model stops | No | Low. About 34 known steps offered among about 212 others |
+| 1 | 310 | Find the reaction that makes the title molecule first, then take the pathway that holds it | No for the count, some for the labels | It aims at the biggest fault we could name: 95 of 185 pathways do not make their own molecule. Not measured |
+| 2 | 154 | Look up whether the organism has the gene | No | Best one. 33 of the 76 real gaps job 201 looked at are held by such a step |
+| 3 | 311 | Let the model write the route it expects, as a guess the search loop checks | Some for the labels | Never tried. Small build |
+| 4 | 313 | Use the enzyme and gene names of that reaction in the paper search | Some for the labels | After 310 |
+| 5 | 312 | 310 and 311 together | Some for the labels | After both |
+| 6 | 151 | Change what a KEGG map shows the model | No | Maybe. Many missed steps stand on maps, but the wider form (150) did worse than today |
+| 7 | 185 | Look for a database reaction across a break | No for the count, some for the labels | Maybe. Never measured |
+| 8 | 152 | Let code search the loose ends when the model stops | No | Low. About 34 known steps offered among about 212 others |
 | Skip | 128, 147, 173 | Little left to do | No | See "Mostly answered" |
 | Hand to someone | 226, outside review, model comparison | Read and judge pathways | Yes | See "The reading jobs" |
+
+### What is already there
+
+| Job | Brief | Marks | Scripts and data |
+|---|---|---|---|
+| 310 | `evidence/2026-12-30/hand/310_JOB.md` | in the brief, G1 and G2 | the coder's lookup scripts and raw answers in `C:/t/slimfetch/j310`. Unreviewed, and nobody has read the answers |
+| 311 | `evidence/2026-12-30/hand/311_JOB.md` | in the brief, B1 to B4 | none, nothing was written |
+| 312, 313 | one line each in `evidence/2026-12-30/IDEAS.md` | the shared marks there, W1 to W6 | none |
+| 154 | `C:/t/slimfetch/j154/JOB.md` and `RESULT.md` | suggested below | `lookup.py`, `collect.py`, and the files named below |
+| 151 | no brief, only `C:/t/slimfetch/j151/RESULT.md`. The wider form, 150, has both in `C:/t/slimfetch/j150` | none of its own | 150's scripts |
+| 185 | `C:/t/slimfetch/j185/JOB.md` and `RESULT.md` | none for the count: write one first | `fetch.py`, `g.json` |
+| 152 | `C:/t/slimfetch/j152/JOB.md` and `RESULT.md` | see the brief | `six.py` |
+
+Paths under `C:/t` are on the laptop only, not on GitHub.
+
+**The live test for 310 to 313** is ready: `evidence/2026-12-30/hand/`, same files as `C:/t/plant50/ideas`. `arm.sh` runs one side over a list of names, `cmp.py` compares old and new per pathway, `count.py` counts the faults of a saved run. They hold fixed laptop paths. The rule for the ten names and the marks are in `IDEAS.md`.
 
 The filter gave no reason, except one message that said "biology".
 
@@ -41,6 +62,26 @@ C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\slim\.venv\Scripts\python -m p
 - Keep a change only if it gains right steps and adds almost no wrong ones.
 
 ## The code jobs
+
+### 310. Target first
+
+Find the reaction that makes the molecule of the title before a pathway is picked, then take the pathway that holds it. Today the pathway is picked by its title.
+
+- **Code today:** `target_of` in `slim/t2pw_slim/inputs/target.py`, line 20, and `backbone` in `slim/t2pw_slim/lookup/backbone.py`, line 53.
+- **Ready:** the question and two marks are in the brief: at least 8 of the 44 finished plant rows, and 9 in 10 right. The ten-name test is in `evidence/2026-12-30/IDEAS.md`, its scripts beside it in `hand/`.
+- **Why it matters:** in 95 of 185 saved synthesis pathways no confirmed step makes the title molecule.
+
+### 311. Outline first
+
+Ask the model for the route it expects, and show it to the search loop as a guess to check. The loop's prompt is built by `_system` in `slim/t2pw_slim/llm/agent.py`, line 69.
+
+### 313. Paper search by enzyme and gene name
+
+Add the names of the enzyme and gene that 310 finds to the paper query, beside the title. **Code today:** `find_papers` in `slim/t2pw_slim/inputs/search.py`, line 231. The papers are searched before the backbone runs, so the lookup of 310 has to come first.
+
+### 312. Both together
+
+310 and 311 in one build, after each has been tested alone.
 
 ### 154. Is the gene really missing, or did our lookup miss it?
 
@@ -86,18 +127,6 @@ The model often says it is done with most of its searches unused.
 - **The idea:** at that point, code looks up each loose end once and shows the model the results. The old brief guessed about 25 lines.
 - **Check:** a live run on two pathways. It costs a few cents.
 - **Watch for:** noise. Many loose ends are normal exits.
-
-### 310. Target first
-
-Find the reaction that makes the molecule of the title before a pathway is picked, then take the pathway that holds it. Today the pathway is picked by its title.
-
-- **Code today:** `target_of` in `slim/t2pw_slim/inputs/target.py`, and `backbone` in `slim/t2pw_slim/lookup/backbone.py`.
-- **Ready:** the question and two marks are in `C:/t/slimfetch/j310/JOB.md`: at least 8 of the 44 finished plant rows, and 9 in 10 right. The ten-name test is in `evidence/2026-12-30/IDEAS.md`, its scripts in `C:/t/plant50/ideas`.
-- **Why it matters:** in 95 of 185 saved synthesis pathways no confirmed step makes the title molecule.
-
-### 311. Outline first
-
-Ask the model for the route it expects, and show it to the search loop as a guess to check. Brief: `C:/t/slimfetch/j311/JOB.md`. The loop's prompt is built by `_system` in `slim/t2pw_slim/llm/agent.py`.
 
 ### Mostly answered
 
