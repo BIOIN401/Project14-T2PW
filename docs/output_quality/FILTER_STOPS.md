@@ -20,6 +20,7 @@ The filter never said what it objected to. Scratch folders `C:/t/slimfetch/jNNN/
 | no number | Sonnet and Gemma compared | partway | seven of ten pathways |
 | 226, human part | blind reading of ten new human pathways, old code against new | start | the runs, the blind folders and the script counts |
 | outside review, reader B | an expert's own account of six pathways, before seeing ours | start | nothing; its six pathways are left out of the review |
+| outside review, reader A | an expert's verdict on four of our finished pathways | partway | its own account of the four, written before it saw ours; no verdict |
 
 If only one is done by hand, the map listing (128 and 151) decides the most missing steps.
 Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in job 201).
@@ -69,6 +70,11 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Files: `docs/output_quality/evidence/2026-12-23/MODEL_COMPARISON.md`.
 - Got to: seven of ten pathways marked.
 - Left: marking of dev24_114 and dev24_121. dev24_120 was not sent for marking. On 112 Sonnet may be scored low, because its search was cut short.
+
+**No number. Outside review, reader A (2026-12-29).** The reader was to judge four finished pathways: caffeine and tyrosine (human), anhydro-MurNAc recycling (E. coli), 5-aminolevulinic acid (Arabidopsis).
+- Files: `C:/t/slimfetch/orev/SAMPLE_RULE.md`, `C:/t/slimfetch/orev/saved/A_stage1.md` (its own account). No branch.
+- Got to: the four texts and some of the pictures were opened. No verdict was written. The notice names no pathway and no reason.
+- Left: the verdicts on all four, for every reader, because nobody can tell which one it was. Biotin and sucrose go on with two other readers.
 
 ## Stopped at the end
 
