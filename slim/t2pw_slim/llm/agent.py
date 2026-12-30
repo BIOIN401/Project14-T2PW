@@ -146,18 +146,14 @@ def _counts(out: Out, err: str, listed: set[str]) -> bool:
 
 
 def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: dict, items: list,
-          merge: Callable[[], None], fresh: bool, t0: float, offered: set[str]) -> None:
-    version, template = load_prompt("agent")
+          merge: Callable[[], None], fresh: bool, t0: float, offered: set[str] | None = None) -> None:
+    version, template, offered = *load_prompt("agent"), set() if offered is None else offered
     history: list[tuple[str, str]] = []
     keys: dict[str, int] = {}
     cap, bad, again, dry, searched, mem = st["cap"], 0, 0, 0, False, Memory()
     listed: set[str] = set()  # what the finder calls have listed so far
 
-    def more() -> bool:  # job 152: at the first end with calls left the code searches the loose ends once and the loop goes on
-        nonlocal dry, again
-        ok = offer(pw, tools, st, offered, history, lambda rec: _log(path, {"turn": st["turns"], **rec}, settings))
-        dry, again = (0, 0) if ok else (dry, again)
-        return ok
+    more = lambda: offer(pw, tools, st, offered, history, lambda rec: _log(path, {"turn": st["turns"], **rec}, settings))  # noqa: E731  job 152
     merge()  # the working file exists before the first prompt
     while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_AGAIN) + bool(st.get("loose")):
         if time.monotonic() - t0 > WALL:
@@ -169,9 +165,6 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
         try:
             rep = llm.ask_json(_system(pw, template, left), _user(history), version, fresh=fresh)
         except LLMError as e:
-            if st.get("loose") == st["turns"] - 1:  # the call after the added result: the loop ends as it would have without it
-                base.note("pathway", "info", f"Search loop: the call after the loose-end result failed, so the loop ended as it would have: {e}")
-                return
             base.note("pathway", "warn", f"Search loop: the LLM call failed, so the loop stopped: {e}")
             _log(path, {"turn": st["turns"], "error": f"LLM call failed: {e}"}, settings)
             return
@@ -197,6 +190,7 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
             return
         if dry >= MAX_DRY:
             if more():
+                dry = again = 0
                 continue
             base.note("pathway", "info", f"Search loop: stopped, {MAX_DRY} searches in a row added no step and raised no status.")
             _log(path, {"turn": st["turns"], "error": f"{MAX_DRY} searches in a row added nothing"}, settings)
@@ -217,6 +211,7 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
             history.append((label, mem.again(key)))
             if again >= MAX_AGAIN:
                 if more():
+                    dry = again = 0
                     continue
                 base.note("pathway", "warn", f"Search loop: stopped, the model repeated earlier calls {MAX_AGAIN} times in a row.")
                 return

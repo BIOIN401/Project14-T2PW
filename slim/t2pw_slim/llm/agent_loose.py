@@ -66,7 +66,7 @@ def _result(pw: Pathway, tools: Tools, st: dict, offered: set[str], log: Callabl
         if keep:
             blocks.append(text)
             size += len(text) + 1
-            offered.update(keep)
+            offered.update(i for i in keep if i not in known)  # an id the model found itself stays its own to be picked up
     if not blocks:
         return ""
     return (f"Before you finish: the code searched KEGG once for each loose end of the file and used {st['calls']} of your {st['cap']} calls. "

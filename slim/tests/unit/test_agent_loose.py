@@ -49,3 +49,8 @@ def test_the_added_result_is_shown_whole_to_the_next_turn():
     text = "Before you finish: " + "x" * MAX_CHARS
     shown = agent._user([("a", "y" * 900), ("b", "z"), (LABEL, text)])
     assert text in shown and "y" * 900 not in shown
+
+
+def test_the_paperless_loop_call_binds_to_loop():  # agent_free calls _loop with 11 arguments
+    import inspect
+    inspect.signature(agent._loop).bind(*range(11))
