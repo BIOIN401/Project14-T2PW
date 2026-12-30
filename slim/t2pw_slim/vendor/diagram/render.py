@@ -663,13 +663,16 @@ def recorded_note(j):
     if not rows:
         return
     every = sorted(rows.values(), key=lambda x: x[1] != "UniProt")
-    lines = ["recorded in: " + every[0][0]]  # every name is written; a line that would pass REC_W breaks, one badge per line
-    for n, _ in every[1:]:
-        if tw(lines[-1] + ", " + n, True) <= REC_W:
-            lines[-1] += ", " + n
-        else:
-            lines[-1] += ","
-            lines.append(n)
+    for w in (REC_W, 2 * REC_W, 3 * REC_W):  # a stack that would run past 4 lines is laid wider instead of taller
+        lines = ["recorded in: " + every[0][0]]  # every name is written; a line that would pass w breaks, one badge per line
+        for n, _ in every[1:]:
+            if tw(lines[-1] + ", " + n, True) <= w:
+                lines[-1] += ", " + n
+            else:
+                lines[-1] += ","
+                lines.append(n)
+        if len(lines) <= 4:
+            break
     j.pbnote = "\n".join(lines)
     by = [(src, [n for n, s in every if s == src]) for src in ("UniProt", "GO")]
     j.tip += " | recorded in, none chosen: " + "; ".join(f"{', '.join(ns)} ({src})" for src, ns in by if ns)

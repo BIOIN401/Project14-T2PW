@@ -229,9 +229,7 @@ def _place(t: _Text, r: Reaction) -> tuple[list[tuple[str, str]], str]:
     if r.place in t.places:
         said = t.places[r.place] + (" (from the pathway)" if r.place_inferred else "")
     elif r.status != "possible" and len(names := [clean(n) for n, _ in place_names(r.recorded_places)]) > 1:
-        said = "recorded in: " + ", ".join(names)
-        if len(_wrap(said, GAP - 16, SMALL)) > 2:
-            said, tip = f"recorded in {len(names)} places", ", ".join(names)
+        said = "recorded in: " + ", ".join(names)  # every name is written, over as many lines as it takes
     else:
         said = "place: not stated"
     return [(line, "muted") for line in _wrap(said, GAP - 16, SMALL)], tip
