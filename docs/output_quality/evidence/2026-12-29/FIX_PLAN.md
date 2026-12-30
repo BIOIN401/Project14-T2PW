@@ -27,6 +27,8 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
 | 290 | The repeats again, under Angad's two rulings below | MERGED 230463ff, reviewed. 761 unit tests pass. See below |
+| 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | started |
+| 292 | Count only: how often a model reply is not the JSON we asked for | started |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -128,10 +130,13 @@ All 9 rows of the plant batch that kept 3 papers, run again with 6 allowed on th
 ## Ruling by Angad, 2026-12-29: general and exact form
 
 "Yeah count as one if they have same rhea id". A general form of a molecule and its exact form (UDP-glucose and UDP-alpha-D-glucose) count as one molecule **when both reactions carry the same Rhea id**.
-This answers the open question of job 200. The Rhea id is the condition: it is no rule for joining molecules anywhere else. Job 290 builds on it.
+This answered the open question of job 200, and job 290 was built on it. The third ruling below goes further.
 
 **Second ruling, 2026-12-29 (his words: "Yes, count as one").** Two steps with the same Rhea id and the same main molecules count as one reaction, even when their KEGG records differ.
 It covers only steps whose main molecules are the same. It was asked about h_207.
+
+**Third ruling, 2026-12-29.** On UDP-glucose and UDP-alpha-D-glucose: "The glucose ones are the same molecule bruh they should be combined". And: "we shouldn't be writing a bunch of extra code for specific examples I think we need to enforce our json better".
+Read as: one molecule, one entry in `pathway.json`, by one general rule where compounds are joined, and not by repairs step by step. Job 291 counts first and then builds it. Alpha beside beta, and D beside L, stay apart.
 
 The four held parts are still held.
 
@@ -148,6 +153,6 @@ The four held parts are still held.
 - It finds no new step. The mark counted pairs, and 11 pairs met "at least 10"; counted as boxes it would have been missed.
 - In h_207 the kept step uses glutamine and not ammonia, as the Rhea record does.
 - The review found two holes no saved row hits, both closed before the merge: two stereo forms under one Rhea id could fold into one step, and a record read for the reverse direction could keep the wrong equation.
-- **Not covered:** a general form that states part of its stereo does not join its exact form. The example of the first ruling, UDP-glucose and UDP-alpha-D-glucose, is one. It stays drawn twice, as before.
-  Closing this needs the ChEBI parent and child link, which `pathway.json` does not hold. 12 more of the 30 have a molecule with no id.
+- **Not covered:** a general form that states part of its stereo does not join its exact form. The example of the first ruling, UDP-glucose and UDP-alpha-D-glucose, is one. It stays drawn twice until job 291 is in.
+  The ChEBI parent and child link is read by `sources.chebi_compound` but not used for joining. 12 more of the 30 have a molecule with no id.
 - A smaller version without the h_207 part (766b00fc) was made before the second ruling. It is on `slim/fetch-j290` and not used.
