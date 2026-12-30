@@ -26,6 +26,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | coder started |
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
+| 290 | The repeats again, under Angad's ruling below | coder started |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -123,3 +124,9 @@ All 9 rows of the plant batch that kept 3 papers, run again with 6 allowed on th
 
 - 11 papers came in over 6 rows and 31 steps name one of them. The other 29 are faded, or also rest on a paper the first run had.
 - Seen beside the marks: confirmed steps went up in 3 rows (h_218 7 to 8, h_222 4 to 5, h_213 7 to 10) and down in none. Four of these five do not hang on a new paper alone, so chance cannot be told from gain (job 243). They were not judged.
+
+## Ruling by Angad, 2026-12-29: general and exact form
+
+"Yeah count as one if they have same rhea id". A general form of a molecule and its exact form (UDP-glucose and UDP-alpha-D-glucose) count as one molecule **when both reactions carry the same Rhea id**.
+This answers the open question of job 200. The Rhea id is the condition: it is no rule for joining molecules anywhere else. Job 290 builds on it.
+The four held parts are still held.
