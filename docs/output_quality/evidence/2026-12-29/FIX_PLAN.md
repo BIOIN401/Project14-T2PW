@@ -30,6 +30,8 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | started |
 | 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
+| 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | started |
+| 295 | If 294 says yes: run the checks we have before the search, not after it | not started, design below |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -174,3 +176,15 @@ The four held parts are still held.
 - A strict schema is not proposed. Those 71 steps have the right keys and types: the model named no product or no substrate. A schema could only force it to write one, which may be invented.
 - What code can mend is the two lines at the end of the table. That is job 293. None of the 13 steps has met the quote rule yet, so how many would count is not known.
 - Not known: the reply text of the search loop for the 200 older plant rows.
+
+## Checked base first (jobs 294 and 295)
+
+Angad, 2026-12-29: "I think in our json we need to enforce everything before we start actually applying it". He means the first pathway goes in with things mixed up and is then filled out on that base.
+The code agrees on the order: `run.py` runs the second look, the gap search and the search loop first, and the lookups, Rhea, joins and database checks after.
+
+1. **294 counts first.** A new order is worth a test only if at least 15 in 100 confirmed first steps do not hold later, and at least 10 in 100 added steps or search calls hang on one.
+2. **295 moves checks, it writes none.** After the backbone and before the second look: the lookups, one entry per molecule (job 291), the organism check, and Rhea where it can run that early. `look_up_added` already looks up only what came later.
+3. A first step that fails is dashed with its reason and not shown to the search as settled. It is not deleted: real steps often fail.
+4. The final checks still run at the end over everything.
+5. Prompts change, so the cache cannot settle it. A small live test under $0.15, read step by step: right steps gained and lost, wrong steps gone. No clear gain means dropped.
+6. The package may not grow.
