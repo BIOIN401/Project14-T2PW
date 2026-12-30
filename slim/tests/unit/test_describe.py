@@ -49,7 +49,9 @@ def test_a_carrier_joins_no_two_steps_unless_the_pathway_is_about_it():
 
 
 def test_what_stops_is_said_as_the_file_has_it():
-    text = describe(_pw([(["Aye"], ["Bee"]), (["Bee"], ["Cee"], "possible"), (["Zed"], ["Bee"])]))
+    pw = _pw([(["Aye"], ["Bee"]), (["Bee"], ["Cee"], "possible"), (["Zed"], ["Bee"])])
+    pw.name = "Dee metabolism"  # a synthesis title with no Dee says that first (job 284)
+    text = describe(pw)
     assert "Waiting on unconfirmed steps: Bee (R2)." in text and "an unconfirmed step would carry the route on at Bee (R2)." in text
     assert "Nothing in this file makes: Aye, Zed." in text and "do not know" not in text and "gap" not in text
 

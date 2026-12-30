@@ -172,7 +172,7 @@ def fill_gaps(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     """Add steps for the route gaps from other papers. Returns how many steps were added. New paper texts are appended
     to ``papers`` (the run's list), so the checks later read them too."""
     missed: list = []  # the target's names from ChEBI (the name search uses them too), so "palmitic acid" is found for hexadecanoic acid
-    syn = target_names(f, pw.name, missed=missed)[1]
+    syn = pw.run["title_names"] = target_names(f, pw.name, missed=missed)[1]  # the page reads them too (job 284)
     if missed:
         not_checked(pw, "ChEBI", "Gap search: the target's other names", missed[0])
     todo = route_gaps(pw, syn)[:MAX_GAPS_SEARCHED]

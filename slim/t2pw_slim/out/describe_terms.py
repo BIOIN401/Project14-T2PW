@@ -47,9 +47,14 @@ def _spans(ids: list[str]) -> str:  # four or more numbers in a row become "R5 t
     return _and([w for r in runs for w in ([f"{r[0]} to {r[-1]}"] if len(r) > 3 else r)])
 
 
+def matched(pw: Pathway) -> tuple[list[str], list[str]]:
+    """title_matches with the title's ChEBI names the gap search kept (run["title_names"]); every page reader uses this."""
+    return title_matches(pw, pw.run.get("title_names") or ())
+
+
 class _Text:
     def __init__(self, pw: Pathway):
-        self.pw, self.targets = pw, set(title_matches(pw)[1])
+        self.pw, self.targets = pw, set(matched(pw)[1])
         found = _carriers(pw)
         # a pathway about one still tells it, and so does one that turns it into what it is named for (FMN to FAD)
         source = {p.ref for r in pw.reactions if self.targets & {p.ref for p in r.outputs}
