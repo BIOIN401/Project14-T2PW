@@ -271,9 +271,10 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
     for i, (rns, frm, to) in enumerate(route):
         _, made, old = find(frm, to, rns)
-        # a step that already makes this product is this step under other names: no near-duplicate (job 14), unless it is our step that lumps this part
+        # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
+        # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
-        if dup := old is None and already_made(pw.reactions, made, lumper, extra, pw.run.get("either_way", ())):  # job 164: never skipped without a word
+        if dup := old is None and already_made(pw.reactions, made, lumper, extra):  # job 164: never skipped without a word
             pw.note("pathway", "info", f"KEGG frame: reaction {rns[0]} of {mid} was not added: step {dup.id} already makes its product.")
         if dup or (between and (old is not None or not lo <= i <= hi or nogene(rns))):
             continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
@@ -353,8 +354,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                     certainty="stated" if sure else "possible", quote="", scope="core")
         got = m.add_step(step, ev)
         keep_ecs(m, got, step, ev, ec, hide, got.id not in statuses)
-        if not (sure or is_module) and got.reversible is None:
-            pw.run.setdefault("either_way", []).append(got.id)  # job 299: for already_made
         for r in pw.reactions:
             r.status = statuses.get(r.id, "filled" if sure else "possible")
             if r.id not in statuses and (sure and not is_module):

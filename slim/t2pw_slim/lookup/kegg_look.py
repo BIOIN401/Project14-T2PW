@@ -167,14 +167,12 @@ def one_equation(read: list[str], sides: list, cur: Any, ok: set) -> tuple[Optio
     return None, left, right
 
 
-def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], extra: bool, either: Any = ()) -> Any:
+def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], extra: bool) -> Any:
     """The step of ours, if any, that already makes the product ``made``: a route step would be a near-duplicate (job 14). The step of ours
     that lumps this part of the route (``lumper``) is not counted. For a further module of the pathway's name (``extra``, job 72)
     only a stated step counts: a second route ends in a product the first module makes, and its last step must not be lost.
-    Job 164: a reversible step's written output is not counted, since it need not make it. Job 299: nor is that of a map step that was not
-    sure (``either``, unless since made `filled`): its direction is only KEGG's written order, and no source says it runs both ways."""
-    return next((x for x in reactions if x.id not in lumper and x.reversible is not True
-                 and (x.id not in either or x.status == "filled") and (not extra or x.status == "stated")
+    Job 164: a reversible step's written output is not counted, since it need not make it."""
+    return next((x for x in reactions if x.id not in lumper and x.reversible is not True and (not extra or x.status == "stated")
                  and made and made & {p.ref for p in x.outputs}), None)
 
 

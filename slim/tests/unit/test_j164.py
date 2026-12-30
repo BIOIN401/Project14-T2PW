@@ -12,15 +12,6 @@ def test_a_reversible_steps_written_output_is_not_counted_as_made():
     assert already_made([step("r1", True), step("r2", None)], {"c2"}, set(), False).id == "r2"
 
 
-def test_an_unsure_map_steps_output_is_not_counted_until_the_step_is_filled():
-    def step(rid, status):
-        return Reaction(rid, [Participant("c1")], [Participant("c2")], status=status)
-    for status in ("possible", "stated"):  # stated: a paper step the unsure map step joined
-        assert already_made([step("r1", status)], {"c2"}, set(), False, ["r1"]) is None
-        assert already_made([step("r1", status)], {"c2"}, set(), False).id == "r1"
-    assert already_made([step("r1", "filled")], {"c2"}, set(), False, ["r1"]).id == "r1"
-
-
 def test_a_one_letter_fold_is_no_name_match():
     pw = Pathway(name="x", organism="y")
     pw.compounds = [Compound("c1", "light", synonyms=["h\u03bd"], evidence=[Evidence(kind="paper")])]
