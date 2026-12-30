@@ -23,7 +23,8 @@ from __future__ import annotations
 
 import re
 
-from ..lookup.compounds import _rewrite_refs
+from ..lookup.compounds import _rewrite_refs, chebi_num
+from ..lookup.rhea import _fit
 from ..model import Pathway
 from ..vendor.currency import family, pair_group
 from .merge import followed, rivals
@@ -183,18 +184,11 @@ def _records(r, db: str) -> set[str]:
     return {e.accession for e in r.evidence if e.kind == "db" and e.db == db} | ({r.rhea} if db == "Rhea" and r.rhea else set())
 
 
-def _again(pw: Pathway, a, b) -> str:
-    """Why solid step ``a`` is step ``b`` once more, else "". Never two steps with different records of one database, different places,
-    NAD against NADP, an enzyme whose EC numbers the other step's do not include, two KEGG molecules, or a molecule on both sides."""
+def _again(pw: Pathway, a, b, like: dict | None = None) -> str:
+    """Why solid step ``a`` is step ``b`` once more, else "". Never two steps with different records of one database, different places, NAD against NADP,
+    a foreign enzyme EC, two KEGG molecules, or a molecule on both sides. ``like`` (job 290): ``b``'s molecules read as ``a``'s; then KEGG records may differ."""
     pair = lambda r: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))  # noqa: E731
                       and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")}
-    records = {db: (_records(a, db), _records(b, db)) for db in ("KEGG", "Rhea")}
-    foreign = lambda x, y: bool(_ecs(pw, y)) and any((p := pw.protein(i)) and p.ec and not set(p.ec) & _ecs(pw, y) for i in x.enzymes)  # noqa: E731
-    if (any(x and y and not x & y for x, y in records.values()) or pair(a) and pair(b) and pair(a) != pair(b)
-            or not (_place_ok(a.place, b.place) or _place_ok(b.place, a.place)) or other_enzyme(pw, a, b) or foreign(a, b) or foreign(b, a)
-            or _both_sides(pw, a) or _both_sides(pw, b) or any(_two(pw, x, y) for x, y in _forms(pw, a, b))):
-        return ""
-
     def sides(r, main: bool) -> list[frozenset]:  # a side of side molecules alone is read whole, but water and H+ tell no two reactions apart
         out = []
         for parts in (r.inputs, r.outputs):
@@ -202,16 +196,43 @@ def _again(pw: Pathway, a, b) -> str:
             own = [i for i in every if (c := pw.compound(i)) is not None and not c.side]
             if not (main and own):
                 own = [i for i in every if not ((c := pw.compound(i)) and family(c.name, kegg=c.kegg) in ("h2o", "h+"))]
-            out.append(frozenset(_mol(pw, i) for i in own))
+            out.append(frozenset(_mol(pw, (like or {}).get(i, i)) for i in own))
         return out
 
     main = sides(a, True)
-    if all(main) and main == sides(b, True):
-        return "the same main molecules on each side"
+    same = all(main) and main == sides(b, True)
+    records = {db: (_records(a, db), _records(b, db)) for db in ("KEGG", "Rhea")}
+    foreign = lambda x, y: bool(_ecs(pw, y)) and any((p := pw.protein(i)) and p.ec and not set(p.ec) & _ecs(pw, y) for i in x.enzymes)  # noqa: E731
+    if (any(x and y and not x & y and not (same and like is not None and db == "KEGG") for db, (x, y) in records.items()) or pair(a) and pair(b) and pair(a) != pair(b)
+            or not (_place_ok(a.place, b.place) or _place_ok(b.place, a.place)) or other_enzyme(pw, a, b) or foreign(a, b) or foreign(b, a)
+            or _both_sides(pw, a) or _both_sides(pw, b) or any(_two(pw, x, y) for x, y in _forms(pw, a, b))):
+        return ""
+    if same:
+        return SAME
     if (any(x & y for x, y in records.values()) and all(len(y) < 2 for _, y in records.values())  # a step of two records is a lumped one
             and all(x and x <= y for x, y in zip(sides(a, False), sides(b, False)))):
         return "one database record, and its molecules are all in the fuller step"
     return ""
+
+
+def _one_rhea(pw: Pathway, a, b):
+    """Job 290: when two steps of one Rhea id are one step with general and exact forms as one molecule, the step whose equation stays (never a
+    mix): best fit to the cached record, then fuller. None also for two stereo forms under the id, an unshown short step or a left-over in use."""
+    ids, refs = _records(a, "Rhea"), lambda r: {p.ref for p in r.inputs + r.outputs}
+    fam = pw.run.get("chebi_families") or {}
+    key = lambda i: (chebi_num((c := pw.compound(i)) and c.chebi), (c and c.inchikey or "")[:25])  # noqa: E731
+    def like(i, j):  # one ChEBI id or family, or one InChIKey skeleton of which only one states a stereo form
+        (m, k), (n, l) = key(i), key(j)
+        return m and n and (m == n or n in fam.get(m, []) or m in fam.get(n, [])) or k and k[:14] == l[:14] and (k == l or "UHFFFAOYSA" in (k[15:], l[15:])) and not _two(pw, i, j)
+    why = len(ids) == 1 and ids == _records(b, "Rhea") and _again(pw, a, b, {i: j for i in refs(b) - refs(a) for j in refs(a) - refs(b) if like(i, j)})
+    rec = next(((m["in_side"], m["out_side"]) for m in (pw.run.get("rhea_matches") or {}).values() if m["rhea_id"] in ids), None)
+    exact = {k for r in pw.reactions if ids & _records(r, "Rhea") for i in refs(r) if (k := key(i)[1]) and "UHFFFAOYSA" not in k}
+    if not why or why != SAME and not rec or len(exact) > len({k[:14] for k in exact}) or None in map(pw.compound, refs(a) | refs(b)):
+        return None
+    fit = lambda r: max((_fit(pw, r, *way, fam) or {}).get("score", -99) for way in (rec, rec[::-1])) if rec else 0  # noqa: E731. Either way round
+    used = {i for r in pw.reactions if r not in (a, b) and r.status != "possible" and not r.summary_of for i in refs(r)}.union(*(t.cargo for t in pw.transports if t.status != "possible"))
+    return next((x for x, y in sorted(((a, b), (b, a)), key=lambda xy: -len(refs(xy[0]))) if fit(x) == max(fit(a), fit(b)) and (why == SAME or fit(x) > fit(y) and len(refs(x)) > len(refs(y)))
+                 and not _main(pw, y.inputs + y.outputs) & (used - refs(x))), None)
 
 
 def join_repeats(pw: Pathway) -> None:
@@ -221,14 +242,14 @@ def join_repeats(pw: Pathway) -> None:
     done: list[dict] = []
     while True:
         solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
-        hits = {r.id: [(x, why) for x in solid if x is not r and (why := _again(pw, r, x))] for r in solid}
+        hits = {r.id: [(x, why) for x in solid if x is not r and (why := _again(pw, r, x) or _one_rhea(pw, r, x) and RHEA)] for r in solid}
         torn = {r.id for r in solid if r.place is None and len({x.place for x, _ in hits[r.id]}) > 1}
         for drop in reversed(solid):  # the later copy joins the earlier one
             found = [(x, why) for x, why in hits[drop.id] if x.id not in torn]
             if drop.id in torn or not found:
                 continue
             keep, why = found[0]
-            forms = _forms(pw, keep, drop)
+            forms = set() if why == RHEA else _forms(pw, keep, drop)  # job 290: only the steps join, never the two forms
             if any({a, b} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions for a, b in forms):
                 continue  # a step converts one form into the other, so they stay two
             break
@@ -240,12 +261,16 @@ def join_repeats(pw: Pathway) -> None:
         done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": why})
         pw.note(keep.id, "info", f"{drop.id} was joined into this step, one reaction is one step: {why}.")
         said = (keep.place, False, keep.place_from) if keep.place and not keep.place_inferred and drop.place_inferred and (drop.place_from or "the steps").startswith("the ") else None
+        if why == RHEA:  # one equation stays whole, so _absorb adds no molecule
+            eq = _one_rhea(pw, drop, keep)  # the order the hit was found in: the short-step rule has a direction
+            keep.inputs[:], keep.outputs[:], drop.inputs[:], drop.outputs[:] = list(eq.inputs), list(eq.outputs), [], []
         _absorb(pw, keep, drop)
         if said:  # a neighbour guess, even an inner one, never overrides a stated place; a database's inner place does, as in _absorb
             keep.place, keep.place_inferred, keep.place_from = said
 
 
 SAME = "the same main molecules on each side"
+RHEA = "one Rhea record on both, run the same way"
 NOTE_EC = re.compile(r"\b\d+\.\d+\.\d+\.(?:n?\d+|-)")  # the EC numbers a record's note gives
 
 
