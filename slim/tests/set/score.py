@@ -256,8 +256,7 @@ def chain_hit(gi: int, gl: list, steps: list, used: set):
 
 
 def match(pw: dict, gold: dict, per: dict | None = None) -> tuple[dict, set, int]:
-    """(found: gold step index -> how, matched run step indexes, number of run steps). how is exact, loose or chain.
-    per: filled with gold step index -> its run step indexes."""
+    """(found: gold step index -> how, matched run step indexes, number of run steps). how is exact, loose or chain. per: filled with gold step index -> its run step indexes."""
     steps, lsteps = run_steps(pw), run_steps(pw, True)
     ge, gl = gold_steps(gold), gold_steps(gold, True)
     used = set().union(*(a | b for a, b in gold_steps(gold, True, True)))
@@ -274,8 +273,7 @@ def match(pw: dict, gold: dict, per: dict | None = None) -> tuple[dict, set, int
         if hits:
             found[gi] = how
             matched |= hits
-            if per is not None:
-                per[gi] = hits
+            if per is not None: per[gi] = hits  # noqa: E701
     return found, matched, len(steps)
 
 

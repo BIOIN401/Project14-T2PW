@@ -32,7 +32,6 @@ def failed(pw):
 
 def test_clean_passes_every_mark():
     assert verdicts(clean()) == ["pass"] * 9
-    assert M.headline([M.card(clean(), GOLD)]).startswith("Pathways that pass every mark code can check: 1/1")
 
 
 def test_swapped_enzymes():
@@ -86,11 +85,29 @@ def test_a_step_without_a_source_and_a_record_not_read():
     assert verdicts(pw)[7] == "not judged"
 
 
+def test_no_run_is_called_a_pass_overall():
+    one = {**clean(), "reactions": clean()["reactions"][-1:]}
+    middle = clean()
+    middle["compounds"][1] = {"id": CHAIN[1], "name": "wrongol"}
+    for r in middle["reactions"]:
+        r["evidence"] = []
+    out = M.report([("one", one, GOLD, ""), ("middle", middle, GOLD, "")])
+    assert [x for x in out if x.startswith(("one:", "middle:"))] == [x for x in out if x.endswith("half the gold steps found: no")]
+    assert not [x for x in out if "every mark" in x or "all nine" in x or "overall" in x]
+    assert "  3 right enzyme: pass (1 right, 0 wrong, 0 not known; 1 of 3 gold steps found) [warning: compares names only]" in out
+    assert "  4 organism: pass 2, fail 0, not judged 0" in out
+
+
+def test_the_title_reads_the_synonyms_of_the_file():
+    pw = {**clean(), "name": "CRE biosynthesis"}
+    assert verdicts(pw)[0] == "not judged"
+    pw["compounds"][-1] = {"id": "creatol", "name": "creatol", "synonyms": ["CRE"]}
+    assert verdicts(pw)[:2] == ["pass", "pass"]
+
+
 def test_what_cannot_be_judged_is_no_pass():
     gold = {"steps": [{"inputs": g["inputs"], "outputs": g["outputs"], "enzymes": []} for g in GOLD["steps"]]}
     got = verdicts({**clean(), "name": "Urea cycle"}, gold)
     assert got[:4] == ["not judged"] * 4
-    assert M.headline([M.card({**clean(), "name": "Urea cycle"}, gold)]).startswith(
-        "Pathways that pass every mark code can check: 0/1; 1 more")
     empty = verdicts({**clean(), "reactions": []})
     assert "pass" not in [empty[k] for k in (0, 1, 2, 4, 5, 7, 8)]

@@ -1,12 +1,10 @@
-"""One scorecard per run: nine separate marks, never one percentage (job 281). Today's score line stays beside it.
+"""One scorecard per run: nine separate marks and today's score beside them, never a sum or an overall pass (job 281).
 
     python tests/set/marks.py <pathway.json> <gold.json> [<pathway.json> <gold.json> ...]
 
 A mark is pass, fail or "not judged" (nothing to judge it on: counted apart, never a pass). Limits fixed 2026-12-29:
-right enzyme on at least half of the found gold steps where both sides name one; organism equal; no repeat; no step
-backwards; no more extra steps than gold steps; every confirmed step has a source naming that reaction; one piece.
-Database records are read through the cache (backed_records.py). Whether it is true, pulls the literature together and
-can be retold needs a person: code never passes those.
+right enzyme on half the found steps where both name one; organism equal; no repeat or backwards step; extra steps at
+most the gold's; a source naming the reaction on every confirmed step; one piece. Records come through the cache.
 """
 from __future__ import annotations
 
@@ -31,31 +29,31 @@ from t2pw_slim.out.overview import ends  # noqa: E402
 from t2pw_slim.out.sbml import shown  # noqa: E402
 from t2pw_slim.out.title import title_matches  # noqa: E402
 
-PASS, FAIL, NJ = "pass", "fail", "not judged"
+PASS, FAIL, NJ, PERSON = "pass", "fail", "not judged", "true or not, pulls the literature together, can be retold"
 MARKS = ("1 makes the title molecule", "2 main route ends at it", "3 right enzyme", "4 organism", "5 no repeats",
          "6 none backwards", "7 extra steps", "8 sources name the step", "9 one piece")
 EC_ONLY = re.compile(r"EC \d+\.")
-PERSON = "true or not, pulls the literature together, can be retold"
+WARN = {MARKS[1]: " [warning: also fails complete keys whose route goes on past the title molecule]",
+        MARKS[2]: " [warning: compares names only]"}
 # PathBank writes the compartment after the enzyme's name
 WHERE = re.compile(r",\s*(mitochondrial|cytoplasmic|cytosolic|chloroplastic\S*|peroxisomal|microsomal)\s*$", re.I)
+enzyme = lambda name: norm(WHERE.sub("", name or ""))  # noqa: E731
 
 
 def title_ids(pw: dict, gold: dict) -> set[str]:
     """The run's ids for the molecules the title names, judged by what the gold makes; empty: the gold makes none."""
     title = pw.get("name") or gold.get("name") or ""
     names = {n for g in gold["steps"] for n in g["inputs"] + g["outputs"]}
-    named = title_matches(Pathway(title, "", compounds=[Compound(n, n, _ate(n)) for n in names]))[1]
-    made = set(named) & {n for g in gold["steps"] for n in g["outputs"]}
-    if not made:
-        return set()
-    want = {norm(x) for n in made for x in [n, *_ate(n)]}
     run = Pathway.from_dict({**pw, "name": title})
+    keys = lambda ns: {norm(x) for x in ns}  # noqa: E731
+    held = [[c.name, *([] if c.is_class else c.synonyms)] for c in run.compounds]
+    # a gold molecule also answers to what the run's file calls it
+    gold_side = [Compound(n, n, _ate(n) + [x for ns in held if keys(ns) & keys([n, *_ate(n)]) for x in ns]) for n in names]
+    made = set(title_matches(Pathway(title, "", compounds=gold_side))[1]) & {n for g in gold["steps"] for n in g["outputs"]}
+    if not made: return set()  # noqa: E701
+    want = keys(x for n in made for x in [n, *_ate(n)])
     # an id of its own stands for a molecule the run does not hold, so the mark is still judged
-    return {"(absent)"} | set(title_matches(run)[1]) | {c.id for c in run.compounds if want & {norm(x) for x in [c.name, *c.synonyms]}}
-
-
-def enzyme(name: str) -> str:
-    return norm(WHERE.sub("", name or ""))
+    return {"(absent)"} | set(title_matches(run)[1]) | {c.id for c in run.compounds if want & keys([c.name, *c.synonyms])}
 
 
 def named_source(r: dict, comp: dict, prot: dict, keys: dict, rec) -> bool | None:
@@ -90,8 +88,7 @@ def card(pw: dict, gold: dict, organism: str = "", rec=None) -> dict:
     steps = [r for r in pw.get("reactions", []) if r.get("status") != "possible"]  # the order of score.run_steps
     model = Pathway.from_dict({**pw, "name": pw.get("name") or gold.get("name") or ""})
     solid = [r for r in model.reactions if shown(r) and _solid(r)]
-    ids = {r.id for r in solid}
-    confirmed = [r for r in steps if r["id"] in ids]
+    confirmed = [r for r in steps if r["id"] in {s.id for s in solid}]
     per: dict = {}
     found, matched, nsteps = match(pw, gold, per)
     out = {}
@@ -118,7 +115,8 @@ def card(pw: dict, gold: dict, organism: str = "", rec=None) -> dict:
         if want and have:
             both += 1
             right += bool(want & {enzyme(p.get(f)) for p in have for f in ("name", "gene")})
-    mark(2, both, 2 * right >= both, f"{right} right of {both} found steps with both enzymes; {len(found) - both} unknown apart")
+    mark(2, both, 2 * right >= both, f"{right} right, {both - right} wrong, {len(found) - both} not known; "
+         f"{len(found)} of {len(gold['steps'])} gold steps found")
 
     here = (pw.get("organism") or "").casefold().strip()
     mark(3, organism, here == organism.casefold().strip(), f"run {pw.get('organism')!r}, gold {organism!r}")
@@ -129,8 +127,7 @@ def card(pw: dict, gold: dict, organism: str = "", rec=None) -> dict:
     for r in confirmed:
         sides = [[p["ref"] for p in r[k] if p["ref"] in comp] for k in ("inputs", "outputs")]
         mains = [frozenset(same(i) for i in B.mains(comp, r[k])) for k in ("inputs", "outputs")]
-        rest = {(k, same(i)) for k, side in enumerate(sides) for i in side if same(i) not in mains[k]}
-        rest = {x for x in rest if x[1] not in WATER and norm(x[1]) not in WATER}
+        rest = {(k, x) for k, side in enumerate(sides) for i in side if (x := same(i)) not in mains[k] and x not in WATER and norm(x) not in WATER}
         repeats += any(mains == m and (rest <= o or o <= rest) for m, o in seen)
         seen.append((mains, rest))
     mark(4, confirmed, not repeats, f"{repeats} repeated")
@@ -151,11 +148,21 @@ def card(pw: dict, gold: dict, organism: str = "", rec=None) -> dict:
     return out
 
 
-def headline(cards: list[dict]) -> str:
-    every = sum(all(v == PASS for v, _ in c.values()) for c in cards)
-    open_ = sum(all(v != FAIL for v, _ in c.values()) for c in cards) - every
-    return (f"Pathways that pass every mark code can check: {every}/{len(cards)}; {open_} more fail none but have a mark not judged. "
-            f"Needs a person: {PERSON}.")
+def report(runs: list[tuple[str, dict, dict, str]], rec=None) -> list[str]:
+    """The printed lines of (label, run, gold, organism) runs: today's score beside the marks, then per mark counts."""
+    out, cards, half = [], [], 0
+    for label, pw, gold, organism in runs:
+        half += (s := score(pw, gold))["passed"]
+        cards.append(card(pw, gold, organism, rec))
+        out.append(f"{label}: today's score: found {s['found']}/{s['of']} ({s['percent_found']}%), extra steps {s['extra_steps']}, "
+                   f"half the gold steps found: {'yes' if s['passed'] else 'no'}")
+        out += [f"  {m}: {v}" + f" ({d})" * bool(d) + WARN.get(m, "") for m, (v, d) in cards[-1].items()]
+    if len(runs) > 1:
+        out.append(f"{len(runs)} runs. Today's score, half the gold steps found: {half} yes, {len(runs) - half} no")
+        for m in MARKS:
+            got = [c[m][0] for c in cards]
+            out.append(f"  {m}: " + ", ".join(f"{v} {got.count(v)}" for v in (PASS, FAIL, NJ)) + WARN.get(m, ""))
+    return [*out, f"Needs a person: {PERSON}."]
 
 
 def main(argv: list[str]) -> int:
@@ -165,15 +172,9 @@ def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     species = {r["pathbank"]: r["organism"] for r in csv.DictReader((HERE / "set.csv").open(encoding="utf-8"))}
     rec = B.Records(B.fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache", B.UrllibFetcher(B.Throttle(), timeout=90)))
-    cards = []
-    for run, gf in zip(argv[::2], argv[1::2]):
-        pw, gold = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (run, gf))
-        s = score(pw, gold)
-        print(f"{run}: found {s['found']}/{s['of']} ({s['percent_found']}%), extra steps {s['extra_steps']}, passed {s['passed']}")
-        cards.append(card(pw, gold, species.get(gold.get("pw"), ""), rec))
-        for name, (verdict, detail) in cards[-1].items():
-            print(f"  {name}: {verdict}" + f" ({detail})" * bool(detail))
-    print(headline(cards))
+    load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
+    runs = [(run, load(run), gold := load(gf), species.get(gold.get("pw"), "")) for run, gf in zip(argv[::2], argv[1::2])]
+    print("\n".join(report(runs, rec)))
     return 0
 
 
