@@ -284,8 +284,8 @@ def _one_compound(pw: Pathway, a: Compound, b: Compound, by_id: bool = False) ->
 def _general_forms(pw: Pathway, families: dict[str, set[str]], isa: dict[str, set[str]]):
     """Job 291: each (general entry, its one exact form). isa: ChEBI number -> direct "is a" parents, from records the run read.
     One "is a" link, each end with its charge and tautomer forms (a second link needs a record the run may not read), and one
-    first InChIKey block, and not two KEGG ids or one direct parent (L against D). Every other stereo form of that block must be
-    a parent or sibling of the general one and no form of it: alpha and beta stay."""
+    first InChIKey block, not two KEGG ids, and no general entry with its own parent in its family (an exact form that chebi_pick
+    widened: L against D). Every other stereo form of that block is its parent or sibling and no form of it: alpha and beta stay."""
     up = lambda c: isa.get(chebi_num(c.chebi), set())  # noqa: E731
     near = lambda c: {n} | family_near(families, n) if (n := chebi_num(c.chebi)) else set()  # noqa: E731
     shaped = lambda: sorted((c for c in pw.compounds if c.inchikey and not c.is_class and not is_currency(c.name)),  # noqa: E731
@@ -294,7 +294,7 @@ def _general_forms(pw: Pathway, families: dict[str, set[str]], isa: dict[str, se
         return  # some compounds are hidden (kegg_look.look_up_added), so "exactly one exact form" cannot be judged
     for g in shaped():
         others = [c for c in shaped() if c.inchikey[:14] == g.inchikey[:14] and c.inchikey[:25] != g.inchikey[:25]]
-        x = next((c for c in others if up(c) & near(g) and not up(c) & up(g)
+        x = next((c for c in others if up(c) & near(g) and not up(g) & near(g)
                   and (not c.kegg or not g.kegg or c.kegg == g.kegg)), None)
         if (x and all(y.inchikey[:25] == x.inchikey[:25] or not up(y) & near(g) and (up(g) & (near(y) | up(y)) or up(x) & near(y)) for y in others)
                 and not any({g.id, x.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions)):

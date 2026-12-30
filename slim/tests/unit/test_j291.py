@@ -102,3 +102,10 @@ def test_the_name_a_paper_gave_stays_the_shown_one():
     g.evidence = [Evidence(kind="paper", paper="p", quote="q")]
     pw = pathway(g, cpd("2", "JZMIEXBBSA"))
     assert remerge_same_ids(pw, {}, ISA) == 1 and (pw.compounds[0].id, pw.compounds[0].name, pw.compounds[0].synonyms) == ("c2", "m1", ["m2"])
+
+
+def test_l_and_d_stay_apart_when_their_parents_are_two_charge_forms_of_one_general_record():
+    ell, d = cpd("2", "REOHCLBHSA"), cpd("3", "UWTATZPHSA")  # "1" is the neutral general record, "4" the charged one
+    fam, isa = {"2": {"1", "4"}}, {"2": {"1"}, "3": {"4"}}  # the L-form's family holds both, as chebi_pick writes it
+    for order in ((ell, d), (d, ell)):
+        assert remerge_same_ids(pathway(*order), {k: set(v) for k, v in fam.items()}, isa) == 0
