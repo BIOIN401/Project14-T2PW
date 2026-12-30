@@ -1,0 +1,123 @@
+# Jobs the safety filter stopped: how to do them by hand
+
+For Angad. The full record of each stop is `FILTER_STOPS.md`, beside this file. No session works on these.
+
+This page gives the starting points: the idea, the files, the lines of code and what to check. It does not hold finished code for the stopped jobs, because none was written before they stopped.
+Written 2026-12-29 by two AI sessions from the log and the code. File paths and line numbers were checked at commit `441a7666`. The stopped jobs' data was not opened.
+
+## Where to start
+
+The first four need code and database lookups. They do not need you to know if a pathway is right.
+
+| Order | Job | What you do | Needs pathway knowledge | Worth it? |
+|---|---|---|---|---|
+| 1 | 154 | Look up whether the organism has the gene | No | Best one. 33 of the 76 real gaps job 201 looked at are held by such a step |
+| 2 | 151 | Change what a KEGG map shows the model | No | Maybe. Many missed steps stand on maps, but the wider form (150) did worse than today |
+| 3 | 185 | Look for a database reaction across a break | No for the count, some for the labels | Maybe. Never measured |
+| 4 | 152 | Let code search the loose ends when the model stops | No | Low. About 34 known steps offered among about 212 others |
+| Skip | 128, 147, 173 | Little left to do | No | See "Mostly answered" |
+| Hand to someone | 226, outside review, model comparison | Read and judge pathways | Yes | See "The reading jobs" |
+
+The filter gave no reason, except one message that said "biology".
+
+## Setup
+
+Work on your own branch in your own folder, so nothing reaches `slim/loop` by accident and other sessions are not disturbed:
+
+```bat
+cd C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+git fetch origin
+git worktree add -b hand/j154 C:\t\hand154 origin/slim/loop
+cd C:\t\hand154\slim
+set PYTHONPATH=C:\t\hand154\slim
+set PYTHONUTF8=1
+C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\slim\.venv\Scripts\python -m pytest -q tests/unit
+```
+
+- `PYTHONPATH` must name your folder, or the main checkout is tested instead.
+- The scratch folders are only on this laptop: `C:/t/slimfetch/jNNN/`. `JOB.md` is the brief and `RESULT.md` is what was found, where they exist.
+- KEGG refuses this machine when many requests go out at once. Ask it through our own code, one request at a time.
+- To score one saved run: `python tests/set/score.py <run>/pathway.json <gold file>`. Compare before and after on the same runs. Two equal runs can differ, so rerun before you believe one.
+- Keep a change only if it gains right steps and adds almost no wrong ones.
+
+## The code jobs
+
+### 154. Is the gene really missing, or did our lookup miss it?
+
+A step is faded when we find no gene for it in the organism. In a first sort of 59 known steps, 17 looked like our lookup's fault, 21 were real gaps, 14 had no EC number, 4 no enzyme and 3 came from another organism. Nobody has checked that sort.
+
+- **Code today:** `slim/t2pw_slim/llm/agent_tools.py` line 101 (`organism_reason`) and line 130 (`_ecs`). The KEGG call is `genes` in `slim/t2pw_slim/lookup/kegg.py`, line 119. It takes EC numbers.
+- **Files:** in `C:/t/slimfetch/j154`: `k59.json` (the 59), `p60.json` (60 plant steps), `all.json` (all 1,508), `rall.json` (the lookups; some have no KEGG answer).
+- **Smaller version, do this first:** [the 33 that hold real gaps](https://claude.ai/artifact/K9hT8yEHdtbz4TWXMMrJkK), a page with an answer sheet. Only you can open it.
+
+For each step:
+
+1. Search UniProt for the organism plus the EC number.
+2. No hit? Search the organism plus the enzyme's name.
+3. A **reviewed** entry for that enzyme means our lookup missed it. Write down its accession.
+4. Only an **unreviewed** entry: write "maybe" and its accession. Do not count it as a real gap. Most genes of maize, tomato, soybean and rice have no reviewed entry: asking for one wrongly turned down 31 of 35 plant steps in an earlier job.
+5. No entry either way means a real gap. No EC number at all is its own pile.
+
+A suggested mark, to write down before you start: if 10 or more of the 33 are lookup misses, a second lookup by name is worth coding. Fewer than that, stop.
+
+### 151. Show more of a KEGG map
+
+When the model opens a KEGG map, it only sees the first 20 reactions.
+
+- **Code today:** `slim/t2pw_slim/llm/agent_tools.py` line 38 sets `MAP_HITS = 20`, and line 195 cuts the list.
+- **The idea:** list every reaction on the map that the organism has a gene for, with no other test.
+- **Check:** the same 48 pathways as job 150 (`C:/t/slimfetch/j150`). Today's list offers 80 known steps there. Job 150 offered 48 and lost a right step, so it was not merged.
+- **Watch for:** very long lists for the model to read, and steps from other pathways.
+
+### 185. Search across a break
+
+When the chain stops at one molecule and starts again at another, look for one to three database reactions that join them.
+
+- **Code today:** `slim/t2pw_slim/lookup/kegg_link.py`. `connect` (line 43) and `_plan` (line 64) join two molecules by one reaction. `CAP` on line 26 allows 10.
+- **Ready:** 2,548 KEGG records are already saved. `fetch.py` is in `C:/t/slimfetch/j185`.
+- **Left:** pick three saved pathways with a break, write down your pass mark, count what joins them, then build only if the count is good.
+- **Watch for:** common molecules like glutamate, which join almost anything.
+
+### 152. Search the loose ends when the model stops
+
+The model often says it is done with most of its searches unused.
+
+- **Code today:** `slim/t2pw_slim/llm/agent.py` line 183 ends the loop when the model says done. `pick_up` in `slim/t2pw_slim/llm/agent_pick.py`, line 33, takes in steps the model saw and never wrote down.
+- **The idea:** at that point, code looks up each loose end once and shows the model the results. The old brief guessed about 25 lines.
+- **Check:** a live run on two pathways. It costs a few cents.
+- **Watch for:** noise. Many loose ends are normal exits.
+
+### Mostly answered
+
+- **147:** measured. Code that adds steps by itself brings mostly noise.
+- **173:** 1 right new step where the mark was 4. 77 of 159 were never labelled, so it is not fully closed, but they could not become confirmed under today's rules.
+- **128:** built later as job 150. It offered fewer known steps than today and lost a right one.
+
+## The reading jobs
+
+These ask if a pathway is right. Give them to someone who knows the field, such as a labmate, rather than guess.
+
+| Job | What they judge | Where it is |
+|---|---|---|
+| Outside review | 12 finished pathways, no verdict on any. The two questions to ask are in `evidence/2026-12-29/OUTSIDE_REVIEW.md` | Pages `P01` to `P12` in `C:/t/slimfetch/orevread` |
+| 226, human part | Old build against new, blind. Only `h01`, `h04`, `h08` and `h09` have confirmed steps | `C:/t/slimfetch/read10`. The key is `C:/t/slimfetch/j226/key.json`: do not open it before the labels are done |
+| Sonnet against Gemma | Marking of `dev24_114` and `dev24_121`, and maybe `dev24_120` | `evidence/2026-12-23/MODEL_COMPARISON.md` |
+
+One more you can do without them: **why the thin plant pathways are thin**. Open the pathways with under 3 confirmed steps in `C:/t/plant100/p1/runs` and `C:/t/plant100/n1/runs`, read each `notes.md` and tally the reasons it gives.
+
+## Held back on 2026-12-29
+
+No filter stopped these four. They were left out of the fix plan because they sit close to the jobs above.
+
+| Part | Close to | How to do it |
+|---|---|---|
+| Which rule faded the steps that make the title molecule | 154 | In 12 plant pathways only a faded step makes it. Read what `notes.md` says about that step and tally |
+| Search for a reaction that makes a missing title molecule | 152, 185 | Look up the molecule in Rhea and KEGG for that organism, databases first and papers last |
+| Where papers were lost, and why 23 pathways had none | thin plant check | Read the paper notes in each run's `notes.md` and tally |
+| Why 6 pathways failed | thin plant check | `h_204`, `h_209`, `h_210`, `h_240`, `h_244`, `h_249`. Each says no paper was found |
+
+The 12 pathways of the first row: `h_218`, `h_219`, `h_221`, `h_222`, `h_226`, `h_229`, `h_235`, `h_238`, `h_243`, `h_245`, `h_247`, `h_248`. Runs are in `C:/t/plant50/n2/runs`.
+
+## When you finish one
+
+Write the counts and what you decided under the job's entry in `FILTER_STOPS.md`. Keep paper text and PDFs out of the repo, because it is public.

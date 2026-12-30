@@ -1,5 +1,7 @@
 # Jobs a safety filter stopped
 
+How to do them by hand, in which order: `HAND_JOBS.md`, beside this file.
+
 For Angad, to do by hand. A record and not a queue: no session retries, rewords or moves these to another model.
 Add a row whenever a filter stops a job. No paper text here.
 
