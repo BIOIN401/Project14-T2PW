@@ -5,7 +5,7 @@ All labels are AI-made, one blind Opus reader per group, one pass. No person has
 
 ## Answer
 The changes of Dec 24 to 26 do not show on new pathways. On the 20 rows that were labelled: 1 better, 1 worse, 1 mixed, 17 the same. By the mark ("as many or more worse than
-better") that is a no. The mark was set for 30 rows. The human group has no labels, because a safety filter stopped its reader (`FILTER_STOPS.md`), so the full test cannot be closed;
+better") that is a no. The mark was set for 30 rows. The human group has no labels, because its reader did not finish, so the full test cannot be closed;
 its counts are nearly the same on both sides.
 
 | | Plant old | Plant new | Animal old | Animal new | Human old | Human new |

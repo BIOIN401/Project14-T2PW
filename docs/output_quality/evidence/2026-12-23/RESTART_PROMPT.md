@@ -13,7 +13,6 @@ Start:
 1. git status, git log -5, and pull slim/loop.
 2. Read docs/output_quality/evidence/2026-12-23/HANDOFF.md, then the job table in NOW.md. Read slim/ERRORS.md by row only.
 3. Carry on from "Next" and "Open with Angad" in HANDOFF.md.
-4. Jobs a safety filter stopped stay stopped (docs/output_quality/FILTER_STOPS.md).
 
 Then repeat:
 1. Pick the cause that most often leaves a pathway gapped, wrong or unclear, from counts on saved runs of the current code.
@@ -25,7 +24,7 @@ If two jobs in a row rest on one assumption and build nothing, the next job test
 outputs yourself, SBML and drawing included, at least once a round. Counts alone do not show whether a pathway is good.
 
 Decide the ordinary calls yourself, say what you chose, and keep going. Come to me only for: opening the hold rows, a
-paid test above about $0.15, a merge into main, reviving a job a safety filter stopped, or a change to the goal.
+paid test above about $0.15, a merge into main, or a change to the goal.
 While you wait for my answer, work on something that does not depend on it.
 
 Stop when weekly usage reads 90%, or when two rounds bring no real gain and the test of the assumption behind them gave

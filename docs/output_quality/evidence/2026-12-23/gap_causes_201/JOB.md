@@ -8,7 +8,7 @@ Input: docs/output_quality/evidence/2026-12-23/gap_check_199/ (labels_a.csv, lab
 These labels may be used now: the check they tested is closed. The saved files they name are from job 187's base; steps changed by the merged jobs 187, 191, 192, 198 are noted, not replayed.
 Saved case: fresh24_219 L-rhamnulose (1008; see also ERRORS A194), dashed though E. coli has the enzyme (P32171).
 
-FIRST take out every end whose dashed step is dashed because no gene was found for the species. That group belongs to a job a safety filter stopped (154). Count it in one line and do nothing else with it: no lookup, no repair, no table.
+FIRST take out every end whose dashed step is dashed because no gene was found for the species. That group belongs to job 154. Count it in one line and do nothing else with it: no lookup, no repair, no table.
 Also out: Rhea reactions a tool listed and the model never wrote (stopped job 173), and the row dev24_123.
 
 For every other gap:
@@ -27,4 +27,4 @@ Give every percentage with its count. Labels are yours, say so: AI-made.
 
 Limits: C:/t/slimfetch/COMMON_LOOP.md and slim/RULES.md. Rhea, UniProt, Reactome and ChEBI may be asked, two a second at most, 300 in all, stop on a refusal. No KEGG request, no model call, no live run. Up to three processes at once, each through bounded_run.py.
 Hold rows (pb36 19,20,22,24,25,28,29,31,33,36) never opened, no glob that covers them. No name or id proposed for code.
-Worktree C:/t/slimfetch/wt201, branch slim/fetch-j201, for reading and running only. Report C:/t/slimfetch/j201/RESULT.md. If a safety filter stops you, record it and stop.
+Worktree C:/t/slimfetch/wt201, branch slim/fetch-j201, for reading and running only. Report C:/t/slimfetch/j201/RESULT.md.

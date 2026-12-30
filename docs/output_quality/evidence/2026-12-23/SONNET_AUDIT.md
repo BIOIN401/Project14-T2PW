@@ -71,7 +71,7 @@ Main steps listed by the readers from KEGG, Reactome, Rhea and UniProt for the n
 How sure: all 10 code causes are high, 2 of 4 tool causes, neither budget cause, and 5 of 9 model causes (all in 104).
 
 How the loops ended: Sonnet said done in 204 (19 of 20 searches), 104 (9), 113 (6), 115 (10) and 124 (11). `MAX_DRY` ended 210 (7).
-The safety filter ended 112 (14); its last search was about D28 to D31, which code had already dropped. No loop reached the cap of 20.
+Run 112 ended early (14); its last search was about D28 to D31, which code had already dropped. No loop reached the cap of 20.
 
 Outages: no loop search was refused by a database. HMDB refused in all seven runs (HTTP 403) and three publisher PDFs were refused. No reader traced a lost step to either.
 

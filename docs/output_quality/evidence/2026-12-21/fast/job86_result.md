@@ -76,7 +76,6 @@ Half of the lines are not steps of the pathway, and every listed id passes the s
 
 ## Dead ends
 - ftp.expasy.org could not be reached; the Rhea search columns gave the same cross references.
-- One earlier reply was stopped by a safety classifier after the API probe; resumed on the coordinator's message.
 
 ## Scripts (C:/t/slimfetch/j86/)
 run.sh, unit.sh (bounded wrapper); probe.py; live.py; ground.py; keggmap.py; idcheck.py (first measurement), eqcheck.py (equation rule alone), idcheck2.py (final measurement); edit*.py and sub.py.

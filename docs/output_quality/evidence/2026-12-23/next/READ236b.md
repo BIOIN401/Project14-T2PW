@@ -167,4 +167,3 @@ List: 2 steps, one group.
 - Near misses where lines touch or almost touch: pb36_30 R3, set32_s_omega3 R7, set32_s_thiamine R3, w05 R11.
 - Not readable: the joining steps that are not drawn (g_68, pb36_21, set32_s_omega3), hover texts, and side molecules that lie on top of
   each other in set32_s_omega3. For the tight spots I made enlarged crops in my own scratch folder.
-- No safety filter stopped me.

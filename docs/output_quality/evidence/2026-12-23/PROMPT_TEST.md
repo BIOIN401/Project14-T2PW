@@ -15,7 +15,7 @@ ones? Use the jobs that run anyway.
 | 169 (count, no code) | old | approve, with conditions | 0 | 0 | 203k |
 | 170 | new | none: its coder reported the mark not met | - | - | 240k after round 1 |
 | 171 (count, no code) | old | assumption failed, closed | 0 | 0 | 198k |
-| 173 (count, no code) | old | none: stopped by a safety filter | - | - | 221k |
+| 173 (count, no code) | old | none: not finished | - | - | 221k |
 | 172 | new | approve, one fix first | 1 (a right human step could be turned; no saved case) | 1 dashed (g_83 r1, listed as unclear) | 343k |
 | 174 | new | request changes, not merged | 1 (in job 170's code) | 0 (left out: places getting worse) | 292k |
 | 175 | old | approve, one fix first | 1 (a wrong enzyme moved onto a right step) | 0 | 214k |

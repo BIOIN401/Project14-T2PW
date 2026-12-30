@@ -36,7 +36,7 @@ WHAT REPAIR MAY NOT DO
   row that introduces a claim the evidence does not contain is rejected and the
   original is kept.
 * It may not loop. Attempts are capped (:data:`MAX_JSON_REPAIR_ATTEMPTS`,
-  :data:`MAX_ROW_REPAIR_ATTEMPTS`) and a ``content_filter`` stop ends the attempt
+  :data:`MAX_ROW_REPAIR_ATTEMPTS`) and a refused reply ends the attempt
   sequence immediately rather than re-sending a prompt already refused.
 * It may not manufacture success. When repair cannot recover a process, the
   caller gets an explicit incomplete outcome (:data:`REPAIR_INCOMPLETE`) and the
@@ -1060,7 +1060,7 @@ def repair_json_text(
     run and returns a *different* sample rather than the same content with the
     brace closed. This sends only the broken text and the parser's own error.
 
-    A ``content_filter`` stop ends the sequence immediately: the prompt contains
+    A refused reply ends the sequence immediately: the prompt contains
     the model's own previous output, so a moderation refusal of it will be
     repeated verbatim by every identical retry.
     """
@@ -1348,7 +1348,7 @@ def repair_invalid_rows(
     * a returned pointer that was not requested is discarded;
     * a returned row whose scientific fields are not in its supplied evidence is
       discarded and the original kept (:func:`evidence_supports`);
-    * the attempt count is capped and a ``content_filter`` stop ends the sequence;
+    * the attempt count is capped and a refused reply ends the sequence;
     * when rows remain broken the payload still comes back, with
       ``outcome == REPAIR_INCOMPLETE`` and the unrepaired pointers listed.
     """

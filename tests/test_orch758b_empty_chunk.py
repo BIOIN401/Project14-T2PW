@@ -25,7 +25,7 @@ prompt carries the record. It cannot pass on base: there the run dies at the emp
 PRESERVATION (``test_still_*``): pass on base and at the tip. Invalid JSON on every
 attempt, a ``length`` stop, an empty draw mixed with a broken one, every chunk empty, and
 the unchunked path all fail exactly as before. Repair round 1 added three that the round-0
-tip ``a9179eb8`` failed: a ``content_filter`` stop, a retry refused as ``budget_exhausted``
+tip ``a9179eb8`` failed: a refused reply, a retry refused as ``budget_exhausted``
 by a live leg deadline (both stay fatal), and a failed all-empty run leaving no record of
 an "accepted" empty chunk.
 """

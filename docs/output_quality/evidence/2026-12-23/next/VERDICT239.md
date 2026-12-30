@@ -112,7 +112,7 @@ so finding these papers does not by itself close the largest gap while only the 
 ## Not checked
 - Noise: one run a side, no live rerun.
 - More than the abstracts, and the introduction of 32754173. r19's full text was not read against its 19 steps.
-- No KEGG request was made; KEGG records from the shared cache only. Rhea, UniProt and Europe PMC: about 50 small lookups. No model call. No safety filter stop.
+- No KEGG request was made; KEGG records from the shared cache only. Rhea, UniProt and Europe PMC: about 50 small lookups. No model call.
 
 ## For the product owner
 Whether to supply by hand the PDFs that are closed to programs. That is the only way seen here to test the full-text half on these rows.

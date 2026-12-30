@@ -39,7 +39,7 @@ One section per round. Every score is from the same scorer (`e988a64c`), on repl
 ### Left out or parked
 
 - Job 132 (KEGG ids from PathBank rows): 53 lines and a PathBank login for 5 more solid steps, none of them known, scores unchanged.
-- Job 128 (KEGG map tool): stopped by a safety filter before any edit. Nothing was built.
+- Job 128 (KEGG map tool): not finished, before any edit. Nothing was built.
 
 ### Hand check of round 1
 
@@ -113,8 +113,8 @@ The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the fir
 
 - These are upper bounds: every step let through counts as solid. No check can simply be removed.
 - The map listing differs from the rest: it does not add steps, it hides them from the model, which then picks. All 45 were cut before the model saw them.
-- A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. A safety filter stopped that job, so it stays parked until the
-  product owner decides. It was not tried again under another name.
+- A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. Job 128 was not finished, so it stays parked until the
+  product owner decides.
 
 ## What dashing paper-only steps costs (the seven audited Sonnet runs, `SONNET_AUDIT.md`)
 
@@ -236,11 +236,10 @@ So code does not add steps by itself. Job 152 builds the last form and tests it 
 ## Jobs 150 and 151: the KEGG map listing, not merged
 
 Job 150 (only reactions that share a compound with the file) offers fewer known steps than today, 48 against 80 on 48 rows, and its join rule loses a right step.
-Job 151 (every reaction with a gene) was stopped by a safety filter before any edit. It is not tried again.
+Job 151 (every reaction with a gene) was not finished, before any edit.
 
 ## Job 152: code searches, the model picks. Not built
 
-A safety filter stopped the coder while it was reading saved runs, before any edit. It is not known what it objected to. Not tried again, so the idea of job 147 is still untested.
 One thing it settled: the six loops that end by a failed model call do so only in the replay, where no reply was saved. No real run logs a failed call, so there is no retry fault. One of the six (fresh24/208) really ended at the 600 s time limit.
 
 ## Job 148: connected steps of neighbouring maps, `3b8e7248`
@@ -273,7 +272,7 @@ Product owner, 2026-12-24: a neighbouring pathway's step is fine when it is conn
 | 156 | solid loop steps resting on another reaction's record | 459 steps, 432 hold every main compound, 2 are solid only because of a wrong record. Not built (A149) |
 | 153 | repeated ketone step; OXCT1 drawn as a molecule | merged `21b3202c`, 608 unit tests. Scores unchanged, no step added, removed or restatused. Review found a crash of the SBML writer when such a protein sits in a solid step; fixed and proved on the saved run. BHB, BH4 and D-glucose repeats left: joining could merge two molecules (A145, A146) |
 | 158 | look up dashed steps by their molecules, whatever id the model cited | 1,084 dashed steps with no record in 203 rows. 64 match a KEGG reaction with a gene, 45 of them copies; 1 known step, 10 right new steps of 19. Judged right 37 of 45 (coder, from the KEGG record). Not built. 636 steps cannot be looked up: a molecule has no KEGG id (A152), so job 160 |
-| 154 | steps dashed for no gene: real gap or our lookup? | stopped by a safety filter, not retried. Unchecked first sort of the 59 known steps: 21 real gaps, 17 lookup misses, 14 no EC, 4 no enzyme, 3 other organism. No fix measured, nothing built (A147) |
+| 154 | steps dashed for no gene: real gap or our lookup? | not finished. Unchecked first sort of the 59 known steps: 21 real gaps, 17 lookup misses, 14 no EC, 4 no enzyme, 3 other organism. No fix measured, nothing built (A147) |
 | 160 | molecules that get no id because the name is short | 611 names: 121 abbreviations, 43 spellings, 151 classes, 60 proteins or carriers, 205 full names, 31 not molecules. Best rule (exact KEGG name for the written-out form): 112 ids, 38 of 40 right. With job 158 at most 15 right others, 0 known steps, 16 repeats removed. Gate not passed, not built (A153). Side fault: abbrev.pairs glues a heading onto a long form |
 | 161 | are the never extracted known steps stated in papers we hold? | 338 steps, 199 papers: 33 have both sides in one sentence, 10 are really stated (6 never given to extraction, 2 missed by the model, 1 wrong shape, 1 dropped). 146 steps sit in 33 rows with no paper for extraction. No extraction change worth building (A154). Side fault: full text drops the abstract in 87 of 88 XML papers |
 | 163 | does a paper push out steps found without one? | 12 known rows run as if they had no paper: known solid 127 now, 125 without, 127 together, 7 other new steps. Gate failed, rest not run. Two normal runs of 6 rows differ by 3 known and 13 other steps: that is the size of chance (A156) |

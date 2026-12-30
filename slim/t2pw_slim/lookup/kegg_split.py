@@ -27,7 +27,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
 from .kegg_link import CPD, PAIR, links
-from .kegg_look import ec_of, keep_ecs, unlabelled
+from .kegg_look import ec_of, gene_label, keep_ecs, unlabelled
 from .kegg_parse import ko_genes
 
 CAP = 12       # steps with no single KEGG reaction examined per run (each costs a few KEGG calls, MAX_RN / 10 reaction reads at most), whether or not they split; 5 * CAP pairs are asked
@@ -115,9 +115,9 @@ def _net_ecs(direct: list[dict]) -> list[str]:
     return sorted({x for e in direct if max(_coefs(e) or [0]) >= 3 for ln in e.get("ENZYME", []) for x in ln.split()})
 
 
-def _genes(f: Any, code: str, rn: dict, rids: list[str]) -> tuple[dict, dict]:
+def _genes(f: Any, code: str, rn: dict, rids: list[str], taxon: Any = None) -> tuple[dict, dict]:
     """(EC -> the organism's genes, reaction -> the genes of its KOs): a reaction with no EC (R08754) is checked by its KO, as promote does."""
-    gene = genes(f, code, sorted({x for r in rids for ln in rn[r].get("ENZYME", []) for x in ln.split()}))
+    gene = genes(f, code, sorted({x for r in rids for ln in rn[r].get("ENZYME", []) for x in ln.split()}), taxon)
     ko, has = ko_genes(f, code, rids)
     return gene, {r: [g for k in ko.get(r, []) for g in has.get(k, [])] for r in rids}
 
@@ -189,7 +189,7 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
             if not chains:
                 pw.note(r.id, "info", f"KEGG split: not split, KEGG lists no chain of {net or '2 or 3'} reactions from {a} to {c}.")
                 continue
-            gene, kog = _genes(f, code, rn, sorted({rid for ch in chains[:30] for _, rid in ch})) if code else ({}, {})
+            gene, kog = _genes(f, code, rn, sorted({rid for ch in chains[:30] for _, rid in ch}), pw.taxon) if code else ({}, {})
             share = lambda ch: len({x for _, rid in ch for ln in rn[rid].get("ENZYME", []) for x in ln.split()} & set(ecs))  # noqa: E731
             have = lambda ch: sum(bool(kog.get(rid)) or any(gene.get(x) for ln in rn[rid].get("ENZYME", []) for x in ln.split()) for _, rid in ch)  # noqa: E731
             ranked: list = []
@@ -251,7 +251,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
         lump = pw.by_id()[pl["broad"]].enzymes  # job 133: a label of the lump, or of an enzyme a paper names, is never left out
         kept = {x for q in pw.proteins if q.id in lump or any(e.kind == "paper" for e in q.evidence) for x in q.ec}
         for s in pl["steps"]:
-            gl = ", ".join(f"{code}:{g}" for g in [g for x in s["ecs"] for g in s["genes"].get(x, [])] + s["ko"])
+            gl = ", ".join(gene_label(code, g) for g in [g for x in s["ecs"] for g in s["genes"].get(x, [])] + s["ko"])
             why = (f"KEGG {s['rid']} (EC {' '.join(s['ecs']) or 'none'}) is one of {len(pl['steps'])} reactions that KEGG lists for "
                    f"{chain}, which the pathway gives as the one step {pl['broad']}; "
                    + (f"{code} genes: {gl}" if sure else (f"{code} has no gene for it" if code else f'KEGG lists no organism named "{pw.organism}"') + ", so it is only possible" if not (s["genes"] or s["ko"])
@@ -259,7 +259,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
                    + ("" if named else "; the middle compound is named by neither the pathway nor a paper"))
             ev = Evidence(kind="db", db="KEGG", accession=s["rid"], note=why)
             have = lambda x: next((q for q in pw.proteins if x in q.ec), None)  # noqa: E731
-            one = lambda x: s["genes"][x][0] if len(s["genes"].get(x, [])) == 1 and not s["genes"][x][0].isdigit() else None  # noqa: E731
+            one = lambda x: s["genes"][x][0] if len(s["genes"].get(x, [])) == 1 and ":" not in s["genes"][x][0] and not s["genes"][x][0].isdigit() else None  # noqa: E731
             kogene = s["ko"][0] if len(s["ko"]) == 1 and not s["ko"][0].isdigit() else None  # the gene the KO gave, for a part with no EC
             ecs = [x for x in s["ecs"] if "-" not in x] or pl["via"] or s["ecs"]
             shown = [x for x in ecs if x not in s.get("hide", ()) or x in kept] or ecs  # job 133

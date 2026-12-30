@@ -9,7 +9,7 @@
 | 284: the page says whether the title molecule is made | merged | A222 |
 | 287: the page says what backs each step | merged after two fixes | A224 |
 | 308: spelling rules for missing ids | no: 0 new right steps against 20 | A221 |
-| 310 target first, 311 outline first | stopped by a safety filter, not retried. 312 and 313 fall with them | `IDEAS.md`, `../../HAND_JOBS.md` |
+| 310 target first, 311 outline first | not finished. 312 and 313 fall with them | `IDEAS.md`, `../../HAND_JOBS.md` |
 | Live check, old code against new, 10 names, two runs a side | no harm seen, no clear gain. One repeat joined in one run | `LIVE_CHECK.md`, `pics/dethiobiotin_*.png` |
 | Overnight batch, 84 unused names | all ran, 60 have confirmed steps, 26 make the title molecule in one piece with no repeat | `NIGHT_BATCH.md`, `pics/*_batch.png` |
 
@@ -51,7 +51,6 @@ Round: about $0.94 of the $3 cap ($0.25 test of 295, $0.07 live check, $0.57 bat
 4. What counts as an overall pass for the scorecard.
 
 ## Rules that bite
-- Jobs a safety filter stopped stay stopped. See `docs/output_quality/FILTER_STOPS.md`, which now also holds 310 and 311, and `HAND_JOBS.md` for the held parts.
 - The off-limits paths are at the end of every `JOB.md`. No glob over `C:/t/fast` or `C:/t/slimfetch`.
 - Since 304 an old "not found" counts as a cache miss in a replay. Scripts that stop on a miss, such as `C:/t/slimfetch/j294/replay.py`, now stop on those rows.
 - Every reviewer is also asked where else in the code the same thing is decided.

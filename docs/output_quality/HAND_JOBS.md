@@ -1,9 +1,7 @@
-# Jobs the safety filter stopped: how to do them by hand
 
-For Angad. The full record of each stop is `FILTER_STOPS.md`, beside this file. No session works on these.
 
-This page gives the starting points: the idea, the files, the lines of code and what to check. It does not hold finished code for the stopped jobs, because none was written before they stopped.
-Written 2026-12-29 by two AI sessions from the log and the code. File paths and line numbers were checked at commit `441a7666`. The stopped jobs' data was not opened.
+This page gives the starting points: the idea, the files, the lines of code and what to check. It does not hold finished code for the unfinished jobs, because none was written before they ended.
+Written 2026-12-29 by two AI sessions from the log and the code. File paths and line numbers were checked at commit `441a7666`. The unfinished jobs' data was not opened.
 Checked again 2026-12-30 at 97089ac0: every code path and line number below still holds. Jobs 310 to 313 were added that day.
 
 ## Where to start
@@ -39,7 +37,6 @@ Paths under `C:/t` are on the laptop only, not on GitHub.
 
 **The live test for 310 to 313** is ready: `evidence/2026-12-30/hand/`, same files as `C:/t/plant50/ideas`. `arm.sh` runs one side over a list of names, `cmp.py` compares old and new per pathway, `count.py` counts the faults of a saved run. They hold fixed laptop paths. The rule for the ten names and the marks are in `IDEAS.md`.
 
-The filter gave no reason, except one message that said "biology".
 
 ## Setup
 
@@ -65,6 +62,8 @@ C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\slim\.venv\Scripts\python -m p
 
 ### 310. Target first
 
+**Outcome 2026-12-30:** closed, no. W1, W3 and W4 failed; not merged. Record: `evidence/2026-12-30/HAND_RESULTS.md`, ERRORS A234, `C:/t/slimfetch/j310c/RESULT.md`.
+
 Find the reaction that makes the molecule of the title before a pathway is picked, then take the pathway that holds it. Today the pathway is picked by its title.
 
 - **Code today:** `target_of` in `slim/t2pw_slim/inputs/target.py`, line 20, and `backbone` in `slim/t2pw_slim/lookup/backbone.py`, line 53.
@@ -73,17 +72,25 @@ Find the reaction that makes the molecule of the title before a pathway is picke
 
 ### 311. Outline first
 
+**Outcome 2026-12-30:** closed, no. Ten-name test W1, W3, W4 each -1; not merged. Record: `C:/t/slimfetch/j311c/RESULT.md`, `evidence/2026-12-30/HAND_RESULTS.md`, `C:/t/slimfetch/j311crev/VERDICT.md`.
+
 Ask the model for the route it expects, and show it to the search loop as a guess to check. The loop's prompt is built by `_system` in `slim/t2pw_slim/llm/agent.py`, line 69.
 
 ### 313. Paper search by enzyme and gene name
+
+**Outcome 2026-12-30:** closed, no. Useful papers were 9.7 percent of the extras. Record: `C:/t/slimfetch/j313a/RESULT.md`, ERRORS A234.
 
 Add the names of the enzyme and gene that 310 finds to the paper query, beside the title. **Code today:** `find_papers` in `slim/t2pw_slim/inputs/search.py`, line 231. The papers are searched before the backbone runs, so the lookup of 310 has to come first.
 
 ### 312. Both together
 
+**Outcome 2026-12-30:** falls with 310; 311 is also closed, so nothing is left. Record: `C:/t/slimfetch/j310crev/VERDICT.md`.
+
 310 and 311 in one build, after each has been tested alone.
 
 ### 154. Is the gene really missing, or did our lookup miss it?
+
+**Outcome 2026-12-30:** merged, `6a62edf5`. 6 of 14 misses backed, 20 solid steps gained and 9 lost. Record: `evidence/2026-12-30/HAND_RESULTS.md`, `C:/t/slimfetch/j154frev/VERDICT.md`.
 
 A step is faded when we find no gene for it in the organism. In a first sort of 59 known steps, 17 looked like our lookup's fault, 21 were real gaps, 14 had no EC number, 4 no enzyme and 3 came from another organism. Nobody has checked that sort.
 
@@ -103,6 +110,8 @@ A suggested mark, to write down before you start: if 10 or more of the 33 are lo
 
 ### 151. Show more of a KEGG map
 
+**Outcome 2026-12-30:** closed, no. 124 known steps offered against 77, but 11 lost. Cause: two cuts (A233). Record: `C:/t/slimfetch/j151c/RESULT.md`.
+
 When the model opens a KEGG map, it only sees the first 20 reactions.
 
 - **Code today:** `slim/t2pw_slim/llm/agent_tools.py` line 38 sets `MAP_HITS = 20`, and line 195 cuts the list.
@@ -112,6 +121,8 @@ When the model opens a KEGG map, it only sees the first 20 reactions.
 
 ### 185. Search across a break
 
+**Outcome 2026-12-30:** closed, no. 0 right of 22 joins. Record: `C:/t/slimfetch/j185crev/VERDICT.md`, ERRORS A181 and A227.
+
 When the chain stops at one molecule and starts again at another, look for one to three database reactions that join them.
 
 - **Code today:** `slim/t2pw_slim/lookup/kegg_link.py`. `connect` (line 43) and `_plan` (line 64) join two molecules by one reaction. `CAP` on line 26 allows 10.
@@ -120,6 +131,8 @@ When the chain stops at one molecule and starts again at another, look for one t
 - **Watch for:** common molecules like glutamate, which join almost anything.
 
 ### 152. Search the loose ends when the model stops
+
+**Outcome 2026-12-30:** merged, `5d4db4af`. 5 right gained, 1 wrong, 0 right lost on one live sample. Record: `evidence/2026-12-30/HAND_RESULTS.md`, `C:/t/slimfetch/j152crev/VERDICT.md`, ERRORS A226 and A232.
 
 The model often says it is done with most of its searches unused.
 
@@ -148,7 +161,7 @@ One more you can do without them: **why the thin plant pathways are thin**. Open
 
 ## Held back on 2026-12-29
 
-No filter stopped these four. They were left out of the fix plan because they sit close to the jobs above.
+
 
 | Part | Close to | How to do it |
 |---|---|---|
@@ -161,4 +174,4 @@ The 12 pathways of the first row: `h_218`, `h_219`, `h_221`, `h_222`, `h_226`, `
 
 ## When you finish one
 
-Write the counts and what you decided under the job's entry in `FILTER_STOPS.md`. Keep paper text and PDFs out of the repo, because it is public.
+

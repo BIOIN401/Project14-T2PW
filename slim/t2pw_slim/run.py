@@ -299,7 +299,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
         def kegg_check() -> None:  # every run is compared to KEGG, after the compound ids (job 17)
-            from .lookup.kegg import connect, frame, look_up_added
+            from .lookup.kegg import connect, frame, look_up_added, say_down
             from .lookup.kegg_split import split
             from .lookup.kegg_promote import promote
             if needs_between(pw):
@@ -310,6 +310,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             connect(pw, f, texts.values())  # job 21
             split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
             promote(pw, f)  # job 33: the gene record of the possible steps, and the spontaneous rule
+            say_down(pw, f)  # job 154g: a UniProt outage that came with connect, split or promote is noted once
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
         from .lookup.kegg_hold import hold  # job 36: R00220 never solid, R02287 biosynthetic, whatever put them there
         timer.run("kegg hold", lambda: _soft(pw, "KEGG held reactions", lambda: hold(pw, f)))

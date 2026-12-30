@@ -221,7 +221,7 @@ def test_chat_logs_finish_reason_so_a_content_filter_is_distinguishable(
     """A moderation stop and a provider hiccup both arrive as an empty 200.
 
     The 2026-07-28 postmortem could not tell them apart because nothing logged
-    ``finish_reason``. Retrying a content_filter stop cannot help, so the
+    ``finish_reason``. Retrying a refused reply cannot help, so the
     operator has to be able to see which one they got.
 
     As of 2026-07-29 the loop also STOPS on it rather than merely logging it --
@@ -240,7 +240,7 @@ def test_chat_logs_finish_reason_so_a_content_filter_is_distinguishable(
 
 
 # ---------------------------------------------------------------------------
-# content_filter: a DURABLE stop, not a transient (added 2026-07-29)
+# refused reply: a DURABLE stop, not a transient (added 2026-07-29)
 #
 # The 2026-07-28 fix folded every empty 200 into one retry loop. That is right
 # for a provider hiccup and wrong for a moderation stop: moderation is a

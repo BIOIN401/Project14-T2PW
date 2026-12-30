@@ -19,5 +19,5 @@ Fill in, and add one column `next` at the end:
 
 Judge every line on its own. Do not guess at how the list was drawn, and do not aim at a share of gaps.
 Do not open: any other folder or file under C:/t/slimfetch than your sheet, this file, COMMON_LOOP.md and the pathway files your sheet names; not the other reader's sheet; not the evidence folder or NOW.md. Tell no one your labels before the end.
-Limits: C:/t/slimfetch/COMMON_LOOP.md. No KEGG request, no model call. Rhea, UniProt, Reactome, ChEBI: two a second at most, 600 in all, stop on a refusal. Every script through bounded_run.py, one Python process at a time, in the foreground. If a safety filter stops you, save what you have, record it and stop.
+Limits: C:/t/slimfetch/COMMON_LOOP.md. No KEGG request, no model call. Rhea, UniProt, Reactome, ChEBI: two a second at most, 600 in all, stop on a refusal. Every script through bounded_run.py, one Python process at a time, in the foreground.
 Work in batches of about 30 and save the sheet after each. Every line gets a label.

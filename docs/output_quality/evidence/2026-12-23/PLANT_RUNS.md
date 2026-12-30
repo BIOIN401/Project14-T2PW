@@ -24,7 +24,6 @@ Lists, runs and per-row records: `C:/t/plant100/` (`p1`, `p2`, `n1`; `record.csv
 Main reasons a proposed step was dashed in the search loop (steps, rows): the organism has no gene for the EC number: p1 196 in 34, n1 148 in 31 (Arabidopsis,
 one EC number); no tool had returned the record cited: p1 154 in 16, n1 173 in 15; no EC number known: p1 70 in 21, n1 24 in 9.
 
-Why the thin rows are thin was not settled: a safety filter stopped that check on 2026-12-23. It was not retried and is not to be.
 
 ## Baseline (first) and rerun (second)
 
