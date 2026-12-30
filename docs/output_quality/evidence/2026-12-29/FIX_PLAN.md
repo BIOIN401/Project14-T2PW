@@ -25,10 +25,10 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
 | 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | coder started |
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
-| 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first | after 281 |
-| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | after 281 |
+| 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
+| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | running, 9 rows, cap $0.15 |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
-| 288 | Confirmed steps with no place: causes were counted in job 178, so only what that count left open. No neighbour-place rule | after 281 |
+| 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
 | 289 | Remove the two unused parts, to pay for the new lines | MERGED 46d62ff4, reviewed. 752 unit tests pass |
 | last | Live check: 10 names never used, and the 7 rows whose title molecule no confirmed step makes | last |
 
@@ -101,3 +101,12 @@ For Angad: what should count as an overall pass? The reviewer proposes at least 
 - **M2 is recorded as missed.** `run.settings` in `pathway.json` no longer lists the two settings, and the mark said 0 changed bytes. The brief contradicted itself (M1 wants every name gone).
   The reviewer calls it harmless: nothing reads those keys, 0 steps gained or lost, SBML, pictures and text the same bytes. Merged on that approval.
 - `slim/.env.example` could not be read (deny rule). It may still name the two.
+
+## Job 285: dropped 2026-12-29 (labels by the coder, AI-made, not reviewed)
+
+- Cause in h_207: two different KEGG records keep the steps apart although both carry the same Rhea id.
+- Count over 261 finished rows: 57 pairs of confirmed steps share a Rhea id, in 35 rows. 39 are one reaction twice, 8 the same reaction in two places, 5 in two directions, 4 a doubtful Rhea match, 1 other. Today's code already joins 9 of the 39.
+- The rule that is safe joins 1 pair in 1 row, h_207 itself. A wider one joined a wrong pair. It also keeps the fuller equation, which takes both ammonia and glutamine, and folds the cleaner one into it.
+- So it is not merged: 1 repeat gone, on the row it was built from. Code 3ddf4c54 on `slim/fetch-j285`, on this machine only.
+- What would pay: 24 of the 29 repeats left apart write one molecule as two compounds, or lack a molecule. Joining those needs Angad's word on the open question of job 200: do a general form and its exact form (UDP-glucose and UDP-alpha-D-glucose) count as one molecule?
+- Names with a radioactive label stand in 0 confirmed steps of the 261 rows, only in dashed ones. Nothing to build.
