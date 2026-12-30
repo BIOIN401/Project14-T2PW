@@ -260,8 +260,8 @@ def _glance(route: _Route, paths: list[list[str]], ring: bool, confirmed: bool, 
     stop = ""  # a stopping place is named only when a dashed step would carry on, or the named product is not made
     if not confirmed:
         stop = "nothing in it is confirmed"
-    elif t.targets and not t.targets & made and re.search(r"(?i)synthesis", t.pw.name):
-        stop = f"no confirmed step makes {_and(sorted({t.name(i) for i in t.targets}))}"
+    elif not t.targets & made and (said := {t.name(i) for i in t.targets if t.whole(i)}) and re.search(r"(?i)synthesis", t.pw.name):
+        stop = f"no confirmed step makes {_and(sorted(said))}"
     elif here := [e for e in wait if e["compound"] in first + last]:
         stop = "an unconfirmed step would carry the route on at " + _and([f"{e['name']} ({_spans(e['dashed'])})" for e in here])
     elif not t.targets and re.search(r"(?i)synthesis", t.pw.name):

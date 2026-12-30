@@ -1,5 +1,7 @@
 """Job 276: the glance knows the title's molecule by the synonyms the file holds and by a form with a leading stereo mark."""
 from t2pw_slim.llm.second_look import gaps
+from t2pw_slim.out.describe_terms import _Text
+from t2pw_slim.out.overview import named
 from t2pw_slim.model import Compound, Participant, Pathway, Reaction
 from t2pw_slim.out.describe import describe
 from t2pw_slim.out.title import title_matches
@@ -8,7 +10,7 @@ from t2pw_slim.out.title import title_matches
 def _pw(title, mols, steps):
     """mols: {name: synonyms}; steps: (input, output)."""
     return Pathway(name=title, organism="Homo sapiens",
-                   compounds=[Compound(id=n, name=n, synonyms=s) for n, s in mols.items()],
+                   compounds=[Compound(id=n, name=n, synonyms=s, formula="C2") for n, s in mols.items()],
                    reactions=[Reaction(id=f"r{k}", inputs=[Participant(ref=a)], outputs=[Participant(ref=b)])
                               for k, (a, b) in enumerate(steps, 1)])
 
@@ -56,3 +58,16 @@ def test_the_route_is_told_as_before():
 def test_the_gap_rules_read_the_same_molecules_as_the_page():
     pw = _pw("Zed biosynthesis", {"Aye": [], "ZD": ["Zed"]}, [("Aye", "ZD")])
     assert gaps(pw)[1] == []  # job 283: found by its synonym, so the product is no loose end
+
+
+def test_a_class_entry_is_never_said_not_made():
+    for formula, said in ((None, False), ("C3H5O2R", False), ("C3H6O2Rb", True)):
+        pw = _pw("Zed biosynthesis", {"Aye": [], "Q": [], "Zeds": ["Zed"]}, [("Aye", "Q")])
+        pw.compounds[2].formula = formula
+        assert ("no confirmed step makes Zeds" in _glance(pw)) is said
+        assert bool(named(_Text(pw), pw.reactions, [], set())[1]) is said
+
+
+def test_the_mirror_form_is_not_named_as_one_of_two_products():
+    pw = _pw("D-Zed and Wye biosynthesis", {"L-Zed": [], "W": ["Wye"]}, [("L-Zed", "W")])
+    assert title_matches(pw)[0] == ["W"]

@@ -71,7 +71,7 @@ def title_matches(pw: Pathway, extra: Any = ()) -> tuple[list[str], list[str]]:
     title = re.sub(STRIP, " ", pw.name)
     best, every = [], by_name(pw, extra)
     for found in map(ranks, [title] if any(ranks(title)) else re.split(r"\band\b", title)):
-        first = next((x for x in found if x), [])
+        first = next((x for x in found[:3] if x), [])  # by_name alone never names the product
         best += first if len(first) == 1 else []
         every += [c for x in found for c in x]
     return list(dict.fromkeys(best)), list(dict.fromkeys(every))

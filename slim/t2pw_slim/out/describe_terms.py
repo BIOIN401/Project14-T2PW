@@ -56,6 +56,7 @@ class _Text:
                   and not found & {p.ref for p in r.outputs} for p in r.inputs}
         self.carriers = found - self.targets - source
         self.comp = {c.id: c for c in pw.compounds}
+        self.whole = lambda i: bool(f := self.comp[i].formula) and not re.search(r"R(?![a-z])", f)  # not a class: may be said not made
         self.prot = {p.id: p for p in pw.proteins}
         self.places = {p.key: clean(p.name) for p in pw.places}
 
