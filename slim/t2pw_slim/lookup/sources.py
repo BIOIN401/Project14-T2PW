@@ -15,6 +15,8 @@ CHEBI = "https://www.ebi.ac.uk/chebi/backend/api/public/compound/"
 OLS4 = "https://www.ebi.ac.uk/ols4/api/search"  # the current ChEBI API has no exact label/synonym search; OLS4 does
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 RHEA = "https://www.rhea-db.org/rhea"
+HMDB_SEARCH = "https://hmdb.ca/unearth/q"
+HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 
 _SAFE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 _CHARGED = re.compile(r"\(\d*[+\-−]\)$")
@@ -121,6 +123,24 @@ def chebi_compound(f: Any, chebi_id: Any) -> Optional[Dict[str, Any]]:
             "synonyms": list(dict.fromkeys(syn)), "xrefs": xr}
 
 
+def structured_child(f: Any, num: str) -> Optional[str]:
+    """The ChEBI number of the one structured "is a" child of a record that has no structure of its own, else None
+    (1-methylxanthine CHEBI:68443 has none; its child 68444 has the InChIKey and the KEGG id the databases use)."""
+    info = chebi_compound(f, num)
+    if not info or info.get("inchikey"):
+        return None
+    kids = [r["id"] for r in info.get("relations") or [] if r.get("type") == "has child"]
+    if len(kids) > 5:  # a class entry ("peptide") has thousands of children: not one molecule's parent
+        return None
+    good = [k for k in kids if structured(chebi_compound(f, k))]
+    return good[0] if len(good) == 1 else None
+
+
+def structured(info: Optional[dict[str, Any]]) -> bool:
+    """A ChEBI record of one compound: it has an InChIKey and a formula without a "." (not a salt or a group entry)."""
+    return bool(info and info.get("inchikey") and info.get("formula") and "." not in info["formula"])
+
+
 def respelled(name: str) -> str:
     """The name as ChEBI spells it (job 137): subscripts as digits, Greek letters as words, a space before a locant of
     "phosphate", "amino"/"hydroxy" written onto the rest. No letter or number is dropped, so a stereo mark stays."""
@@ -128,6 +148,19 @@ def respelled(name: str) -> str:
     s = re.sub(r"(amino|hydroxy)[ -](?=(?!acid)[a-z]{4})", r"\1", s)
     s = re.sub(r"[\u0391-\u03c9]", lambda m: unicodedata.name(m[0]).split()[-1].lower(), s)
     return re.sub(r"-(?=\d+-(?:(?:bis|tris)?phosphate)\b)", " ", s)
+
+
+LONG_SHORT = re.compile(r"(.{3,}?)\s+\(([^\s()]{2,8})\)")
+STEREO = re.compile(r"(?:\d*[RSEZ],?)+|[DL]{1,2}|[\d,]*-?(?:cis|trans)")  # "(2R,3S)", "(15Z)", "(DL)": stereo, not a short name
+
+
+def long_short(name: str) -> Optional[tuple[str, str]]:
+    """("1-methylxanthine", "1X") from "1-methylxanthine (1X)": a long name with one short token in a final bracket.
+    A longer bracket ("Mildronate (3-(...) propionate, THP)") and a charge ("ATP (4-)") are not a short form."""
+    m = LONG_SHORT.fullmatch(name.strip())
+    if not m or STEREO.fullmatch(m.group(2)) or sum(ch.isalnum() for ch in m.group(2)) < 2 or not any(ch.isupper() or ch.isdigit() for ch in m.group(2)):
+        return None
+    return m.group(1), m.group(2)
 
 
 def chebi_by_name(f: Any, name: str) -> List[Dict[str, Any]]:
@@ -150,6 +183,15 @@ def chebi_by_name(f: Any, name: str) -> List[Dict[str, Any]]:
             continue
         out[oid[6:]] = {"id": oid[6:], "label": label, "match_type": mt, "charged": bool(_CHARGED.search(label))}
     return list(out.values())
+
+
+def hmdb_by_inchikey(f: Any, inchikey: str) -> list[str]:
+    """HMDB ids on the HMDB search page for one InChIKey (HMDB has no open API; the old code read the page too,
+    src/t2pw/mapping/map_ids.py:5605-5692)."""
+    if not re.fullmatch(r"[A-Z]{14}-[A-Z]{10}-[A-Z]", inchikey or ""):
+        return []
+    t = f.get_text(HMDB_SEARCH, {"query": inchikey, "searcher": "metabolites"})
+    return list(dict.fromkeys(HMDB_ID.findall(t or "")))
 
 
 # ---- NCBI ---------------------------------------------------------------------------------------------------------

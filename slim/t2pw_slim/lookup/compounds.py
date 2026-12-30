@@ -22,10 +22,9 @@ from . import abbrev, chebi_pick
 from . import sources as S
 from . import sources_more as M
 from .http import FetchError
+from .sources import long_short
 
 XREF = {"kegg": "kegg_compound", "hmdb": "hmdb", "pubchem": "pubchem", "cas": "cas", "drugbank": "drugbank"}
-HMDB_SEARCH = "https://hmdb.ca/unearth/q"
-HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
 DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
 FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\(\d*[+-]\)|\d*[+-])?")  # "SO4(2-)" too
@@ -38,19 +37,6 @@ def guarded(name: str, respelled: bool = False) -> bool:
     if not abbrev.looks_abbrev(name) or is_currency(name):
         return False
     return not (FORMULA.fullmatch(name) and re.search(r"[+-]" if respelled else r"[\d+-]", name))
-
-
-LONG_SHORT = re.compile(r"(.{3,}?)\s+\(([^\s()]{2,8})\)")
-STEREO = re.compile(r"(?:\d*[RSEZ],?)+|[DL]{1,2}|[\d,]*-?(?:cis|trans)")  # "(2R,3S)", "(15Z)", "(DL)": stereo, not a short name
-
-
-def long_short(name: str) -> Optional[tuple[str, str]]:
-    """("1-methylxanthine", "1X") from "1-methylxanthine (1X)": a long name with one short token in a final bracket.
-    A longer bracket ("Mildronate (3-(...) propionate, THP)") and a charge ("ATP (4-)") are not a short form."""
-    m = LONG_SHORT.fullmatch(name.strip())
-    if not m or STEREO.fullmatch(m.group(2)) or sum(ch.isalnum() for ch in m.group(2)) < 2 or not any(ch.isupper() or ch.isdigit() for ch in m.group(2)):
-        return None
-    return m.group(1), m.group(2)
 
 
 def chebi_num(v: Any) -> Optional[str]:
@@ -134,7 +120,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                 hits = labels
             if (mine := chebi_pick.unguessed(name, hits)) and len(hits) == 1:
                 h = hits[0]
-                kid = _structured_child(f, h["id"])
+                kid = S.structured_child(f, h["id"])
                 if kid and S.chebi_compound(f, h["id"])["is_r_group"]:  # job 218: a class is not its one listed member
                     c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + kid]))
                     pw.note(c.id, "info", f'"{name}" is CHEBI:{h["id"]} in ChEBI, a class with an R group; its one structured '
@@ -158,7 +144,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     others.remove(c.chebi)
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
-                elif real := [x for x in mine if _structured(S.chebi_compound(f, x["id"]))]:
+                elif real := [x for x in mine if S.structured(S.chebi_compound(f, x["id"]))]:
                     h, why = chebi_pick.fallback(name, real, lambda n: S.chebi_compound(f, n) or {})
                     c.chebi = "CHEBI:" + h["id"]
                     c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
@@ -178,24 +164,6 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
             _details(pw, c, info, families)
         else:
             pw.note(c.id, "warn", f"ChEBI has no record for {c.chebi}.")
-
-
-def _structured_child(f: Any, num: str) -> Optional[str]:
-    """The ChEBI number of the one structured "is a" child of a record that has no structure of its own, else None
-    (1-methylxanthine CHEBI:68443 has none; its child 68444 has the InChIKey and the KEGG id the databases use)."""
-    info = S.chebi_compound(f, num)
-    if not info or info.get("inchikey"):
-        return None
-    kids = [r["id"] for r in info.get("relations") or [] if r.get("type") == "has child"]
-    if len(kids) > 5:  # a class entry ("peptide") has thousands of children: not one molecule's parent
-        return None
-    good = [k for k in kids if _structured(S.chebi_compound(f, k))]
-    return good[0] if len(good) == 1 else None
-
-
-def _structured(info: Optional[dict[str, Any]]) -> bool:
-    """A ChEBI record of one compound: it has an InChIKey and a formula without a "." (not a salt or a group entry)."""
-    return bool(info and info.get("inchikey") and info.get("formula") and "." not in info["formula"])
 
 
 def _choose(f: Any, hits: list[dict[str, Any]], families: dict[str, set[str]]) -> Optional[tuple[str, str]]:
@@ -243,15 +211,6 @@ def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) ->
         c.suggestions = list(dict.fromkeys(c.suggestions + [x for x in chebis if x != pick]))
 
 
-def hmdb_by_inchikey(f: Any, inchikey: str) -> list[str]:
-    """HMDB ids on the HMDB search page for one InChIKey (HMDB has no open API; the old code read the page too,
-    src/t2pw/mapping/map_ids.py:5605-5692)."""
-    if not re.fullmatch(r"[A-Z]{14}-[A-Z]{10}-[A-Z]", inchikey or ""):
-        return []
-    t = f.get_text(HMDB_SEARCH, {"query": inchikey, "searcher": "metabolites"})
-    return list(dict.fromkeys(HMDB_ID.findall(t or "")))
-
-
 def paper_nucleic(c: Compound) -> Optional[str]:
     """DNA or RNA from the paper's own name for the element (an "mRNA", a "gene"), else None."""
     if RNA_WORDS.search(c.name):
@@ -278,9 +237,10 @@ def _nucleic(pw: Pathway, c: Compound, f: Any) -> None:
             c.evidence.append(Evidence(kind="db", db="RNAcentral", accession=rc[0]))
 
 
-def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
+def remerge_same_ids(pw: Pathway, families: dict[str, set[str]], isa: Optional[dict[str, set[str]]] = None) -> int:
     """Two compounds that got one ChEBI id, or ids within two conjugate/tautomer links, become one. The second's name goes to synonyms
-    and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead)."""
+    and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead).
+    Then a general entry goes into its one exact form (_general_forms)."""
     by: dict[str, Compound] = {}
     gone: dict[str, str] = {}
     for c in sorted(pw.compounds, key=lambda c: (not family(None, None, c.kegg), not is_currency(c.name))):  # the plain side molecule is kept
@@ -292,20 +252,53 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
                 or (keep.inchikey and c.inchikey and keep.inchikey[:25] != c.inchikey[:25])):  # D- vs L-, allo
             by.setdefault(n, c)
             continue
-        if chebi_num(keep.chebi) != n:  # a charge form of the same molecule: its id stays as a suggestion
-            keep.suggestions = list(dict.fromkeys(keep.suggestions + [str(c.chebi)]))
-        for s in [c.name] + c.synonyms:
-            if s != keep.name and s not in keep.synonyms:
-                keep.synonyms.append(s)
-        keep.evidence += c.evidence
-        keep.side = keep.side or c.side
-        gone[c.id] = keep.id
-        pw.compounds.remove(c)
-        same = "the same ChEBI id" if chebi_num(keep.chebi) == n else f"ChEBI ids of one molecule ({keep.chebi}, {c.chebi})"
-        pw.note(keep.id, "info", f'"{c.name}" and "{keep.name}" have {same} and were joined.')
+        _join(pw, keep, c, gone)
     if gone:
-        _rewrite_refs(pw, gone)
+        _rewrite_refs(pw, gone)  # the fold below reads the steps
+    for g, x in _general_forms(pw, families, isa or {}):
+        for fld in (*XREF, "pathbank"):  # the general entry's other ids: into an empty field, else a suggestion
+            if (v := getattr(g, fld)) and not getattr(x, fld):
+                setattr(x, fld, v)
+            elif v and v != getattr(x, fld):
+                x.suggestions.append(f"{fld.upper()}:{v}")
+        x.suggestions = list(dict.fromkeys(x.suggestions + g.suggestions))
+        ng = chebi_num(g.chebi)  # Rhea and later joins read the general's forms as the exact one's
+        families.setdefault(chebi_num(x.chebi), set()).update({ng} | set(families.get(ng, ())))
+        _join(pw, x, g, gone)
+        _rewrite_refs(pw, {g.id: x.id})
     return len(gone)
+
+
+def _join(pw: Pathway, keep: Compound, c: Compound, gone: dict[str, str]) -> None:
+    """c goes into keep: names, evidence and ChEBI id. gone records the move for _rewrite_refs."""
+    if chebi_num(keep.chebi) != chebi_num(c.chebi):  # another form of the same molecule: its id stays as a suggestion
+        keep.suggestions = list(dict.fromkeys(keep.suggestions + [str(c.chebi)]))
+    for s in [c.name] + c.synonyms:
+        if s != keep.name and s not in keep.synonyms:
+            keep.synonyms.append(s)
+    keep.evidence += c.evidence
+    keep.side = keep.side or c.side
+    gone[c.id] = keep.id
+    pw.compounds.remove(c)
+    same = "the same ChEBI id" if chebi_num(keep.chebi) == chebi_num(c.chebi) else f"ChEBI ids of one molecule ({keep.chebi}, {c.chebi})"
+    pw.note(keep.id, "info", f'"{c.name}" and "{keep.name}" have {same} and were joined.')
+
+
+def _general_forms(pw: Pathway, families: dict[str, set[str]], isa: dict[str, set[str]]):
+    """Job 291: each (general entry, its one exact form). isa: ChEBI number -> direct "is a" parents, from records the run read.
+    One "is a" link, each end with its charge and tautomer forms (a second link needs a record the run may not read), and one
+    first InChIKey block. Every other stereo form of that block must be a parent or sibling of the general: alpha and beta stay."""
+    up = lambda c: isa.get(chebi_num(c.chebi), set())  # noqa: E731
+    near = lambda c: {n} | family_near(families, n) if (n := chebi_num(c.chebi)) else set()  # noqa: E731
+    shaped = lambda: [c for c in pw.compounds if c.inchikey and not c.is_class and not is_currency(c.name)]
+    if {p.ref for r in pw.reactions for p in r.inputs + r.outputs} - {c.id for c in pw.compounds}:
+        return  # some compounds are hidden (kegg_look.look_up_added), so "exactly one exact form" cannot be judged
+    for g in shaped():
+        others = [c for c in shaped() if c.inchikey[:14] == g.inchikey[:14] and c.inchikey[:25] != g.inchikey[:25]]
+        x = next((c for c in others if up(c) & near(g)), None)
+        if (x and all(y.inchikey[:25] == x.inchikey[:25] or up(g) & (near(y) | up(y)) or up(x) & near(y) for y in others)
+                and not any({g.id, x.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions)):
+            yield g, x
 
 
 def _rewrite_refs(pw: Pathway, gone: dict[str, str]) -> None:
@@ -375,7 +368,7 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
                 pw.add_check(f"{db}_lookup", c.id, "unknown", db, "the database could not be reached")
         if not c.hmdb and c.inchikey and not status.get("hmdb", "").startswith("not reached"):
             try:
-                ids = hmdb_by_inchikey(f, c.inchikey)
+                ids = S.hmdb_by_inchikey(f, c.inchikey)
                 status.setdefault("hmdb", "answered")
                 if len(ids) == 1:
                     c.hmdb = ids[0]
@@ -391,7 +384,14 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
         except FetchError:  # job 137 (A124): an outage is not "the two names agree"
             pw.add_check("name_join_lookup", "pathway", "unknown", "chebi",
                          "ChEBI could not be reached, so compounds joined from two names were not checked")
-    joined = remerge_same_ids(pw, families)
+    isa: dict[str, set[str]] = {}
+    for c in pw.compounds:
+        if n := chebi_num(c.chebi):
+            try:  # the record was read above, so this asks nothing new
+                isa[n] = {r["id"] for r in (S.chebi_compound(f, n) or {}).get("relations") or [] if r.get("type") == "is a"}
+            except FetchError:  # this one entry is not folded
+                pw.add_check("chebi_lookup", c.id, "unknown", "chebi", "the database could not be reached")
+    joined = remerge_same_ids(pw, families, isa)
     pw.run["chebi_families"] = {k: sorted(v) for k, v in families.items() if v}
     if joined:
         pw.run["compounds_joined_by_id"] = joined

@@ -33,10 +33,10 @@ def mains(pw):
     return [[p.ref for p in s] for s in (pw.reactions[0].inputs, pw.reactions[0].outputs)]
 
 
-def test_general_and_exact_forms_of_one_rhea_record_are_one_step_with_one_equation():
-    pw = run(step("r1", ["g"], ["b"]), step("r2", ["e"], ["b"]))
+def test_two_charge_forms_under_one_rhea_record_are_one_step_with_one_equation():
+    pw = run(step("r1", ["a"], ["b"]), step("r2", ["a1"], ["b"]))  # a ChEBI family
     assert ids(pw) == ["r1"] and len(mains(pw)[0]) == 1 and len(pw.compounds) == 10  # no compound is joined
-    assert ids(run(step("r1", ["a"], ["b"]), step("r2", ["a1"], ["b"]))) == ["r1"]  # a ChEBI family
+    assert ids(run(step("r1", ["g"], ["b"]), step("r2", ["e"], ["b"]))) == ["r1", "r2"]  # job 291: one skeleton with no ChEBI link
     assert ids(run(step("r1", ["g"], ["b"], rhea="RHEA:1"), step("r2", ["e"], ["b"], rhea="RHEA:5"))) == ["r1", "r2"]
     assert ids(run(step("r1", ["e"], ["b"]), step("r2", ["d"], ["b"]))) == ["r1", "r2"]  # two stereo forms
     assert ids(run(step("r1", ["g"], ["b"]), step("r2", ["b"], ["e"]))) == ["r1", "r2"]  # the other way round
@@ -49,8 +49,8 @@ def test_the_equation_the_record_fits_stays():
 
 
 def test_a_short_side_joins_when_the_record_shows_it_and_takes_the_full_equation():
-    pw = run(step("r1", ["g"], ["b"]), step("r2", ["e", "acc"], ["b"]), record=("g", "acc", "b"))
-    assert ids(pw) == ["r2"] and mains(pw) == [["e", "acc"], ["b"]]
+    pw = run(step("r1", ["a"], ["b"]), step("r2", ["a1", "acc"], ["b"]), record=("a1", "acc", "b"))
+    assert ids(pw) == ["r2"] and mains(pw) == [["a1", "acc"], ["b"]]
 
 
 def test_a_left_over_molecule_of_another_step_keeps_the_two_apart():
