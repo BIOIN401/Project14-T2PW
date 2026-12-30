@@ -21,7 +21,7 @@ the parts bin. Read `RULES.md` before changing anything here.
    finds something adds an id and an evidence entry. Every lookup that fails adds a note.
 5. **Checks.** Name in the paper's text, paper supports the step and the place, ChEBI agreement,
    class terms, shared ids, id kinds, UniProt organism, Rhea fit, balance, direction and enzyme,
-   gaps, and the optional LLM step verifier. **Checks record a verdict. They never drop anything.**
+   and gaps. **Checks record a verdict. They never drop anything.**
 6. **Files.** `pathway.json`, `pathway.sbml`, `pathway.svg` and `pathway.html` (the drawing; under it a list of the dashed steps that join no confirmed step), `description.md` (the pathway told in words; on `pathway.html` its glance and main route stand above the pictures, and the branches, where it stops, the enzyme lists and the details stand under the map), `overview.svg` (from 2 confirmed steps: every confirmed step as plain chains, the main route first, also on `pathway.html`),
    `checks.md`, `notes.md`, `summary.json`, plus `papers/` and `llm/` with what was read and asked.
 
@@ -95,8 +95,6 @@ never changes which rules apply.
 | `SLIM_CACHE_DIR`, `SLIM_OUT_DIR` | `slim/.cache`, `slim/runs` | cache and run folders |
 | `SLIM_RAG` | `off` | `on` picks chunks of long papers by embedding (LM Studio, nomic) |
 | `RAG_EMBEDDING_BASE_URL`, `RAG_EMBEDDING_MODEL` | LM Studio on 127.0.0.1:1234 | only with `SLIM_RAG=on` |
-| `SLIM_VERIFY` | `off` | `on` adds the LLM step verifier as one more check |
-| `SLIM_EXTEND` | `off` | `on` asks Reactome for possible extra steps (drawn dashed, never in SBML) |
 | `SLIM_AGENT_CALLS` | `40` | most tool calls of the search loop per pathway; `0` = the loop makes none (a limit, not a rule) |
 | `PATHBANK_DB_*` | | optional read-only PathBank MySQL check (SELECT only) |
 
@@ -205,7 +203,6 @@ left out; a PathBank id matched only by short name is stripped unless the local 
 ## Where this differs from the old repo
 
 - The web page uses the standard library's `http.server`, not Streamlit or FastAPI.
-- `SLIM_EXTEND` asks Reactome only. The old WikiPathways and PathBank candidate code is not ported yet.
 - KEGG is used throughout through its REST API (`rest.kegg.jp`, cached): modules and maps for the database
   frame, reactions, compounds and the organism's genes (`lookup/kegg*.py`), and the search loop's `kegg` tool.
   KEGG ids also come in by ChEBI cross-reference. MetaCyc is not used; AraCyc is read from the PMN data dump.
