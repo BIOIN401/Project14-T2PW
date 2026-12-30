@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from ..model import Pathway
+from .title import _Text, title_made
 
 NOT_REPORTED = "not reported"
 FIELDS = {"prompt_tokens": "prompt_tokens", "completion_tokens": "completion_tokens", "cost_credits": "cost"}  # ours: OpenRouter's
@@ -127,6 +128,7 @@ def summary(pw: Optional[Pathway], status: str, stage: str, message: str, timing
     if pw is not None:
         out["pathway"] = pw.name
         out["organism"] = pw.organism
+        out["title_molecule"] = title_made(_Text(pw))  # yes / no / cannot tell, as the page's first line
         out["counts"] = {
             "papers": len(pw.papers), "compounds": len(pw.compounds), "proteins": len(pw.proteins),
             "reactions": len([r for r in pw.reactions if r.status != "possible" and not r.summary_of]),

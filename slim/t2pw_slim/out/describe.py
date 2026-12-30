@@ -16,7 +16,7 @@ from ..model import Pathway, Reaction, clean
 from .describe_terms import _Text, _and, _solid, _spans
 from .drawing import DRAW_MAX
 from .sbml import shown
-from .title import named
+from .title import named, title_made
 
 BUDGET = 200  # words of the glance and the main route together; a longer route has its middle named as a group
 class _Route:
@@ -255,17 +255,18 @@ def _glance(route: _Route, paths: list[list[str]], ring: bool, confirmed: bool, 
     places = list(dict.fromkeys(t.place(by[x].place) for p in paths for x in p if by[x].place))
     where = f" It runs in {_and(places[:3])}{' and elsewhere' * (len(places) > 3)}." if places else ""
     n = route.pieces()
-    made = {p.ref for r in by.values() for p in r.outputs + (r.inputs if r.reversible else [])}
     wait = [e for e in ends if e["kind"] == "continues" and e["dashed"]]
-    stop = ""  # a stopping place is named only when a dashed step would carry on, or the named product is not made
+    stop = ""  # said when the title's product is not made or that cannot be told, else when a dashed step would carry on
     if not confirmed:
         stop = "nothing in it is confirmed"
-    elif not t.targets & made and (said := {t.name(i) for i in t.targets if t.whole(i)}) and re.search(r"(?i)synthesis", t.pw.name):
-        stop = f"no confirmed step makes {_and(sorted(said))}"
+    elif (says := title_made(t)) == "no":
+        stop = f"no confirmed step makes {_and(sorted({t.name(i) for i in t.targets if t.whole(i)}))}"
+    elif says == "cannot tell" and re.search(r"(?i)synthesis", t.pw.name):
+        stop = "it cannot be told whether a confirmed step makes " + (
+            f"{_and(sorted({t.name(i) for i in t.targets}))}, as the file gives no full formula under that name" if t.targets else
+            "its product, as no molecule in the file has its name")
     elif here := [e for e in wait if e["compound"] in first + last]:
         stop = "an unconfirmed step would carry the route on at " + _and([f"{e['name']} ({_spans(e['dashed'])})" for e in here])
-    elif not t.targets and re.search(r"(?i)synthesis", t.pw.name):
-        stop = "no molecule in the file has the name of its product"
     state = "Its steps are all joined" if n == 1 else f"It is in {n} separate pieces"
     return f"{name} in {organism} {how}.{where} {state}{f', and {stop}' if stop else ''}."
 
