@@ -1,4 +1,5 @@
 """Job 291: a general entry folds into its one exact form. Literal input."""
+from t2pw_slim.build.rejoin import join_repeats
 from t2pw_slim.lookup.compounds import remerge_same_ids
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
 
@@ -68,3 +69,36 @@ def test_d_and_l_stay_apart():
 
 def test_a_class_entry_is_not_folded():
     assert remerge_same_ids(pathway(cpd("1", is_class=True), cpd("2", "JZMIEXBBSA")), {}, ISA) == 0
+
+
+def test_two_kegg_ids_are_two_molecules():
+    assert remerge_same_ids(pathway(cpd("1", kegg="C00777"), cpd("2", "JZMIEXBBSA", kegg="C15493")), {}, ISA) == 0
+
+
+def test_two_forms_under_one_direct_parent_are_never_general_and_exact():
+    ell, d = cpd("2", "REOHCLBHSA"), cpd("3", "UWTATZPHSA")  # the L-form's family holds the general id, as chebi_pick writes it
+    assert remerge_same_ids(pathway(ell, d), {"2": {"1"}}, ISA) == 0
+
+
+def test_a_third_form_of_the_general_entry_blocks_in_any_order():
+    isa = {"1": {"7"}, "2": {"1"}, "3": {"1", "7"}}  # 3 names the general entry's own parent too
+    forms = [cpd("1"), cpd("2", "JZMIEXBBSA"), cpd("3", "DVKNGEFBSA")]
+    for order in (forms, forms[::-1]):
+        assert remerge_same_ids(pathway(*order), {}, isa) == 0
+
+
+def test_two_stereo_forms_under_one_rhea_id_keep_their_general_step():
+    steps = [step(f"r{n}", x, "c9") for n, x in enumerate(("c2", "c1", "c3"), 1)]
+    for r in steps:
+        r.rhea, r.status = "RHEA:1", "filled"
+    pw = pathway(cpd("1", "UHFFFAOYSA"), cpd("2", "JZMIEXBBSA"), cpd("3", "DVKNGEFBSA"), Compound(id="c9", name="x", chebi="CHEBI:9"), reactions=steps)
+    pw.run["chebi_families"] = {"2": ["1"]}
+    join_repeats(pw)
+    assert [r.id for r in pw.reactions] == ["r1", "r2", "r3"]
+
+
+def test_the_name_a_paper_gave_stays_the_shown_one():
+    g = cpd("1")
+    g.evidence = [Evidence(kind="paper", paper="p", quote="q")]
+    pw = pathway(g, cpd("2", "JZMIEXBBSA"))
+    assert remerge_same_ids(pw, {}, ISA) == 1 and (pw.compounds[0].id, pw.compounds[0].name, pw.compounds[0].synonyms) == ("c2", "m1", ["m2"])

@@ -242,7 +242,7 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]], isa: Optional[d
     and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead).
     Then a general entry goes into its one exact form (_general_forms)."""
     by: dict[str, Compound] = {}
-    gone: dict[str, str] = {}
+    before = len(pw.compounds)
     for c in sorted(pw.compounds, key=lambda c: (not family(None, None, c.kegg), not is_currency(c.name))):  # the plain side molecule is kept
         n = chebi_num(c.chebi)
         if not n or c.is_class:
@@ -252,51 +252,51 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]], isa: Optional[d
                 or (keep.inchikey and c.inchikey and keep.inchikey[:25] != c.inchikey[:25])):  # D- vs L-, allo
             by.setdefault(n, c)
             continue
-        _join(pw, keep, c, gone)
-    if gone:
-        _rewrite_refs(pw, gone)  # the fold below reads the steps
+        _one_compound(pw, c, keep, by_id=True)
     for g, x in _general_forms(pw, families, isa or {}):
         for fld in (*XREF, "pathbank"):  # the general entry's other ids: into an empty field, else a suggestion
             if (v := getattr(g, fld)) and not getattr(x, fld):
                 setattr(x, fld, v)
             elif v and v != getattr(x, fld):
                 x.suggestions.append(f"{fld.upper()}:{v}")
-        x.suggestions = list(dict.fromkeys(x.suggestions + g.suggestions))
         ng = chebi_num(g.chebi)  # Rhea and later joins read the general's forms as the exact one's
         families.setdefault(chebi_num(x.chebi), set()).update({ng} | set(families.get(ng, ())))
-        _join(pw, x, g, gone)
-        _rewrite_refs(pw, {g.id: x.id})
-    return len(gone)
+        said = lambda c: any(e.kind == "paper" for e in c.evidence)  # noqa: E731
+        if said(g) and not said(x) or x.name.startswith("phys-ent-participant"):  # the paper's name stays the shown one
+            g.name, x.name = x.name, g.name
+        _one_compound(pw, g, x, by_id=True)
+    return before - len(pw.compounds)
 
 
-def _join(pw: Pathway, keep: Compound, c: Compound, gone: dict[str, str]) -> None:
-    """c goes into keep: names, evidence and ChEBI id. gone records the move for _rewrite_refs."""
-    if chebi_num(keep.chebi) != chebi_num(c.chebi):  # another form of the same molecule: its id stays as a suggestion
-        keep.suggestions = list(dict.fromkeys(keep.suggestions + [str(c.chebi)]))
-    for s in [c.name] + c.synonyms:
-        if s != keep.name and s not in keep.synonyms:
-            keep.synonyms.append(s)
-    keep.evidence += c.evidence
-    keep.side = keep.side or c.side
-    gone[c.id] = keep.id
-    pw.compounds.remove(c)
-    same = "the same ChEBI id" if chebi_num(keep.chebi) == chebi_num(c.chebi) else f"ChEBI ids of one molecule ({keep.chebi}, {c.chebi})"
-    pw.note(keep.id, "info", f'"{c.name}" and "{keep.name}" have {same} and were joined.')
+def _one_compound(pw: Pathway, a: Compound, b: Compound, by_id: bool = False) -> None:
+    """``a`` joins ``b``: names, evidence, suggestions and every reference move. ``by_id``: the note says the ids, not the names."""
+    same = "the same ChEBI id" if chebi_num(b.chebi) == chebi_num(a.chebi) else f"ChEBI ids of one molecule ({b.chebi}, {a.chebi})"
+    b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
+    b.evidence += a.evidence
+    b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
+    b.side = b.side or a.side
+    pw.compounds.remove(a)
+    _rewrite_refs(pw, {a.id: b.id})
+    pw.note(b.id, "info", f'"{a.name}" and "{b.name}" have {same} and were joined.' if by_id
+            else f'"{a.name}" was joined to "{b.name}": one compound under two names.')
 
 
 def _general_forms(pw: Pathway, families: dict[str, set[str]], isa: dict[str, set[str]]):
     """Job 291: each (general entry, its one exact form). isa: ChEBI number -> direct "is a" parents, from records the run read.
     One "is a" link, each end with its charge and tautomer forms (a second link needs a record the run may not read), and one
-    first InChIKey block. Every other stereo form of that block must be a parent or sibling of the general: alpha and beta stay."""
+    first InChIKey block, and not two KEGG ids or one direct parent (L against D). Every other stereo form of that block must be
+    a parent or sibling of the general one and no form of it: alpha and beta stay."""
     up = lambda c: isa.get(chebi_num(c.chebi), set())  # noqa: E731
     near = lambda c: {n} | family_near(families, n) if (n := chebi_num(c.chebi)) else set()  # noqa: E731
-    shaped = lambda: [c for c in pw.compounds if c.inchikey and not c.is_class and not is_currency(c.name)]
+    shaped = lambda: sorted((c for c in pw.compounds if c.inchikey and not c.is_class and not is_currency(c.name)),  # noqa: E731
+                            key=lambda c: (chebi_num(c.chebi) or "", c.name))  # the order of the compounds decides nothing
     if {p.ref for r in pw.reactions for p in r.inputs + r.outputs} - {c.id for c in pw.compounds}:
         return  # some compounds are hidden (kegg_look.look_up_added), so "exactly one exact form" cannot be judged
     for g in shaped():
         others = [c for c in shaped() if c.inchikey[:14] == g.inchikey[:14] and c.inchikey[:25] != g.inchikey[:25]]
-        x = next((c for c in others if up(c) & near(g)), None)
-        if (x and all(y.inchikey[:25] == x.inchikey[:25] or up(g) & (near(y) | up(y)) or up(x) & near(y) for y in others)
+        x = next((c for c in others if up(c) & near(g) and not up(c) & up(g)
+                  and (not c.kegg or not g.kegg or c.kegg == g.kegg)), None)
+        if (x and all(y.inchikey[:25] == x.inchikey[:25] or not up(y) & near(g) and (up(g) & (near(y) | up(y)) or up(x) & near(y)) for y in others)
                 and not any({g.id, x.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions)):
             yield g, x
 
@@ -384,13 +384,8 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
         except FetchError:  # job 137 (A124): an outage is not "the two names agree"
             pw.add_check("name_join_lookup", "pathway", "unknown", "chebi",
                          "ChEBI could not be reached, so compounds joined from two names were not checked")
-    isa: dict[str, set[str]] = {}
-    for c in pw.compounds:
-        if n := chebi_num(c.chebi):
-            try:  # the record was read above, so this asks nothing new
-                isa[n] = {r["id"] for r in (S.chebi_compound(f, n) or {}).get("relations") or [] if r.get("type") == "is a"}
-            except FetchError:  # this one entry is not folded
-                pw.add_check("chebi_lookup", c.id, "unknown", "chebi", "the database could not be reached")
+    isa = {n: {r["id"] for r in (S.chebi_compound(f, n) or {}).get("relations") or [] if r.get("type") == "is a"}
+           for c in pw.compounds if (n := chebi_num(c.chebi)) in families}  # only records read above, so nothing new is asked
     joined = remerge_same_ids(pw, families, isa)
     pw.run["chebi_families"] = {k: sorted(v) for k, v in families.items() if v}
     if joined:
