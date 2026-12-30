@@ -320,3 +320,5 @@ It aims at rank 4, 95 of 185 synthesis pathways, where 284 only says it plainly.
 To stay at three fixes, 287 waits. 284 and 308 were already started and go on.
 
 **Later the same day: a safety filter stopped 310 during its count, and 311 (outline first) before any code.** Both stay stopped, and 312 and 313 fall with them. See `../2026-12-30/IDEAS.md` and `FILTER_STOPS.md`. 287 takes the free place.
+
+**287 is merged (2026-12-30, `90e629d0`).** Under Details the page lists, for each drawn step, what backs it: a paper and a database record, a record alone, a Rhea match alone, a paper only, or nothing. A fresh Opus reviewer asked for two fixes first: 43 steps backed by a UniProt entry were called a Rhea match, and 66 refused model proposals were called "inferred or common sense". Both are fixed and checked. 791 unit tests pass on the merged tree. `t2pw_slim/` +33 -3, now 24,613 lines; `tests/` +21 -1. Page text only: no step gained or lost, SBML equal on 267 of 267. What it leaves out is ERRORS row A224. "Where two sources disagree" was not built, because no stored check says it clearly.
