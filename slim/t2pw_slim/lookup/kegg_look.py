@@ -201,8 +201,7 @@ def reviewed(f: Any, taxon: Any, ecs: list[str]) -> dict[str, list[str]]:
 
 
 def gene_label(code: str, g: str) -> str:
-    """A KEGG gene id gets the organism code in front ("hsa:10720"); a UniProt one ("UniProt:Q...") already names its source."""
-    return g if ":" in g else f"{code}:{g}"
+    return g if ":" in g else f"{code}:{g}"  # a UniProt id ("UniProt:Q...") already names its source
 
 
 def say_down(pw: Any, f: Any) -> None:
