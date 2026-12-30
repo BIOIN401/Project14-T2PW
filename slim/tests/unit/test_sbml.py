@@ -80,5 +80,5 @@ def test_unknown_direction_is_said(tmp_path):
     assert write_sbml(pw, tmp_path / "p.sbml") == []
     doc = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml"))  # kept: the model dies with its document
     m = doc.getModel()
-    assert ["Direction not known" in m.getReaction(f"r{i}").getNotesString() for i in range(3)] == [True, False, False]
+    assert ["can also run backwards" in m.getReaction(f"r{i}").getNotesString() for i in range(3)] == [True, False, False]
     assert [m.getReaction(f"r{i}").getReversible() for i in range(3)] == [False, True, False]
