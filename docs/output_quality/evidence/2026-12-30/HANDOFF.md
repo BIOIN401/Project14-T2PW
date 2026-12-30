@@ -1,10 +1,26 @@
 # Handoff, 2026-12-30
 
-Branch `slim/loop`, code at `ce95d96c`, 790 unit tests pass, 24,583 package lines (24,616 at the start of the round).
-Job table, rulings, counts and the ranking of what keeps whole pathways from being good: `docs/output_quality/evidence/2026-12-29/FIX_PLAN.md`.
-Labels in all counts are AI-made. This session ("Plant pathways batch run") is finished. The session "T2PW fix round slim/loop" has the rest.
+**Morning state.** Branch `slim/loop`, code at `90e629d0`, 791 unit tests pass, 24,613 package lines. All of it is on GitHub, but not the 55 old laptop-only branches (see below).
 
-## Settled in this session
+## The night in short
+| What | Result | Where |
+|---|---|---|
+| Faults ranked by how many pathways they touch (307) | done | `../2026-12-29/FIX_PLAN.md`, last section |
+| 284: the page says whether the title molecule is made | merged | A222 |
+| 287: the page says what backs each step | merged after two fixes | A224 |
+| 308: spelling rules for missing ids | no: 0 new right steps against 20 | A221 |
+| 310 target first, 311 outline first | stopped by a safety filter, not retried. 312 and 313 fall with them | `IDEAS.md`, `../../HAND_JOBS.md` |
+| Live check, old code against new, 10 names, two runs a side | no harm seen, no clear gain. One repeat joined in one run | `LIVE_CHECK.md`, `pics/dethiobiotin_*.png` |
+| Overnight batch, 84 unused names | all ran, 60 have confirmed steps, 26 make the title molecule in one piece with no repeat | `NIGHT_BATCH.md`, `pics/*_batch.png` |
+
+**Next step.** The main problem has not moved: nothing merged this round makes pathways fuller. The two ideas that aimed at it are the stopped ones, now in `HAND_JOBS.md` for Angad. A small one that is free: A225, one reaction confirmed in both directions, to be counted on the saved files first.
+
+**Branches only on the laptop.** The push of 55 old branches was refused by a permission rule. Angad can run it in Git Bash from the repo folder: `xargs git push origin < C:/t/slimfetch/j307/branches.txt`
+
+Job table, rulings, counts and the ranking of what keeps whole pathways from being good: `docs/output_quality/evidence/2026-12-29/FIX_PLAN.md`.
+Labels in all counts are AI-made. The part below was written by the other session, "Plant pathways batch run", now finished.
+
+## Settled in that session
 | Job | What | Result |
 |---|---|---|
 | 290, 291 | Same Rhea id and same main molecules is one step; one molecule under two names is joined | merged |
@@ -18,15 +34,15 @@ Labels in all counts are AI-made. This session ("Plant pathways batch run") is f
 | 305 | AraCyc's reversible entries | dropped, 5 repeats against 0. A218 |
 | 306 | Lost cross-references of a charged form | closed, 4 of 267 rows. A220 |
 
-299, 300 and 304 have not been in a live run. The next live check is their first.
+299, 300 and 304 had their first live run in the check above.
 
-## What this session learned
+## What that session learned
 - Two equal live runs differ by up to 5 confirmed steps on one pathway. A change that moves 1 to 3 steps cannot be seen in two runs a side.
 - Joining and id fixes tidy a pathway and rarely add a step. None of the changes here made a whole pathway clearly better. That is the open problem, and the ranking in FIX_PLAN says where it sits.
 - One model reply can run on to its length limit: $0.047 and 10 minutes for one run, where most cost under $0.01. A money stop checked before each run can overshoot by that much.
 
 ## Money and usage
-Round so far about $0.296 of $0.40 ($0.2535 of it the test of 295). Weekly usage 67% at the last reading, stop at 90%, reset 2026-12-31 12:00.
+Round: about $0.94 of the $3 cap ($0.25 test of 295, $0.07 live check, $0.57 batch, the rest smaller). Weekly usage 68%, stop at 90%, reset 2026-12-31 12:00.
 
 ## For Angad to decide
 1. Is a Rhea match alone enough to confirm a paper step? 194 of 2,816 confirmed steps (6.9%), plants 154 of 1,116 (13.8%). About half were matched by molecules alone, and Rhea names no organism. Recommended: yes, with a label on the page.
@@ -42,3 +58,4 @@ Round so far about $0.296 of $0.40 ($0.2535 of it the test of 295). Weekly usage
 
 ## Worktrees for Angad to clear
 In `C:/t/slimfetch/`: wt281, wt283, wt285, wt289, wt290, wt291, wt295, wt298, wt299, wt300, wt304, wt305. Also `C:/t/frz-c3ba`, `C:/t/frz-295a`, `C:/t/frz-295b`. Keep `C:/t/slimfetch/mrg`: merges are tested there.
+Also wt284, wt287, wt308, wt310, wt311, `C:/t/frz-8031`, `C:/t/frz-a44c`, `C:/t/frz-90e6`.

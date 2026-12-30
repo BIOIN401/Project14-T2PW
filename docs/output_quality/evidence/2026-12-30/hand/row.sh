@@ -7,7 +7,7 @@ u=$(bash C:/t/vis-runs/test-build/usage.sh < /dev/null 2>/dev/null | grep -oE '[
 [ -n "$u" ] && [ "$u" -ge 90 ] && { echo "STOPPED usage $u"; exit 255; }
 # every live run of the round: job 286 ($0.042), job 295's test, job 311's smoke, all arms here. $0.05 for this row and each of 3 beside it
 s=$(cat C:/t/plant50/t295/*/*.log C:/t/slimfetch/j311/*.log $T/*/*.log 2>/dev/null | grep -h -oE "cost in credits [0-9.e-]+" | awk '{s+=$4} END{print s+0.042}')
-awk "BEGIN{exit !($s+0.20>3.00)}" && { echo "STOPPED before $A $n: spent $s"; exit 255; }
+awk "BEGIN{exit !($s+0.20>${CAP:-3.00})}" && { echo "STOPPED before $A $n: spent $s"; exit 255; }
 PYTHONPATH="$WT/slim" PYTHONUTF8=1 SLIM_CACHE_DIR="C:/t/plant50/cideas/$A" "$M/slim/.venv/Scripts/python.exe" \
   "$M/docs/pwml_recovery_sprint/evidence/bounded_run.py" --label "ideas-$A-$n" --timeout 2400 --cwd "$WT/slim" --json "$W/$n.json" -- \
   "$M/slim/.venv/Scripts/python.exe" -m t2pw_slim --env-file "$M/slim/.env" run --name "$name" --organism "$org" --out "$W/runs/$n" > "$W/$n.log" 2>&1 < /dev/null
