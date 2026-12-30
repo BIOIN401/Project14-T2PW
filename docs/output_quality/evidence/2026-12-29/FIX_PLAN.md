@@ -34,7 +34,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
 | 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | DONE, both marks met. See below |
-| 295 | Checked base first, smallest form: show the search which first steps have no database record, and let it back them | Third build passed review. LIVE TEST STOPPED at its $0.15 limit on 2026-12-30: 23 of 40 runs, $0.136. Round 1 is whole, round 2 has 1 of 10 pathways on both sides. The marks need both rounds, so it is not judged and the results are unread. 17 runs, about $0.10, would finish it: for Angad to decide |
+| 295 | Checked base first, smallest form: show the search which first steps have no database record, and let it back them | Third build passed review. LIVE TEST STOPPED at its $0.15 limit on 2026-12-30: 23 of 40 runs, $0.136. Round 1 is whole, round 2 has 1 of 10 pathways on both sides. The marks need both rounds, so it is not judged and the results are unread. 17 runs, about $0.10, would finish it: Angad said yes on 2026-12-30, limit now $0.25, running |
 | 296 | A and B of the design review: do rejected records count as proof; how many paper steps rest on Rhea alone. Count only | Reviewed. A is 4 against a mark of 5: not met, not built. 8 of the 10 steps in its widest reading are described by their records, so a strict field would dash right steps. B is **194 of 2,816 (6.9%)**, plants 154 of 1,116 (13.8%). The first count, 166 and 133, was too low: it took the same Rhea id cited twice as other support. B waits for a ruling |
 | 297 | C: exact ids dropped on the way in. Count only | Reviewed. Molecules: the first count of 18 missed 3 (records wrongly called not cached). It is 21 in total, 18 to 20 distinct, against 20: met on the total only. Repeated steps: 11, 10 distinct, met. An id on `Part` would fix no confirmed step for sure, so it is not built. Job 300 is the smaller fix |
 | 298 | D: a note in the SBML when a direction is not known | MERGED 60e55528, reviewed. 779 unit tests pass. The note says it is not recorded whether the step also runs backwards |
@@ -45,7 +45,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 303 | P3: BRENDA. Not downloaded: its licence is Angad's to accept. After 301, list what we would use it for | after 301 |
 | 304 | A "not found" from a database is kept for good, also when it was wrong. ChEBI has GABA (59888), our cache says it does not. Count first, build at 20 false answers or 5% | MERGED, reviewed. 56 of 56 ChEBI "not found" answers asked again were wrong; ChEBI says it for everything in short spells. Asked again after 1 day now, and a dead host is tried once. Cached replay of 6 rows: 1 right step gained, 0 wrong, 2 steps of one row not judged. 789 unit tests pass. +38 -7 package lines. Cached replays count more misses now |
 | 305 | The PlantCyc reader drops reversible reactions (`<-->`): 484 of 3266, and 49 of 804 pathways lose all of theirs. The run then says there is no such pathway | DROPPED, mark not met. With the Rhea stage in: 3 right new steps (one weak), 5 repeats against a mark of 0, 0 lost. Fault logged as A218, open |
-| 306 | Follow-up of 304: once ChEBI answers for the charged form of a molecule (59888), the molecule takes that id and loses its HMDB, PubChem, CAS and DrugBank ids in 4 rows, because only that one entry is read for them. KEGG stays | open |
+| 306 | Follow-up of 304: once ChEBI answers for the charged form of a molecule (59888), the molecule takes that id and loses its HMDB, PubChem, CAS and DrugBank ids in 4 rows, because only that one entry is read for them. KEGG stays | CLOSED, logged as A220: it changes 4 of 267 rows, too few for a job |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -268,3 +268,9 @@ Left out: why a gene is missing, the other jobs a filter stopped, and the four h
 ## Focus from 2026-12-30: extraction from papers and databases
 
 Left out of 301: new steps that AraCyc offers next to a gap (close to stopped jobs 152 and 185), and steps faded because no gene was found (stopped job 154).
+
+## Watch list, from Angad's words of 2026-12-30
+No excessive code, no hyper focus on one thing, watch the bigger picture. So:
+- With each merge, report the package line count.
+- Before a new job, say how many saved pathways it would change. A handful: log it in `ERRORS.md` and move on.
+- Judge a change by whether whole pathways get better.
