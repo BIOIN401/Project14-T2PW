@@ -234,7 +234,7 @@ def reset_token_stats() -> None:
 # and was invisible to every counter and every log line in this module. Fixing it
 # HERE is stage-agnostic on purpose -- it does not matter which stage draws the
 # short straw, and the layer that can distinguish "empty because the provider
-# hiccuped" from "empty because a content filter stopped it" (see _finish_reason)
+# hiccuped" from "empty because the reply was refused" (see _finish_reason)
 # is this one. PMC13231680 is still the reason to believe the emptiness is
 # transient rather than a property of the paper: the same paper extracted 3
 # reactions the previous day, and in this very run its research leg passed with 4
@@ -260,7 +260,7 @@ def _finish_reason(resp: Any) -> str:
         PMC13231680 case: that leg wrote no artifacts (`files: []` in the
         manifest) and this field was not recorded anywhere in the run, which is
         the whole reason it is surfaced from now on.
-      * a moderation / refusal stop - finish_reason "content_filter". Retrying
+      * a refused reply (the API finish_reason for it). Retrying
         the identical prompt LLM_MAX_RETRIES times cannot help and just burns
         wall clock, so the operator needs to see this in the log to know that
         editing the prompt, not re-running the leg, is the fix.
@@ -1015,7 +1015,7 @@ def chat_detailed(
     the only behavioural difference anywhere in this function relative to the
     pre-2026-07-29 code is the content-filter exit described below.
 
-    CONTENT FILTER IS A DURABLE EXIT, NOT A TRANSIENT
+    A REFUSED REPLY IS A DURABLE EXIT, NOT A TRANSIENT
     -------------------------------------------------
     An empty 200 whose ``finish_reason`` is ``content_filter`` is not a hiccup.
     Moderation is a deterministic function of the prompt, so LLM_MAX_RETRIES

@@ -4062,12 +4062,12 @@ def _run_json_stage(
             attempts.append(log_entry)
 
             # Localized repair, not re-extraction. Skipped for an empty reply
-            # (there is nothing to repair) and for a content_filter stop (the
+            # (there is nothing to repair) and for a refused reply (the
             # repair prompt would contain the refused text).
             # The applicability test comes FIRST and the budget question second.
             # CORRECTION ROUND 1, finding 2: admitting the repair rung above this
             # guard priced a call that ``repair_json=False``, an empty reply or a
-            # content_filter stop meant would never be issued, so a tight budget
+            # refused-reply stop meant would never be issued, so a tight budget
             # reported ``budget_exhausted`` -- "another recovery step might have
             # helped" -- for a step that did not exist, and wrote a checkpoint for
             # a non-call. Section 9's denominator rule then books that as an
