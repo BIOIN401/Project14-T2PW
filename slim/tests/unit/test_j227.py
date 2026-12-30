@@ -15,7 +15,7 @@ def _r(i, ins, outs, **kw):
 
 def _pw(steps, routes, shape="line", names=None):
     ids = dict.fromkeys(p.ref for r in steps for p in r.inputs + r.outputs)
-    comps = [Compound(c, (names or {}).get(c, f"mol {c}")) for c in ids]
+    comps = [Compound(c, (names or {}).get(c, f"mol {c}"), formula="C") for c in ids]
     return Pathway(name="p", organism="o", compounds=comps, reactions=steps, run={"main_route": {"routes": routes, "shape": shape}})
 
 
@@ -140,7 +140,7 @@ def test_the_title_molecule_is_marked_at_its_box_or_said_to_be_missing():
     box = next(g for g in root.findall(NS + "g") if g.get("data-mol") == "m2")
     assert "named in the title" in [t.text for t in box.findall(NS + "text")]
     pw.name = "Glycine biosynthesis"
-    pw.compounds.append(Compound("g", "glycine"))
+    pw.compounds.append(Compound("g", "glycine", formula="C"))
     assert "No confirmed step here makes or uses glycine, named in the title." in _texts(pw, [["r0", "r1"]])[1]
     pw = _pw([_r("r1", "a", "b"), _r("r2", "b w", "c"), _r("r3", "c", "d")], [["r1", "r2", "r3"]], names={"w": "serine"})
     pw.name = "Serine biosynthesis"
@@ -176,7 +176,7 @@ def test_no_line_about_the_title_that_could_be_wrong():
     def said(title, names, synonyms=()):
         pw = _pw([_r("r1", "a", "b")] + [_r("r2", "b", "c")], [["r1", "r2"]], names=names)
         pw.name = title
-        pw.compounds.append(Compound("x", title.split()[0] if "biosynthesis" in title else title))
+        pw.compounds.append(Compound("x", title.split()[0] if "biosynthesis" in title else title, formula="C"))
         pw.compounds[0].synonyms = list(synonyms)
         return [s for s in _texts(pw, [["r1", "r2"]])[1] if "in the title" in s]
 

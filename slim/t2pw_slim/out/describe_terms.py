@@ -6,7 +6,7 @@ import re
 from functools import cached_property
 from typing import Any
 
-from ..llm.second_look import target_ids
+from ..llm.second_look import title_matches
 from ..lookup.kegg_split import CARRIERS
 from ..model import Pathway, Protein, Reaction, clean
 from ..vendor.currency import CURRENCY, family, is_currency
@@ -49,13 +49,14 @@ def _spans(ids: list[str]) -> str:  # four or more numbers in a row become "R5 t
 
 class _Text:
     def __init__(self, pw: Pathway):
-        self.pw, self.targets = pw, target_ids(pw)
+        self.pw, self.targets = pw, set(title_matches(pw)[1])
         found = _carriers(pw)
         # a pathway about one still tells it, and so does one that turns it into what it is named for (FMN to FAD)
         source = {p.ref for r in pw.reactions if self.targets & {p.ref for p in r.outputs}
                   and not found & {p.ref for p in r.outputs} for p in r.inputs}
         self.carriers = found - self.targets - source
         self.comp = {c.id: c for c in pw.compounds}
+        self.whole = lambda i: bool(f := self.comp[i].formula) and not re.search(r"R(?![a-z])", f)  # not a class: may be said not made
         self.prot = {p.id: p for p in pw.proteins}
         self.places = {p.key: clean(p.name) for p in pw.places}
 

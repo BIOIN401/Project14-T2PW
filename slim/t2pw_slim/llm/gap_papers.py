@@ -24,7 +24,7 @@ from ..rag.embed import RagError, embed
 from ..rag.retrieve import _cos
 from .client import LLMError
 from .schema import fill, load_prompt, parse_extraction
-from .second_look import MAX_GAPS, _describe, _name, accept_steps, gaps, target_ids
+from .second_look import MAX_GAPS, _describe, _name, accept_steps, gaps, title_matches
 
 MAX_GAPS_SEARCHED = 3   # gaps searched per run (one gap ask each)
 MAX_EXTRA_PAPERS = 3    # papers read per run, whatever the number of gaps
@@ -60,7 +60,7 @@ def route_gaps(pw: Pathway, extra: Any = ()) -> list[Gap]:
     product of a step that carries on)."""
     steps = [r for r in pw.reactions if r.status != "possible" and r.scope != "neighbour"]
     main = lambda parts: [p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
-    target = target_ids(pw, extra)
+    target = set(title_matches(pw, extra)[1])
     if not steps or not target:
         return []
     fwd: dict[str, set[str]] = {}
@@ -179,7 +179,7 @@ def fill_gaps(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     st: dict = {"gaps": [], "queries": [], "papers": {}, "batches": 0, "fetches": 0, "asks": 0, "added": 0}
     pw.run["gap_search"] = st
     if not todo:
-        why = ("no compound is named like the target" + (" as typed" if missed else "") if not target_ids(pw, syn) else
+        why = ("no compound is named like the target" + (" as typed" if missed else "") if not title_matches(pw, syn)[1] else
                "the route to the target is complete or has no gap")
         pw.note("pathway", "info", f"Gap search: no gap lies on the route to the target ({why}), so no other paper "
                                    "was searched.")

@@ -118,14 +118,15 @@ def named(t: _Text, steps: list[Reaction], moves: list, boxes: set) -> tuple[dic
         goes, comes = ([r.id.upper() for r in steps if ids & {p.ref for p in getattr(r, side)}] for side in ("inputs", "outputs"))
         produced = [p.ref for r in steps for p in r.outputs + (r.inputs if r.reversible else [])]
         words.update(dict.fromkeys(ids, "named in the title"))
+        whole = any(map(t.whole, ids))
         if unnamed(name, "l-"):  # the box keeps its mark; no line is built on a form the title does not name
             continue
         if not goes and not comes:
-            if not stands(name, [p.ref for r in steps for p in r.inputs + r.outputs]):
+            if whole and not stands(name, [p.ref for r in steps for p in r.inputs + r.outputs]):
                 at = ", ".join(x.id.upper() for x in moves if ids & set(x.cargo))
                 lines.append(f"No confirmed step here makes or uses {name}, named in the title." + (f" It is only moved, at {at}." if at else ""))
             continue
-        if re.search(r"(?i)synthesis", t.pw.name) and not ids & set(produced) and not stands(name, produced, True):
+        if whole and re.search(r"(?i)synthesis", t.pw.name) and not ids & set(produced) and not stands(name, produced, True):
             lines.append(f"No confirmed step here makes {name}, named in the title.")
         if not ids & boxes:
             at = " and ".join(f"{verb} at {', '.join(x)}" for verb, x in (("goes in", goes), ("comes out", comes)) if x)

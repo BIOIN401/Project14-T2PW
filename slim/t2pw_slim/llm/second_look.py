@@ -1,7 +1,7 @@
 """Second look: after merge, one more LLM call asks the paper text for stated steps that close gaps.
 
 A gap is a main compound that a core step uses and no step makes, or that a core step makes and no step uses.
-The inputs of the first step (where the pathway starts) and compounds named like the pathway (what it makes)
+The inputs of the first step (where the pathway starts) and compounds the title names (what it makes)
 are not gaps. The call reads the one text chunk that names the most gap compounds. A returned reaction is kept
 only when its quote (six words or more) is found word for word in that chunk, the quote names the gap compound
 and one more of the step's compounds or its enzyme, and the step makes an unmade compound or uses an unused one.
@@ -27,6 +27,7 @@ MAX_GAPS = 12     # names per list in the prompt
 MAX_STEPS = 10    # steps kept from one reply
 MAX_LISTED = 40   # known steps shown to the model
 MIN_QUOTE = 6     # words
+STEREO = re.compile(r"^(\((\d*[RSEZ](,\d*[RSEZ])*|\+|-)\)|D|L|DL|R|S|cis|trans|all-trans)-")
 
 
 def _name(pw: Pathway, cid: str) -> str:
@@ -45,18 +46,35 @@ def gaps(pw: Pathway, all_ends: bool = False) -> tuple[list[str], list[str]]:
         unmade += [x for x in main(r.inputs) if x not in made and x not in unmade]
         unused += [x for x in main(r.outputs) if x not in used and x not in unused]
     start = set(main(steps[0].inputs)) if steps and not all_ends else set()
-    ends = set() if all_ends else target_ids(pw)
+    ends = set() if all_ends else set(title_matches(pw)[1])
     return [x for x in unmade if x not in start], [x for x in unused if x not in ends]
 
 
-def target_ids(pw: Pathway, extra: Any = ()) -> set[str]:
-    """Compounds named like the pathway (what it makes), or like one of ``extra`` (its synonyms). A leading L-, D- or
-    DL- does not matter: the pathway "Serine biosynthesis" makes L-serine."""
-    key = lambda n: re.sub(r"^(l|d|dl) ", "", _norm(n))  # noqa: E731
-    names = {key(re.sub(r"(?i)\b(biosynthesis|synthesis|pathway|metabolism|degradation|cycle)\b", " ", pw.name))}
-    names |= {key(n) for n in extra}
-    names.discard("")
-    return {c.id for c in pw.compounds if key(c.name) in names}
+def by_name(pw: Pathway, names: Any) -> list[str]:
+    """Compounds whose own name is one of ``names``. A leading L-, D- or DL- does not matter: "Serine" is L-serine."""
+    key = lambda n: re.sub(r"^(l|d|dl) ", "", _norm(re.sub(r"<[^>]+>", "", n)))  # noqa: E731
+    want = {key(n) for n in names} - {""}
+    return [c.id for c in pw.compounds if key(c.name) in want]
+
+
+def title_matches(pw: Pathway, extra: Any = ()) -> tuple[list[str], list[str]]:
+    """(one molecule per product the title names, every molecule that answers to it). Ranks: exact name, exact synonym,
+    either without a leading stereo mark, by_name. Two at the first rank that has any are not told apart. A title that
+    matches nothing whole is read as "A and B". ``extra`` (the target's other names) counts for own names only."""
+    from ..inputs.target import STRIP  # target.py imports this module
+
+    plain = lambda n: _norm(re.sub(r"<[^>]+>", "", n))  # noqa: E731
+    bare = lambda n: _norm(STEREO.sub("", re.sub(r"<[^>]+>", "", n)))  # noqa: E731
+    levels = ((plain, lambda c: [c.name]), (plain, lambda c: c.synonyms), (bare, lambda c: [c.name, *c.synonyms]))
+    held = lambda want, f, names: [c.id for c in pw.compounds if want and want in {f(n) for n in names(c)}]  # noqa: E731
+    ranks = lambda part: [held(plain(part), *x) for x in levels] + [by_name(pw, [part])]  # noqa: E731
+    title = re.sub(STRIP, " ", pw.name)
+    best, every = [], by_name(pw, extra)
+    for found in map(ranks, [title] if any(ranks(title)) else re.split(r"\band\b", title)):
+        first = next((x for x in found[:3] if x), [])  # by_name alone never names the product
+        best += first if len(first) == 1 else []
+        every += [c for x in found for c in x]
+    return list(dict.fromkeys(best)), list(dict.fromkeys(every))
 
 
 def _says(quote: str, names) -> bool:
