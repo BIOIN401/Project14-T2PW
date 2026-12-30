@@ -71,3 +71,14 @@ def test_regulation_of_a_protein_with_no_step_is_a_model_note(tmp_path):
     doc = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml"))  # kept: the model dies with its document
     m = doc.getModel()
     assert "A inhibits sensor; sensor works in no written step" in m.getNotesString()
+
+
+def test_unknown_direction_is_said(tmp_path):
+    pw = make()
+    pw.reactions = [Reaction(id=f"r{i}", inputs=[Participant("c1")], outputs=[Participant("c2")], reversible=v)
+                    for i, v in enumerate((None, True, False))]
+    assert write_sbml(pw, tmp_path / "p.sbml") == []
+    doc = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml"))  # kept: the model dies with its document
+    m = doc.getModel()
+    assert ["Direction not known" in m.getReaction(f"r{i}").getNotesString() for i in range(3)] == [True, False, False]
+    assert [m.getReaction(f"r{i}").getReversible() for i in range(3)] == [False, True, False]
