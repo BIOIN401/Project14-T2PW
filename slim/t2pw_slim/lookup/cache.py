@@ -10,6 +10,7 @@ import json
 import os
 import re
 from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlsplit
 
 from .http import FetchError, Meanwhile, safe_params
 from .kegg_parse import BASE, batch, by_id
@@ -17,7 +18,9 @@ from .kegg_parse import BASE, batch, by_id
 DEFAULT_DIR: Optional[str] = None  # callers pass Settings.cache_dir / "http"
 INDEX = "kegg_entries.tsv"  # job 138: "op <tab> id <tab> cache key" for every id of every cached KEGG batch
 FIRST_URL = re.compile(rb'\{"url": "([^"]+)"')
-NOT_FOUND_DAYS = 7  # job 304: a stored "not found" is asked again after this; a database can answer 404 for a record it holds
+# job 304: a stored "not found" is asked again after this. ChEBI answered 404 for records it holds, in short spells (at
+# most a few minutes), so a day is enough.
+NOT_FOUND_DAYS = 1
 
 
 def request_key(kind: str, url: str, params: Optional[Dict[str, Any]]) -> str:
@@ -84,7 +87,7 @@ class Cache:
                 json.dump(entry, fh, ensure_ascii=False)
             try:
                 os.replace(tmp, p)
-            except OSError:  # Windows: a reader holds the old file, which answers the same question
+            except OSError:  # Windows: a reader holds the old file, which stays until this is asked again
                 os.remove(tmp)
         if not params and (asked := batch(url)):
             self._ids.update({(asked[0], x): key for x in asked[1]})
@@ -152,15 +155,13 @@ class CachedFetcher:
         self.requests = 0
         self.hits = 0
         self.dates: list = []  # retrieval date of every response served since the caller last cleared it
-        self._kept: set = set()  # old "not found" answers whose second request failed: not asked twice in one run
+        self._silent: set = set()  # hosts that failed a second request: their old "not found" answers stand for this run
 
     def _go(self, kind: str, url: str, params: Optional[Dict[str, Any]], headers: Optional[Dict[str, str]] = None) -> Any:
-        key = request_key(kind, url, params)
+        key, host = request_key(kind, url, params), urlsplit(url).netloc
         hit, old = self.cache.get(key), None
-        if hit is not None and key not in self._kept and expired(hit, self.today):
-            hit = self.cache.reread(key)
-            if hit is not None and expired(hit, self.today):
-                hit, old = None, hit
+        if hit is not None and host not in self._silent and expired(hit, self.today):
+            hit, old = None, hit  # meanwhile (below) reads the file again, in case another process has asked
         if hit is not None:
             self.hits += 1
             self.dates.append(hit.get("retrieved") or self.today)  # the entry's own date, not today's
@@ -178,7 +179,7 @@ class CachedFetcher:
         except FetchError:
             if old is None:
                 raise
-            self._kept.add(key)  # the old answer stays, on disk too
+            self._silent.add(host)  # the old answer stays, on disk too
             self.dates.append(old["retrieved"])
             return old["value"]
         finally:

@@ -7,9 +7,9 @@ def entry(value, retrieved="2026-12-20"):
 
 
 def test_old_not_found_expires():
-    assert NOT_FOUND_DAYS == 7
-    assert not expired(entry(None), "2026-12-26")
-    assert expired(entry(None), "2026-12-27")
+    assert NOT_FOUND_DAYS == 1
+    assert not expired(entry(None), "2026-12-20")
+    assert expired(entry(None), "2026-12-21")
 
 
 def test_an_answer_never_expires():
