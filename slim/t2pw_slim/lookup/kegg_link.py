@@ -22,6 +22,7 @@ from .http import FetchError
 from .kegg_hold import NEVER_SOLID
 from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
+from .kegg_look import gene_label
 
 CAP = 10
 JOIN = "; a step that only joins two compounds of the pathway is only possible, in KEGG's written direction"  # build/scope.py reads it
@@ -181,7 +182,7 @@ def _add(pw: Pathway, plan: dict) -> dict:
     done = []
     for p in plan["picks"]:
         a, b = p["pair"]
-        gl = ", ".join(g if ":" in g else f"{code}:{g}" for x in p["ecs"] for g in p["genes"][x])
+        gl = ", ".join(gene_label(code, g) for x in p["ecs"] for g in p["genes"][x])
         why = (f"KEGG {p['rid']} (EC {' '.join(p['ecs'])}, {gl}) joins {p['a']} and {p['b']}, which the pathway already has")
         why += JOIN
         ev = Evidence(kind="db", db="KEGG", accession=p["rid"], note=why)

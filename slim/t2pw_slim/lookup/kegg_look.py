@@ -200,6 +200,11 @@ def reviewed(f: Any, taxon: Any, ecs: list[str]) -> dict[str, list[str]]:
     return out
 
 
+def gene_label(code: str, g: str) -> str:
+    """A KEGG gene id gets the organism code in front ("hsa:10720"); a UniProt one ("UniProt:Q...") already names its source."""
+    return g if ":" in g else f"{code}:{g}"
+
+
 def say_down(pw: Any, f: Any) -> None:
     """Job 154d: UniProt could not be asked for a gene KEGG lacks, so a "no gene" result there was not checked against UniProt; say it once."""
     if (down := getattr(f, "uniprot_down", "")) and not pw.run.get("uniprot_down"):

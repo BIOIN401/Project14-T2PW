@@ -26,6 +26,7 @@ from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
+from .kegg_look import gene_label
 from .kegg_link import CPD, PAIR, links
 from .kegg_look import ec_of, keep_ecs, unlabelled
 from .kegg_parse import ko_genes
@@ -251,7 +252,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
         lump = pw.by_id()[pl["broad"]].enzymes  # job 133: a label of the lump, or of an enzyme a paper names, is never left out
         kept = {x for q in pw.proteins if q.id in lump or any(e.kind == "paper" for e in q.evidence) for x in q.ec}
         for s in pl["steps"]:
-            gl = ", ".join(f"{code}:{g}" for g in [g for x in s["ecs"] for g in s["genes"].get(x, [])] + s["ko"])
+            gl = ", ".join(gene_label(code, g) for g in [g for x in s["ecs"] for g in s["genes"].get(x, [])] + s["ko"])
             why = (f"KEGG {s['rid']} (EC {' '.join(s['ecs']) or 'none'}) is one of {len(pl['steps'])} reactions that KEGG lists for "
                    f"{chain}, which the pathway gives as the one step {pl['broad']}; "
                    + (f"{code} genes: {gl}" if sure else (f"{code} has no gene for it" if code else f'KEGG lists no organism named "{pw.organism}"') + ", so it is only possible" if not (s["genes"] or s["ko"])

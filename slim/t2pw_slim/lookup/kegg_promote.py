@@ -15,7 +15,7 @@ from ..model import Pathway
 from .http import FetchError
 from .kegg import MAX_GENES, entries, equation, genes, organism_code
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
-from .kegg_look import reverse_of
+from .kegg_look import reverse_of, say_down
 from .kegg_parse import ko_genes
 from .kegg_solid import DEPTH, _kegg_ids, copy_of, hub_ids, make_solid, unresolved
 
@@ -85,6 +85,7 @@ def promote(pw: Pathway, f: Any) -> dict:
     def blind(left: set, right: set) -> bool:  # a stated step that makes the substrate or uses the product, with a main compound that has no KEGG id
         return any((left & _kegg_ids(pw, x.outputs)[1] or right & _kegg_ids(pw, x.inputs)[1]) and unresolved(pw, x.inputs + x.outputs) for x in stated)
     free_steps(pw, out, cand, rn, ko, code, hub_ids(pw), set(pw.run.get("weak_direction", [])), blind, written)
+    say_down(pw, f)  # job 154g: an outage that first came here is noted too (once per run)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
             + (f" ({', '.join(p['step'] for p in out['promoted'])})" if out["promoted"] else "")
             + f"; {len(out['no_gene'])} have no gene or no ortholog or EC to check in {code}, {len(out['wrong_direction'])} are not written in KEGG's direction"
