@@ -156,6 +156,15 @@ def title_families(pathway: str) -> frozenset:
     return frozenset(map(family, target_of(pathway).split(" and "))) - {None}
 
 
+NUCLEOTIDE = {pair_group(f) for f in ("atp", "gtp", "utp", "ctp")}  # the phosphate arrows; NADH to NAD+ is a redox swap, not a way to make NAD
+
+
+def makes_title(st: Step, title: frozenset) -> bool:
+    """The step makes a nucleotide the pathway is named for (UDP to UTP in a UTP pathway): the title on the output side only, by exact family."""
+    out, inp = ({family(p.name) for p in side} for side in (st.outputs, st.inputs))
+    return any(pair_group(f) in NUCLEOTIDE for f in title & (out - inp))
+
+
 def _names_step(st: Step, parts: list[str], subject: frozenset, title: frozenset = frozenset()) -> bool:
     """The equation names a compound of the step that is not currency. A step of currency alone must have the subject on one side
     only, and the step and the equation must hold the same compounds, water and protons aside: with one left out, a phosphatase reads
@@ -165,8 +174,7 @@ def _names_step(st: Step, parts: list[str], subject: frozenset, title: frozenset
         return any(_bare(n) and f" {_bare(n)} " in f" {equation} " for n in named)
     left, right = ({_group(p.name) for p in side} for side in (st.inputs, st.outputs))
     held = lambda names: {family(n) for n in names} - {"h2o", "h+"}  # noqa: E731
-    made = {family(p.name) for p in st.outputs} - {family(p.name) for p in st.inputs}  # the title itself made: the group is on both sides
-    return bool(subject & (left ^ right) or title & made) and held(p.name for p in st.inputs + st.outputs) == held(parts)
+    return bool(subject & (left ^ right) or makes_title(st, title)) and held(p.name for p in st.inputs + st.outputs) == held(parts)
 
 
 FULL_EC = re.compile(r"\d+\.\d+\.\d+\.n?\d+")
@@ -215,7 +223,7 @@ def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
         return f"the equation of {ident} names none of the step's compounds, or the step is only currency and the pathway's own molecule is not made by it", ""
     if wrong := next((p.name for p in st.inputs + st.outputs if other_mark(p.name, seen.parts[ident])), ""):  # job 105: D- is never L-
         return f"{ident} writes the other D or L form of {wrong}", ""
-    if side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs]):  # job 52: row 14 r2 was only water -> ACP + acid
+    if (side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs])) and not makes_title(st, seen.title):  # job 52: row 14 r2 was only water -> ACP + acid
         return f"the step has no main {side}: its {side}s are only water, ions, cofactors or their partners, so an id cannot make it solid", "currency"
     why = seen.organism(ident)
     return (f"{ident}: {why}", "organism") if why else ("", "")
