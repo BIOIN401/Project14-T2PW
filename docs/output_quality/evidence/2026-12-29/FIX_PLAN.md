@@ -23,15 +23,15 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 281 | Scorecard with separate marks, so a wrong pathway cannot pass | A NO on M7, not merged. See below |
 | 281b | The same marks, no overall pass | MERGED d67edc25, reviewed. 754 unit tests pass |
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
-| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | first version refused: 3 false sentences about class names. Fix in work |
-| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
+| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | MERGED 84b77d2d, reviewed. 764 unit tests pass. See below |
+| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 295, both touch `run.py` or the search. A missing formula must mean "cannot tell", see 283 below |
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
 | 290 | The repeats again, under Angad's two rulings below | MERGED 230463ff, reviewed. 761 unit tests pass. See below |
 | 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | Built and CORRECT by review (534c0e57), NOT merged: +25 lines against a mark of 0. Waits for Angad. See below |
 | 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
 | 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | DONE, both marks met. See below |
-| 295 | If 294 says yes: run the checks we have before the search, not after it | next, after 283 and 291: both change what the search is shown. Design below |
+| 295 | Checked base first, smallest form: show the search which first steps have no database record, and let it back them | started |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -221,3 +221,18 @@ The rule: a general entry folds into its exact form when ChEBI links them by "is
 - Two entries with different KEGG ids never fold. So D-glucose and alpha-D-glucose stay two entries, and three right folds are lost.
 - Limits: a general entry can fold into the only form beside it when a KEGG id is missing. Compounds added by the late KEGG check or by Rhea are not folded. What the early fold changes in a live run is not measured.
 - Commit 534c0e57 is on `slim/fetch-j291`, on this machine only.
+
+## Job 283: one title match, merged 2026-12-29
+
+- The page and the gap search now use one function to find the title molecule. On the 44 plant rows they differed in 11 by the mark's measure, now in 0. With the ChEBI names only the gap search holds it is 5, was 12.
+- 83 molecules in 62 of 267 rows are newly matched, all right by an AI reviewer. No step and no SBML byte changed. Package 1 line shorter.
+- The first version was refused: three pages said no confirmed step makes thyroid hormones, catecholamines or phospholipids, although steps make members of them. The page now says nothing of an entry with no full formula.
+- Price: that also silences a real molecule whose record was not read. 1 row of 267 today, and 17 would go silent if ChEBI were down.
+- **For 284:** a missing formula must be told as "cannot tell". `pathway.json` cannot separate a class from a failed lookup today; `lookup/compounds.py` near line 110 is where it could be saved.
+- For later: two real loose ends leave the second look's list in three rows (2-oxobutanoate, hypotaurine). No lost step shown.
+
+## Job 295: why it starts smaller than planned
+
+- Of 179 first steps that rest on a paper, 21 hold at the end. So "only a paper says this" already tells nearly all that the early lookups would tell.
+- The search is shown such a step as "stated", and its rule 5 says not to repeat a listed step unless it is "possible". So it is told to leave alone the steps that need a record.
+- 295 therefore changes what the search is shown and that rule. Moving the lookups comes only if this is not enough. It is judged by a live test on ten rows, two runs each way, marks in the brief.
