@@ -96,6 +96,11 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Got to: the count and the answer. 1 right and new step where the mark needed 4, so nothing was built.
 - Left: 77 of the 159 candidates had no cached record and were never labelled. Low value: such a step could not become solid with today's rules.
 
+**311. Outline first (2026-12-30).** The model writes the route it expects before the search loop, as a guess the loop then checks.
+- Files: `C:/t/slimfetch/j311/JOB.md`. Branch `slim/fetch-j311`, no change.
+- Got to: the first reading, after the saved run h_247. The filter gave no reason. No code, no run.
+- Left: all of it. Job 312 (311 together with 310) needs it and is not started.
+
 ## Stopped, point not recorded
 
 **No number. Why the thin plant pathways are thin (2026-12-23).** Some plant pathways end with under 3 solid steps: 38 in one set, 49 in the other.

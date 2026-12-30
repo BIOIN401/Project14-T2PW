@@ -8,8 +8,8 @@ Angad, 2026-12-30: "Yeah money don't matter just make shit happen I believe in u
 | | Idea | Job | Branch |
 |---|---|---|---|
 | A | Target first: find the database reaction that makes the title molecule in the organism, then take the pathway that holds it. The title match stays where it already holds it | 310 | after the count |
-| B | Outline first: before the search loop the model writes the route it expects. The loop sees it as a guess to check. It is never proof, and a step still needs a record or a quote | 311 | `slim/fetch-j311` |
-| C | A and B together | 312 | after A and B |
+| B | Outline first: before the search loop the model writes the route it expects. The loop sees it as a guess to check. It is never proof, and a step still needs a record or a quote | 311 | STOPPED by a safety filter while the coder was reading, before any code. Not retried, not tried another way |
+| C | A and B together | 312 | not started: it needs B |
 | D | The enzyme and gene names of the making reaction go into the paper query, beside the title | 313 | after A |
 
 No earlier record of B or D was found in `NOW.md`, `ERRORS.md` or `HAND_JOBS.md`. Job 71 asks the model for other names of the pathway, which is not a route.
