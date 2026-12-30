@@ -22,7 +22,7 @@ def test_the_route_is_prose_and_the_lists_go_last():
     assert "Dee biosynthesis in Testus starts from Aye, passes through Bee and Cee and ends in Dee." in text
     assert "Aye becomes Bee (aye long systematic isomerase, AYG, R1), which becomes Cee (EC 1.2.3.4, R2), which joins Zed to make Dee (R3)." in text
     assert "- Bee also becomes Eff (R4)." in text and "water" not in text
-    assert text.rstrip().endswith("## Details\n\n- No paper and no database record (inferred or common sense): R1 to R4.\n- Dashed, no paper and no database record (inferred or common sense): R5.\n- Place not known: R1 to R5.")
+    assert text.rstrip().endswith("## Details\n\n- No paper and no database record: R1 to R4.\n- Dashed, no paper and no database record: R5.\n- Place not known: R1 to R5.")
     assert {(e["name"], e["kind"]) for e in loose_ends(pw)} == {
         ("Aye", "open"), ("Zed", "open"), ("Dee", "open"), ("Eff", "continues")}
 
@@ -75,14 +75,15 @@ def test_each_drawn_step_says_what_backs_it_once():
     paper, kegg = Evidence(kind="paper"), Evidence(kind="db", db="KEGG")
     pw.reactions[0].evidence = [paper, kegg, Evidence(kind="db", db="Reactome")]
     pw.reactions[1].evidence = [kegg]
+    pw.reactions[1].evidence.append(Evidence(kind="db", db="Rhea", note="UniProt pathway line of X"))  # not a Rhea match
     pw.reactions[2].rhea = "RHEA:1"
     pw.reactions[2].evidence = [paper]
     pw.reactions[3].evidence = [paper]
     pw.reactions[5].evidence = [Evidence(kind="db", db="KEGG", note="Testus has no gene for EC 1.2.3.4")]
     assert [line for line in describe(pw).split("## Details\n\n")[1].splitlines() if "Place" not in line] == [
         "- A paper and a database record: R1 (KEGG and Reactome).",
-        "- A database record, no paper: R2 (KEGG).",
+        "- A database record, no paper: R2 (KEGG and UniProt).",
         "- A Rhea match alone, and Rhea names no organism: R3 (with a paper).",
         "- Dashed, a paper only, no database record: R4.",
-        "- Dashed, no paper and no database record (inferred or common sense): R5.",
+        "- Dashed, no paper and no database record: R5.",
         "- Dashed, a database record that says the organism has no gene for it: R6 (KEGG)."]
