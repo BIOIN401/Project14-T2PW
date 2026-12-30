@@ -194,7 +194,14 @@ def reviewed(f: Any, taxon: Any, ecs: list[str]) -> dict[str, list[str]]:
             continue
         try:
             if hit := uniprot_search(f, f"(ec:{x}) AND taxonomy_id:{taxon} AND reviewed:true", 1):
-                out[x] = [hit[0]["accession"]]
+                out[x] = ["UniProt:" + hit[0]["accession"]]  # not a KEGG gene id: callers skip it as Enzyme.gene
         except FetchError as e:
             f.uniprot_down = str(e)
     return out
+
+
+def say_down(pw: Any, f: Any) -> None:
+    """Job 154d: UniProt could not be asked for a gene KEGG lacks, so a "no gene" result there was not checked against UniProt; say it once."""
+    if (down := getattr(f, "uniprot_down", "")) and not pw.run.get("uniprot_down"):
+        pw.run["uniprot_down"] = down
+        pw.note("pathway", "warn", f"UniProt could not be reached ({down}), so a step with no KEGG gene was not checked against UniProt and stays only possible.")

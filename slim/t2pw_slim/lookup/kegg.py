@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps, other
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, reviewed, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, reviewed, say_down, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -215,6 +215,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     eqs = {k: equation(" ".join(v.get("EQUATION", []))) for k, v in rn.items()}
     ecs = list(dict.fromkeys(x for v in rn.values() for ln in v.get("ENZYME", []) for x in ln.split()))
     gene = genes(f, code, ecs, pw.taxon) if code and ecs else {}
+    say_down(pw, f)
     # job 29: a map reaction can be solid only with a gene in the organism for one of its ECs; one with no EC is possible
     ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())} if code else set()
     ok -= NEVER_SOLID.keys()  # job 36: R00220 is never solid
@@ -331,7 +332,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             if gene.get(x):
                 why += f"; {code} genes for EC {x}: {', '.join(gene[x])}"
         ev = Evidence(kind="db", db="KEGG", accession=rid, note=why)
-        one = lambda x: gene[x][0] if len(gene.get(x, [])) == 1 and not gene[x][0].isdigit() else None  # noqa: E731  one locus only
+        one = lambda x: gene[x][0] if len(gene.get(x, [])) == 1 and ":" not in gene[x][0] and not gene[x][0].isdigit() else None  # noqa: E731  one locus only
         hide = unlabelled(pw, f, ec, gene)  # job 133: no label for an EC the organism does not have, beside one it has
         enz = [Enzyme(enz_names.get(rid) if i == 0 and enz_names.get(rid) else f"EC {x}", one(x), x) for i, x in enumerate(ec)
                if x not in hide or (i == 0 and enz_names.get(rid))] \
