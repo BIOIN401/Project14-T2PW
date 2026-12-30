@@ -1,0 +1,69 @@
+# Fix plan, 2026-12-29
+
+Angad asked on 2026-12-29 for a detailed plan to fix the faults and for it to be carried out, without the code growing. This lifts the pause of 2026-12-27.
+The draft came from another Claude session; its claims about the code were checked at 803166dc before this was written, and four parts were held (see below).
+
+**Language: Python stays.** The faults are in rules and checks. A rewrite would remove none of them and would add new ones.
+
+## Size budget
+
+| | Start (803166dc) | Now |
+|---|---|---|
+| `slim/t2pw_slim/**/*.py` lines | 24,616 | 24,616 |
+| `slim/tests/set/*.py` lines | 1,458 | 1,458 |
+
+Neither the package nor the sum of the two may be higher at the end. No file over 400 lines, nothing packed onto long lines. Each job reports lines added and removed.
+Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: `checks/verify.py` (44) and `possible/extend.py` (148), both off by default. `run.py`, `config.py` and
+`tests/unit/test_extras.py` also name them. They go only if nothing else uses them and a reviewer agrees.
+
+## Jobs
+
+| Job | What | Status |
+|---|---|---|
+| 281 | Scorecard with separate marks, so a wrong pathway cannot pass | coder started |
+| 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
+| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | next, brief to be written |
+| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule | after 283 |
+| 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure | after 281 |
+| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3 on a few rows that found papers | after 281 |
+| 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
+| 288 | Confirmed steps with no place: causes were counted in job 178, so only what that count left open. No neighbour-place rule | after 281 |
+| 289 | Remove the two unused parts, to pay for the new lines | after 281 |
+| last | Live check: 10 names never used, and the 7 rows whose title molecule no confirmed step makes | last |
+
+## Held for Angad, not started
+
+They come too close to jobs a safety filter stopped, or to what `OFFLIMITS.md` says not to work on.
+
+| Part of the draft | Close to |
+|---|---|
+| Search the papers for the title molecule when nothing makes it | 152 and 185, code that searches loose ends or a break in the chain |
+| Count by which rule a step to the title molecule was dashed | 154, steps dashed for no gene |
+| Count where papers were lost, and why 23 rows had none | the check of why plant rows are thin or empty |
+| Why the 6 failed rows failed | the same |
+
+So the largest fault, a product that nothing makes, will be named correctly and shown plainly by this plan. It will not be closed by it.
+
+## Keep or drop
+
+- Marks are written before the code and do not move after a result is seen.
+- One small change at a time, before and after on saved runs. Judged by right steps gained and lost and by the marks of 281. No gain means dropped.
+- Merge to `slim/loop` only after a fresh Opus review and passing unit tests.
+- Live calls: under $0.15 a test, under $0.40 for the round. Model gemma-4-31b-it. Weekly usage stops at 90% (60% at the start).
+- Stop after two rounds with no real gain. A job a filter stops is logged and left.
+
+## Job 282: where the title molecule stands, 44 finished rows
+
+Counted by script from the saved files, using both title matches the code has today. No reasons were looked for.
+
+| | Rows | |
+|---|---|---|
+| Made by a confirmed step | 18 | 202 205 207 208 211 212 213 214 217 224 225 230 231 232 234 239 246 250 |
+| Made only by a dashed step | 12 | 218 219 221 222 226 229 235 238 243 245 247 248 |
+| Only used, by a confirmed step | 1 | 215 |
+| Listed, in no step | 1 | 242 |
+| No molecule matches the title | 12 | 203 206 216 220 223 227 228 233 236 237 241 251 |
+
+- In 11 of the 32 rows with a match, only the wider match (synonyms, stereo marks) finds it. `second_look.target_ids`, which the gap search and the page use, does not. That is the case for job 283.
+- At least 3 of the 12 rows with no match do make the molecule in a confirmed step under another name (203, 206, 237, read from the step lists by an AI). So the 12 are a mix of names and real misses.
+- Dashed steps make the title molecule in 12 rows. Which rule dashed them is held (see above).
