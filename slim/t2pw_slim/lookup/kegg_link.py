@@ -114,7 +114,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
         taken.add(rid)
         cand.append((rid, a, b, left, right))
     ecs = {rid: [x for ln in rn[rid].get("ENZYME", []) for x in ln.split()] for rid, *_ in cand}
-    gene = genes(f, code, list(dict.fromkeys(x for v in ecs.values() for x in v))) if cand else {}
+    gene = genes(f, code, list(dict.fromkeys(x for v in ecs.values() for x in v)), pw.taxon) if cand else {}
     picks, seen = [], set()  # the first reaction with a gene (by EC) for a pair
     for rid, a, b, left, right in cand:
         got = [x for x in ecs[rid] if gene.get(x)]
@@ -181,11 +181,11 @@ def _add(pw: Pathway, plan: dict) -> dict:
     done = []
     for p in plan["picks"]:
         a, b = p["pair"]
-        gl = ", ".join(f"{code}:{g}" for x in p["ecs"] for g in p["genes"][x])
+        gl = ", ".join(g if ":" in g else f"{code}:{g}" for x in p["ecs"] for g in p["genes"][x])
         why = (f"KEGG {p['rid']} (EC {' '.join(p['ecs'])}, {gl}) joins {p['a']} and {p['b']}, which the pathway already has")
         why += JOIN
         ev = Evidence(kind="db", db="KEGG", accession=p["rid"], note=why)
-        one = lambda x: p["genes"][x][0] if len(p["genes"][x]) == 1 and not p["genes"][x][0].isdigit() else None  # noqa: E731
+        one = lambda x: p["genes"][x][0] if len(p["genes"][x]) == 1 and ":" not in p["genes"][x][0] and not p["genes"][x][0].isdigit() else None  # noqa: E731
         have = lambda x: next((q for q in pw.proteins if x in q.ec), None)  # noqa: E731  as rhea_ec.fill_enzymes does
         enz = [Enzyme(q.name, q.gene, x) if (q := have(x)) else Enzyme(f"EC {x}", one(x), x) for x in p["ecs"]]
         old_p = {q.id for q in pw.proteins}

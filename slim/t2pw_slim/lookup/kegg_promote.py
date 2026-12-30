@@ -34,12 +34,12 @@ def spontaneous(entry: dict) -> Optional[str]:
     return m[0] if m else None
 
 
-def gene_test(f: Any, code: str, rids: list[str]) -> tuple[dict, dict, Any]:
+def gene_test(f: Any, code: str, rids: list[str], taxon: Any = None) -> tuple[dict, dict, Any]:
     """(the reactions' KEGG entries, {reaction: its KOs}, has_gene) where has_gene(rid) lists the organism's genes for the reaction: its KOs'
     when it lists any, else those of its EC numbers; [] when there is none."""
     rn = entries(f, "rn", rids)
     ecs = sorted({x for e in rn.values() for ln in e.get("ENZYME", []) for x in ln.split()})
-    gene = genes(f, code, ecs) if ecs else {}
+    gene = genes(f, code, ecs, taxon) if ecs else {}
     ko, has = ko_genes(f, code, rids)
 
     def has_gene(rid: str) -> list[str]:
@@ -66,7 +66,7 @@ def promote(pw: Pathway, f: Any) -> dict:
         if not code:
             return out
         out["organism_code"] = code
-        rn, ko, has_gene = gene_test(f, code, rids)
+        rn, ko, has_gene = gene_test(f, code, rids, pw.taxon)
     except FetchError as e:
         out["error"] = str(e)
         pw.note("pathway", "warn", f"KEGG promote: KEGG could not be reached ({e}), so no step was judged.")
