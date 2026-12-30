@@ -26,9 +26,8 @@ from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
-from .kegg_look import gene_label
 from .kegg_link import CPD, PAIR, links
-from .kegg_look import ec_of, keep_ecs, unlabelled
+from .kegg_look import ec_of, gene_label, keep_ecs, unlabelled
 from .kegg_parse import ko_genes
 
 CAP = 12       # steps with no single KEGG reaction examined per run (each costs a few KEGG calls, MAX_RN / 10 reaction reads at most), whether or not they split; 5 * CAP pairs are asked
