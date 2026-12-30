@@ -87,6 +87,18 @@ The model often says it is done with most of its searches unused.
 - **Check:** a live run on two pathways. It costs a few cents.
 - **Watch for:** noise. Many loose ends are normal exits.
 
+### 310. Target first
+
+Find the reaction that makes the molecule of the title before a pathway is picked, then take the pathway that holds it. Today the pathway is picked by its title.
+
+- **Code today:** `target_of` in `slim/t2pw_slim/inputs/target.py`, and `backbone` in `slim/t2pw_slim/lookup/backbone.py`.
+- **Ready:** the question and two marks are in `C:/t/slimfetch/j310/JOB.md`: at least 8 of the 44 finished plant rows, and 9 in 10 right. The ten-name test is in `evidence/2026-12-30/IDEAS.md`, its scripts in `C:/t/plant50/ideas`.
+- **Why it matters:** in 95 of 185 saved synthesis pathways no confirmed step makes the title molecule.
+
+### 311. Outline first
+
+Ask the model for the route it expects, and show it to the search loop as a guess to check. Brief: `C:/t/slimfetch/j311/JOB.md`. The loop's prompt is built by `_system` in `slim/t2pw_slim/llm/agent.py`.
+
 ### Mostly answered
 
 - **147:** measured. Code that adds steps by itself brings mostly noise.

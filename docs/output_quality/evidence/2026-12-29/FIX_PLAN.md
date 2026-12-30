@@ -318,3 +318,5 @@ Not taken up: 293 (13 steps in 6 replies), 302 (at most 23 pathways) and 303 (ne
 This releases one held part, the search for a database reaction that makes the title molecule, for that molecule only. The three other held parts stay held and the stopped jobs stay stopped.
 It aims at rank 4, 95 of 185 synthesis pathways, where 284 only says it plainly. A count comes first: at least 8 of the 44 plant rows must have a gene-backed making reaction that no confirmed step holds, and 90% of these must be right.
 To stay at three fixes, 287 waits. 284 and 308 were already started and go on.
+
+**Later the same day: a safety filter stopped 310 during its count, and 311 (outline first) before any code.** Both stay stopped, and 312 and 313 fall with them. See `../2026-12-30/IDEAS.md` and `FILTER_STOPS.md`. 287 takes the free place.

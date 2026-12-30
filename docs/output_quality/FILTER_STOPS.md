@@ -101,6 +101,11 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Got to: the first reading, after the saved run h_247. The filter gave no reason. No code, no run.
 - Left: all of it. Job 312 (311 together with 310) needs it and is not started.
 
+**310. Target first (2026-12-30).** Count how often a database shows a reaction with a gene that makes the title molecule, and whether the backbone took a pathway that holds it.
+- Files: `C:/t/slimfetch/j310/JOB.md` (question and marks), the coder's scripts, and raw answers in `out/`, unreviewed and not read by the main session. No branch, no code.
+- Got to: the database lookups. The filter gave no reason. No `RESULT.md`, so no mark is known.
+- Left: the count, then the build and its test. Job 313 (the enzyme names of that reaction in the paper query) needs it and is not started.
+
 ## Stopped, point not recorded
 
 **No number. Why the thin plant pathways are thin (2026-12-23).** Some plant pathways end with under 3 solid steps: 38 in one set, 49 in the other.
