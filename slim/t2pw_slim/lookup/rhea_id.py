@@ -18,8 +18,9 @@ from .http import FetchError
 LUMPED = re.compile(r"/|\s\+\s|,\s|[A-Z]{2}[\w-]*,[\w-]*[A-Z]{2}|\((?i:de|d|p)\)|\b(?:and|or)\b")
 
 
-def left_over(pw: Pathway, rhea_id: str, own: list[tuple], rest: list[tuple]) -> None:
-    """``own``: the step's unpaired (side, participant, compound); ``rest``: the record's unpaired (side, part, ChEBI number)."""
+def left_over(pw: Pathway, rhea_id: str, own: list[tuple], rest: list[tuple], picked: bool = False) -> None:
+    """``own``: the step's unpaired (side, participant, compound); ``rest``: the record's unpaired (side, part, ChEBI number).
+    ``picked``: the model chose the record between equal ones."""
     mine = [(side, c) for side, _, c in own if family(c.name, c.chebi) not in ("h2o", "h+")]
     if len(mine) != 1:
         return
@@ -28,15 +29,20 @@ def left_over(pw: Pathway, rhea_id: str, own: list[tuple], rest: list[tuple]) ->
         return
     there = [n for s, x, n in rest if s is side and not is_currency(x.get("name") or "")]
     if len(there) == 1 and there[0]:
-        pw.run.setdefault("rhea_left", {}).setdefault(c.id, {}).setdefault(there[0], rhea_id)
+        pw.run.setdefault("rhea_left", {}).setdefault(c.id, {}).setdefault(there[0], []).append((rhea_id, picked))
 
 
-def may_take(pw: Pathway, c: Compound, n: str, info: dict | None, families: dict[str, set[str]]) -> bool:
+def may_take(pw: Pathway, c: Compound, n: str, info: dict | None, families: dict[str, set[str]],
+             picked: bool = False) -> bool:
     """``info`` is ChEBI's record of ``n``, None when there was no answer. It must be one compound (not a class such as
-    "halide"), not the other D/L form, and no step may hold both ``c`` and a holder of the id: that step converts them."""
+    "halide"), not the other D/L form, and no step may hold both ``c`` and a holder of the id: that step converts them.
+    ``picked``: the id or a charge form of it must be one ChEBI suggested for the molecule's own name."""
     if not S.structured(info) or _clash(c, Compound(id="", name=info.get("name") or "", synonyms=info.get("synonyms") or [])):
         return False
-    held = {x.id for x in pw.compounds if x.id != c.id and chebi_num(x.chebi) in {n} | family_near(families, n)}
+    forms = {n} | {x["id"] for x in info.get("relations") or [] if x.get("type") in S.CHEBI_FAMILY_RELATIONS}
+    if picked and not forms & {chebi_num(s) for s in c.suggestions if s.startswith("CHEBI:")}:
+        return False
+    held = {x.id for x in pw.compounds if x.id != c.id and chebi_num(x.chebi) in forms | family_near(families, n)}
     return not any(c.id in (refs := {p.ref for p in r.inputs + r.outputs}) and refs & held for r in pw.reactions)
 
 
@@ -45,13 +51,17 @@ def write_left(pw: Pathway, f: Any) -> None:
     wrote = False
     for cid, ids in (pw.run.pop("rhea_left", None) or {}).items():
         c = pw.compound(cid)
-        n, rhea_id = next(iter(ids.items()))
+        n, by = next(iter(ids.items()))  # by: (record, was it a pick between ties) for each step that gave the id
+        rhea_id = by[0][0]
         try:
             info = S.chebi_compound(f, n) if len(ids) == 1 else None  # two records that give two ids: neither
         except FetchError:
             info = None
-        if not may_take(pw, c, n, info, families):
+        if not may_take(pw, c, n, info, families, picked=all(p for _, p in by)):
             continue
+        steps = {r.id for r in pw.reactions if any(p.ref == cid for p in r.inputs + r.outputs)}
+        pw.notes[:] = [x for x in pw.notes if not (x.about in steps and x.text.endswith("so it may be the same one.")
+                                                   and x.text.split(" ")[0] in {rid for rid, _ in by})]
         c.chebi, wrote = "CHEBI:" + n, True
         c.evidence.append(Evidence(kind="db", db="Rhea", accession=c.chebi,
                                    note=f"ChEBI id from {rhea_id}: its one molecule left for this one"))

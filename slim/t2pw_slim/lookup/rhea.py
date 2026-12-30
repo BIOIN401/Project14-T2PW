@@ -194,7 +194,7 @@ def _compound_for(pw: Pathway, part: dict, families: dict, rid: str = "") -> Com
     return c
 
 
-def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: bool = False) -> None:
+def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: bool = False, picked: bool = False) -> None:
     """Write a chosen record onto the step. With ``sure`` (one fit, found through an enzyme id or EC number, no LLM
     tie-break) its molecules that are not common side molecules are added too, marked "from Rhea <id>"."""
     hit = best["hit"]
@@ -222,7 +222,7 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
             pw.note(r.id, "info", f'"{c.name}" was taken off: {hit["rhea_id"]}, the record of this enzyme, runs the step without it.')
     if not idle:  # job 300
         left_over(pw, hit["rhea_id"], own, [(ps, x, n) for s, ps, rec in sides
-                  for i, (x, n) in enumerate(zip(rec, _side_ids(rec))) if (s, i) not in seen])
+                  for i, (x, n) in enumerate(zip(rec, _side_ids(rec))) if (s, i) not in seen], picked)
     have = {CUR.family(c.name, c.chebi) for p in r.inputs + r.outputs if (c := pw.compound(p.ref))} - {None}
     stated = {_fold(n) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in [c.name] + c.synonyms}
     for side_name, parts, rec in sides:
@@ -374,7 +374,7 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
         if len(tied) > 1:
             pw.note(r.id, "info", f"{best['hit']['rhea_id']} was picked from {len(tied)} equal Rhea records; the others: "
                                   + ", ".join(t["hit"]["rhea_id"] for t in tied if t is not best)[:300])
-        apply(pw, r, best, families, best["query"], sure=len(tied) == 1 and not by_pair)
+        apply(pw, r, best, families, best["query"], sure=len(tied) == 1 and not by_pair, picked=len(tied) > 1)
     write_left(pw, f)
     not_reached(pw, "step(s), which say unknown", missed, err)
     pw.run["rhea_added"] = {k: v for k, v in (pw.run.get("rhea_added") or {}).items() if v}

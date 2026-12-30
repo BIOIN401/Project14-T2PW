@@ -254,11 +254,6 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]], isa: Optional[d
             continue
         _one_compound(pw, c, keep, by_id=True)
     for g, x in _general_forms(pw, families, isa or {}):
-        for fld in (*XREF, "pathbank"):  # the general entry's other ids: into an empty field, else a suggestion
-            if (v := getattr(g, fld)) and not getattr(x, fld):
-                setattr(x, fld, v)
-            elif v and v != getattr(x, fld):
-                x.suggestions.append(f"{fld.upper()}:{v}")
         ng = chebi_num(g.chebi)  # Rhea and later joins read the general's forms as the exact one's
         families.setdefault(chebi_num(x.chebi), set()).update({ng} | set(families.get(ng, ())))
         said = lambda c: any(e.kind == "paper" for e in c.evidence)  # noqa: E731
@@ -273,6 +268,11 @@ def _one_compound(pw: Pathway, a: Compound, b: Compound, by_id: bool = False) ->
     same = "the same ChEBI id" if chebi_num(b.chebi) == chebi_num(a.chebi) else f"ChEBI ids of one molecule ({b.chebi}, {a.chebi})"
     b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
     b.evidence += a.evidence
+    for fld in (*XREF, "pathbank") if by_id else ():  # the other ids move too: into an empty field, else a suggestion
+        if (v := getattr(a, fld)) and not getattr(b, fld):
+            setattr(b, fld, v)
+        elif v and v != getattr(b, fld):
+            b.suggestions.append(f"{fld.upper()}:{v}")
     b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
     b.side = b.side or a.side
     pw.compounds.remove(a)
