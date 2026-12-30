@@ -10,7 +10,7 @@ The draft came from another Claude session; its claims about the code were check
 | | Start (803166dc) | Now |
 |---|---|---|
 | `slim/t2pw_slim/**/*.py` lines | 24,616 | 24,616 |
-| `slim/tests/set/*.py` lines | 1,458 | 1,458 |
+| `slim/tests/set/*.py` lines | 1,458 | 1,641 |
 
 Neither the package nor the sum of the two may be higher at the end. No file over 400 lines, nothing packed onto long lines. Each job reports lines added and removed.
 Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: `checks/verify.py` (44) and `possible/extend.py` (148), both off by default. `run.py`, `config.py` and
@@ -21,7 +21,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | Job | What | Status |
 |---|---|---|
 | 281 | Scorecard with separate marks, so a wrong pathway cannot pass | A NO on M7, not merged. See below |
-| 281b | The same marks, no overall pass | coder started |
+| 281b | The same marks, no overall pass | MERGED d67edc25, reviewed. 754 unit tests pass |
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
 | 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | coder started |
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
@@ -29,7 +29,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | after 281 |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place: causes were counted in job 178, so only what that count left open. No neighbour-place rule | after 281 |
-| 289 | Remove the two unused parts, to pay for the new lines | after 281 |
+| 289 | Remove the two unused parts, to pay for the new lines | coder started |
 | last | Live check: 10 names never used, and the 7 rows whose title molecule no confirmed step makes | last |
 
 ## Held for Angad, not started
@@ -86,3 +86,10 @@ Counted by script from the saved files, using both title matches the code has to
 - The enzyme mark compares names only. On 32 saved runs 30 of 139 pairs count as right, and at least 34 of the 109 misses are the same enzyme under another name.
 
 For Angad: what should count as an overall pass? The reviewer proposes at least half of the known steps found, on top of the marks. Even then a full key with as many wrong steps added passes on 13 of 32.
+
+## Job 281b: merged 2026-12-29
+
+- Each mark prints on its own, beside today's score. Nothing says a pathway passes overall. **Never quote the marks without the score line**: a one-step pathway still gets nine times "pass", and only that line speaks against it.
+- Some wrong pathways still pass today's score and all nine marks: half the enzymes wrong 7 of 32, every enzyme on every step 7, first half of the steps missing 6, whole key plus as many wrong steps 5.
+- Lines: `tests/set` +185 -2, `tests/unit` +113, the package 0. The 183 are owed: the package has to shrink by as much (289 first).
+- Small and open: a run file with no organism stops the whole batch (`marks.py:47`, `:89`; none of 336 saved runs is like that); mark 3 says "wrong" where only the name differs (`marks.py:118`).
