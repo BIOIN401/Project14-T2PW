@@ -1,25 +1,38 @@
 # from src/t2pw/clean_model/fill/cache.py:1-77 at 7d6d9dce. The folder now comes from the SLIM_CACHE_DIR setting.
-"""On-disk JSON cache keyed by request (url + params). Negative results are cached; every entry stores its retrieval date."""
+"""On-disk JSON cache keyed by request (url + params). Every entry stores its retrieval date. A negative result is cached
+too, but only for NOT_FOUND_DAYS."""
 
 from __future__ import annotations
 
+import datetime as _dt
 import hashlib
 import json
 import os
 import re
 from typing import Any, Dict, Optional, Tuple
 
-from .http import Meanwhile, safe_params
+from .http import FetchError, Meanwhile, safe_params
 from .kegg_parse import BASE, batch, by_id
 
 DEFAULT_DIR: Optional[str] = None  # callers pass Settings.cache_dir / "http"
 INDEX = "kegg_entries.tsv"  # job 138: "op <tab> id <tab> cache key" for every id of every cached KEGG batch
 FIRST_URL = re.compile(rb'\{"url": "([^"]+)"')
+NOT_FOUND_DAYS = 7  # job 304: a stored "not found" is asked again after this; a database can answer 404 for a record it holds
 
 
 def request_key(kind: str, url: str, params: Optional[Dict[str, Any]]) -> str:
     raw = json.dumps([kind, url, sorted((params or {}).items())], sort_keys=True, default=str)
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+
+def expired(entry: Dict[str, Any], today: str) -> bool:
+    """A "not found" old enough to be asked again. An answer never is."""
+    if entry["value"] is not None:
+        return False
+    try:
+        return (_dt.date.fromisoformat(today) - _dt.date.fromisoformat(entry["retrieved"])).days >= NOT_FOUND_DAYS
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 class Cache:
@@ -46,6 +59,12 @@ class Cache:
             except (OSError, ValueError):
                 return None
         return None
+
+    def reread(self, key: str) -> Optional[Dict[str, Any]]:
+        """The entry as the file has it now: another process may have replaced it."""
+        if self.folder:
+            self._mem.pop(key, None)
+        return self.get(key)
 
     def drop(self, key: str) -> None:
         """Forget one entry (a response that turned out not to be the answer must not stay cached)."""
@@ -133,24 +152,35 @@ class CachedFetcher:
         self.requests = 0
         self.hits = 0
         self.dates: list = []  # retrieval date of every response served since the caller last cleared it
+        self._kept: set = set()  # old "not found" answers whose second request failed: not asked twice in one run
 
     def _go(self, kind: str, url: str, params: Optional[Dict[str, Any]], headers: Optional[Dict[str, str]] = None) -> Any:
         key = request_key(kind, url, params)
-        hit = self.cache.get(key)
+        hit, old = self.cache.get(key), None
+        if hit is not None and key not in self._kept and expired(hit, self.today):
+            hit = self.cache.reread(key)
+            if hit is not None and expired(hit, self.today):
+                hit, old = None, hit
         if hit is not None:
             self.hits += 1
             self.dates.append(hit.get("retrieved") or self.today)  # the entry's own date, not today's
             return hit["value"]
-        if kind == "text" and not params and (asked := batch(url)) and (value := self._from_parts(url, *asked)) is not None:
+        if old is None and kind == "text" and not params and (asked := batch(url)) and (value := self._from_parts(url, *asked)) is not None:
             return value
         self.requests += 1
-        self.inner.meanwhile = lambda: self.cache.get(key)
+        self.inner.meanwhile = lambda: e if (e := self.cache.reread(key)) and not expired(e, self.today) else None
         try:  # headers (a key) are neither part of the cache key nor stored; only a call that has some passes them on
             value = getattr(self.inner, "get_" + kind)(url, params, **({"headers": headers} if headers else {}))
         except Meanwhile as m:  # another process fetched it while this one waited
             self.requests, self.hits = self.requests - 1, self.hits + 1
             self.dates.append(m.hit.get("retrieved") or self.today)
             return m.hit["value"]
+        except FetchError:
+            if old is None:
+                raise
+            self._kept.add(key)  # the old answer stays, on disk too
+            self.dates.append(old["retrieved"])
+            return old["value"]
         finally:
             self.inner.meanwhile = None
         self.cache.put(key, url, params, value, self.today)
