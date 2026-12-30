@@ -26,7 +26,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | coder started |
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
-| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | running, 9 rows, cap $0.15 |
+| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
 | 289 | Remove the two unused parts, to pay for the new lines | MERGED 46d62ff4, reviewed. 752 unit tests pass |
@@ -110,3 +110,16 @@ For Angad: what should count as an overall pass? The reviewer proposes at least 
 - So it is not merged: 1 repeat gone, on the row it was built from. Code 3ddf4c54 on `slim/fetch-j285`, on this machine only.
 - What would pay: 24 of the 29 repeats left apart write one molecule as two compounds, or lack a molecule. Joining those needs Angad's word on the open question of job 200: do a general form and its exact form (UDP-glucose and UDP-alpha-D-glucose) count as one molecule?
 - Names with a radioactive label stand in 0 confirmed steps of the 261 rows, only in dashed ones. Nothing to build.
+
+## Job 286: six papers against three, a no, 2026-12-29
+
+All 9 rows of the plant batch that kept 3 papers, run again with 6 allowed on the same code (`C:/t/plant50/n6`, marks written first in `C:/t/slimfetch/j286/JOB.md`). Cost $0.042.
+
+| Mark | Result |
+|---|---|
+| M1 rows that keep more than 3 papers, at least 5 | 6 of 9, pass |
+| M2 confirmed steps that only a new paper brings, at least 5 | **2, a no** (h_218, h_251) |
+| M3 right or wrong | not asked, because M2 failed |
+
+- 10 papers came in over 6 rows and 31 steps name one of them, but nearly all of those are faded or were there already.
+- Seen beside the marks: confirmed steps went up in 3 rows (h_218 7 to 8, h_222 4 to 5, h_213 7 to 10) and down in none. Four of these five do not hang on a new paper alone, so chance cannot be told from gain (job 243). They were not judged.
