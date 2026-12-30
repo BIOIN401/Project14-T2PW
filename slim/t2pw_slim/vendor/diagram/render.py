@@ -654,7 +654,7 @@ def _tbasis(t):
     return "not_stated" if "not_stated" in b else "pathway" if "pathway" in b else ""
 
 
-REC_W = 190  # px of the "recorded in" badge: it names every place or, when they do not all fit, none, so no place looks chosen
+REC_W = 190  # px of a "recorded in" badge line: every place is named, over as many lines as it takes, so no place looks chosen
 
 
 def recorded_note(j):
@@ -663,8 +663,14 @@ def recorded_note(j):
     if not rows:
         return
     every = sorted(rows.values(), key=lambda x: x[1] != "UniProt")
-    said = "recorded in: " + ", ".join(n for n, _ in every)
-    j.pbnote = said if tw(said, True) <= REC_W else f"recorded in {len(every)} places"
+    lines = ["recorded in: " + every[0][0]]  # every name is written; a line that would pass REC_W breaks, one badge per line
+    for n, _ in every[1:]:
+        if tw(lines[-1] + ", " + n, True) <= REC_W:
+            lines[-1] += ", " + n
+        else:
+            lines[-1] += ","
+            lines.append(n)
+    j.pbnote = "\n".join(lines)
     by = [(src, [n for n, s in every if s == src]) for src in ("UniProt", "GO")]
     j.tip += " | recorded in, none chosen: " + "; ".join(f"{', '.join(ns)} ({src})" for src, ns in by if ns)
 
@@ -2704,7 +2710,7 @@ def caption_boxes(nodes):
             continue
         cdx, cdy = getattr(n, "capo", (0, 0))  # OQ-76: where place_captions moved the stack
         py = n.y + n.h / 2 + 1 + cdy
-        for bt in (n.merge_note, n.note, getattr(n, "pbnote", "")):
+        for bt in (n.merge_note, n.note, *getattr(n, "pbnote", "").split("\n")):
             if bt:
                 out.append((n.x - n.w / 2 + cdx, py, n.x - n.w / 2 + cdx + tw(bt, True) + 10, py + 14))
                 py += 15
@@ -2738,7 +2744,7 @@ def place_captions(nodes, edges, W):
              for e in edges if e.pts and len(e.pts) > 1 for a, b in zip(e.pts[:-1], e.pts[1:])]
     placed = []
     for n in nodes:
-        texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), getattr(n, "pbnote", "")) if t]
+        texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), *getattr(n, "pbnote", "").split("\n")) if t]
         cross = getattr(n, "cross", "")  # the spine crossing caption ("a -> b") belongs to the stack and moves with it
         if getattr(n, "kind", "") != "junction" or not (texts or cross):
             continue
@@ -2765,7 +2771,7 @@ def place_captions(nodes, edges, W):
         if covered(0, 0) > 0:  # the usual spot is clear of everything: nothing moves
             best = (covered(0, 0), 0, 0)
             for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)) + ((-60, 60, -90, 90) if getattr(n, "recorded", ()) else ()):
-                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
+                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)) + ((48, 64, 80, 96, 112, 128, 144, 160) if getattr(n, "recorded", ()) else ()):
                     sc = covered(dx, dy) + 0.01 * (abs(dx) + abs(dy))
                     if sc < best[0]:
                         best = (sc, dx, dy)
@@ -3487,7 +3493,7 @@ def node_svg(n, style, m=None):
         if getattr(n, "nocomp", False):  # OQ-60: honest gap: no database reaction completed this step
             s += (f'<g class="nocomp"><circle cx="{x + w / 2:.1f}" cy="{y - h / 2:.1f}" r="5"/>'
                   f'<path d="M{x + w / 2 - 3:.1f},{y - h / 2:.1f} L{x + w / 2 + 3:.1f},{y - h / 2:.1f}"/></g>')
-        for bt, bc in ((n.merge_note, " merged"), (n.note, ""), (pbn, " pbnote")):
+        for bt, bc in ((n.merge_note, " merged"), (n.note, ""), *((t, " pbnote") for t in pbn.split("\n"))):
             if bt:
                 s += f'<g class="badge{bc}"><rect x="{x - w / 2 + cdx:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
                      f'<text x="{x - w / 2 + cdx + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'

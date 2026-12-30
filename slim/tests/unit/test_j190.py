@@ -45,14 +45,16 @@ def test_the_description_and_the_drawing_name_the_same_steps():
     assert "Place not known: R1." in describe(pw)
 
 
-def test_recorded_note_names_every_place_or_none_and_the_hover_text_names_all():
+def test_recorded_note_names_every_place_over_lines_and_the_hover_text_names_all():
     j = R.Node("j", "junction", "R1")
     j.tip, j.pbnote, j.recorded = "a -> b", "place: not stated", NAMES[1:] + [["cytosol", "GO"]]
     R.recorded_note(j)
     assert j.pbnote == "recorded in: Cytosol, perikaryon" and "none chosen: Cytosol (UniProt); perikaryon (GO)" in j.tip
     j.recorded += [[f"x{i}", "GO"] for i in range(12)]
     R.recorded_note(j)
-    assert j.pbnote == "recorded in 14 places" and "x11 (GO)" in j.tip
+    lines = j.pbnote.split("\n")
+    assert len(lines) > 1 and all(R.tw(s, True) <= R.REC_W for s in lines) and "x11" in j.pbnote and "x11 (GO)" in j.tip
+    assert j.pbnote.replace(",\n", ", ").count(", ") == 13
     j.pbnote, j.recorded = "place: not stated", []
     R.recorded_note(j)
     assert j.pbnote == "place: not stated"
