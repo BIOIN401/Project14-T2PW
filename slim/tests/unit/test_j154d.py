@@ -16,3 +16,9 @@ def test_outage_is_said_once():
     say_down(pw, f)
     say_down(pw, SimpleNamespace())
     assert len([n for n in pw.notes if "UniProt could not be reached" in str(n)]) == 1
+
+
+def test_gene_label_keeps_uniprot_prefix():
+    from t2pw_slim.lookup.kegg_look import gene_label
+    assert gene_label("hsa", "10720") == "hsa:10720"
+    assert gene_label("hsa", "UniProt:Q9Y2Q3") == "UniProt:Q9Y2Q3"
