@@ -1,4 +1,5 @@
 """Job 276: the glance knows the title's molecule by the synonyms the file holds and by a form with a leading stereo mark."""
+from t2pw_slim.llm.second_look import gaps
 from t2pw_slim.model import Compound, Participant, Pathway, Reaction
 from t2pw_slim.out.describe import describe
 from t2pw_slim.out.title import title_matches
@@ -30,7 +31,8 @@ def test_exact_name_wins_two_say_nothing_and_no_part_of_a_word():
     pw = _pw("Zed biosynthesis", {"ZD": ["Zed"], "R-S-Zed": [], "Zedol": ["Zed phosphate"]}, [])
     assert title_matches(pw) == (["ZD"], ["ZD"])
     two = _pw("Zed biosynthesis", {"Aye": [], "R-Zed": [], "S-Zed": []}, [("Aye", "R-Zed")])
-    assert "no molecule in the file has the name of its product" in _glance(two)
+    assert _glance(two).endswith("joined.")  # two are not told apart: none is named, and neither is called missing
+    assert title_matches(two) == ([], ["R-Zed", "S-Zed"])
     assert title_matches(_pw("Zed biosynthesis", {"Zed": [], "Q": ["zed"]}, []))[0] == ["Zed"]
 
 
@@ -38,13 +40,19 @@ def test_two_products_and_one_that_is_not_made():
     pw = _pw("Zed and Wye biosynthesis", {"Aye": [], "Zed": [], "W": ["Wye"]}, [("Aye", "Zed"), ("Zed", "W")])
     assert "confirmed steps make Zed and W, named in its title." in _glance(pw)
     pw = _pw("Zed biosynthesis", {"Aye": [], "ZD": ["Zed"]}, [("ZD", "Aye")])
-    assert "no molecule in the file has the name of its product" in _glance(pw)  # nothing makes it: the sentence stays
+    assert "no confirmed step makes ZD." in _glance(pw)  # nothing makes it
 
 
 def test_the_route_is_told_as_before():
     chain = [f"the very long name of molecule number {i} in the line" for i in range(30)]
     steps = list(zip(chain, chain[1:]))
     mols = {n: [] for n in chain}
-    old = describe(_pw("Zed biosynthesis", mols, steps))
-    new = describe(_pw("Zed biosynthesis", {**mols, chain[-1]: ["Zed"]}, steps))
+    mols = {**mols, chain[-1]: ["Zed"]}
+    old = describe(_pw("Zed pathway", mols, steps))  # no clause: not a synthesis title
+    new = describe(_pw("Zed biosynthesis", mols, steps))
     assert old.split("## Follow it")[1] == new.split("## Follow it")[1] and "named in its title." in new
+
+
+def test_the_gap_rules_read_the_same_molecules_as_the_page():
+    pw = _pw("Zed biosynthesis", {"Aye": [], "ZD": ["Zed"]}, [("Aye", "ZD")])
+    assert gaps(pw)[1] == []  # job 283: found by its synonym, so the product is no loose end
