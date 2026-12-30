@@ -78,3 +78,14 @@ def test_a_join_by_id_carries_the_other_ids():
     assert remerge_same_ids(pw, {}) == 1
     kept = pw.compounds[0]
     assert (kept.kegg, kept.cas) == ("C01137", "1-2-3") and len(kept.suggestions) == 1
+
+
+def test_the_lookup_join_leaves_a_kegg_id_to_family_kegg():
+    def two():  # bisulfite's KEGG id is not sulfite's
+        return Pathway(name="p", organism="o", compounds=[Compound(id="c1", name="sulfite", chebi="CHEBI:2"),
+                                                          Compound(id="c2", name="HSO3-", chebi="CHEBI:1", kegg="C11481")])
+    pw = two()
+    assert remerge_same_ids(pw, {"1": {"2"}}, {}) == 1  # "is a" links given: the lookup stage
+    assert pw.compounds[0].kegg is None and "KEGG:C11481" in pw.compounds[0].suggestions
+    pw = two()
+    assert remerge_same_ids(pw, {"1": {"2"}}) == 1 and pw.compounds[0].kegg == "C11481"  # the late join carries it

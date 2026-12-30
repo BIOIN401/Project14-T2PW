@@ -252,6 +252,8 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]], isa: Optional[d
                 or (keep.inchikey and c.inchikey and keep.inchikey[:25] != c.inchikey[:25])):  # D- vs L-, allo
             by.setdefault(n, c)
             continue
+        if isa is not None and c.kegg and not keep.kegg:  # lookup stage: chebi_pick.family_kegg sets it next, or refuses (HSO3-)
+            c.suggestions, c.kegg = c.suggestions + [f"KEGG:{c.kegg}"], None
         _one_compound(pw, c, keep, by_id=True)
     for g, x in _general_forms(pw, families, isa or {}):
         ng = chebi_num(g.chebi)  # Rhea and later joins read the general's forms as the exact one's
