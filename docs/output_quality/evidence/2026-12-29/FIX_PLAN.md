@@ -45,6 +45,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 303 | P3: BRENDA. Not downloaded: its licence is Angad's to accept. After 301, list what we would use it for | after 301 |
 | 304 | A "not found" from a database is kept for good, also when it was wrong. ChEBI has GABA (59888), our cache says it does not. Count first, build at 20 false answers or 5% | MERGED, reviewed. 56 of 56 ChEBI "not found" answers asked again were wrong; ChEBI says it for everything in short spells. Asked again after 1 day now, and a dead host is tried once. Cached replay of 6 rows: 1 right step gained, 0 wrong, 2 steps of one row not judged. 789 unit tests pass. +38 -7 package lines. Cached replays count more misses now |
 | 305 | The PlantCyc reader drops reversible reactions (`<-->`): 484 of 3266, and 49 of 804 pathways lose all of theirs. The run then says there is no such pathway | DROPPED, mark not met. With the Rhea stage in: 3 right new steps (one weak), 5 repeats against a mark of 0, 0 lost. Fault logged as A218, open |
+| 307 | What keeps whole pathways from being good: a ranking by counts | DONE, last section |
 | 306 | Follow-up of 304: once ChEBI answers for the charged form of a molecule (59888), the molecule takes that id and loses its HMDB, PubChem, CAS and DrugBank ids in 4 rows, because only that one entry is read for them. KEGG stays | CLOSED, logged as A220: it changes 4 of 267 rows, too few for a job |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
@@ -274,3 +275,39 @@ No excessive code, no hyper focus on one thing, watch the bigger picture. So:
 - With each merge, report the package line count.
 - Before a new job, say how many saved pathways it would change. A handful: log it in `ERRORS.md` and move on.
 - Judge a change by whether whole pathways get better.
+
+## What keeps whole pathways from being good, ranked 2026-12-30 (job 307, counts only)
+
+Script `C:/t/slimfetch/j307/count.py`, results `counts.json` beside it. It reads the 267 saved rows with today's joins replayed (the output of job 300), through the package's own title match, pieces and loose ends.
+248 different pathways, 10 of them with no step at all. 185 have a title that says synthesis. No step was judged right or wrong, and no reason for a missing step was looked for.
+Older rows were run on older code, so a fault here may be rarer in a new run.
+
+| Rank | Fault | Of 248 pathways | Of the 50 plant rows | Can we work on it |
+|---|---|---|---|---|
+| 1 | Holds at least one faded step | 217. In 150 at least as many faded as confirmed | 36, 23 | in part. The gene part is stopped (154) |
+| 2 | The chain waits on a faded step | 153 | 15 | no, loose ends are stopped (152, 185) |
+| 3 | A confirmed step with no place | 153. In 61 it is half or more of them | 20, 12 | no. 178, 210, 211 and 245 tried, no rule met its mark, no place is guessed |
+| 4 | No confirmed step makes the molecule of the title | 95 of the 185 | 31 | the search for it is held. Saying it plainly is job 284 |
+| 5 | No paper | 79 | 23 | no, held |
+| 6 | Confirmed steps in two pieces or more | 64 | 7 | no, stopped (185) |
+| 7 | No confirmed step at all | 36 | 13 | no, the thin rows are stopped |
+| 8 | A confirmed step stands twice | 23, 32 steps | 0 | small now. 290, 291 and 300 did the bulk |
+
+Only 10 of the 248 have none of faults 2, 3, 4, 6 and 8.
+
+**Inside rank 1.** 664 faded steps, in 136 pathways, are paper steps that no database confirmed. For 420 of them, in 110 pathways, a main molecule has no ChEBI and no KEGG id, so no record could be matched.
+390 such names. Some are no single molecule at all ("amino acids") and can never match. Others are plain molecules in a paper's spelling. How many are which is not known.
+
+**Inside rank 4.** The page's first line on those 95: 34 have no confirmed step at all, 18 say that no confirmed step makes it, 20 say that no molecule has the name, and 23 say nothing of it.
+The gap search looks up the ChEBI names of the title and the page does not. With those names 14 more titles find their molecule (tetradecanoate for tetradecanoic acid); in 5 of the 14 a confirmed step does make it, so it stands among the 95 only by its name.
+
+### The three jobs
+
+| Job | What | Pathways it touches |
+|---|---|---|
+| 284 | The page's first line and `summary.json` say whether a confirmed step makes the title molecule: yes, no, or cannot tell. The page gets the ChEBI names the gap search already holds | 95 at most, 23 of them silent today and 14 matched by name |
+| 287 | The page says for each step what backs it: a database record, a paper, or inferred | every pathway with a step |
+| 308 | Count first: molecules with no id whose name one general spelling rule would find in ChEBI, and how many faded paper steps a record would then confirm. Built only at 20 right steps in 10 pathways or more, with at most 1 wrong | 110 at most |
+
+284 and 287 change what a reader is told and add no step. 308 is the only one of the three that can add confirmed steps.
+Not taken up: 293 (13 steps in 6 replies), 302 (at most 23 pathways) and 303 (needs the BRENDA licence). They stay logged.
