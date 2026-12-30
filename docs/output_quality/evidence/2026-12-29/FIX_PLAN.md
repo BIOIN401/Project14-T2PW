@@ -31,7 +31,10 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
 | 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | DONE, both marks met. See below |
-| 295 | Checked base first, smallest form: show the search which first steps have no database record, and let it back them | started |
+| 295 | Checked base first, smallest form: show the search which first steps have no database record, and let it back them | first build sent back by review, a smaller one in work. Live test after that |
+| 296 | A and B of the design review: do rejected records count as proof; how many paper steps rest on Rhea alone. Count only | started, before 295 is judged |
+| 297 | C: exact ids dropped on the way in. Count only | started |
+| 298 | D: a note in the SBML when a direction is not known | started |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -236,3 +239,17 @@ The rule: a general entry folds into its exact form when ChEBI links them by "is
 - Of 179 first steps that rest on a paper, 21 hold at the end. So "only a paper says this" already tells nearly all that the early lookups would tell.
 - The search is shown such a step as "stated", and its rule 5 says not to repeat a listed step unless it is "possible". So it is told to leave alone the steps that need a record.
 - 295 therefore changes what the search is shown and that rule. Moving the lookups comes only if this is not enough. It is judged by a live test on ten rows, two runs each way, marks in the brief.
+
+## From the design review, 2026-12-30 (read at 3a97dbce)
+
+General rules only. Count first, build only if the mark is met. The package may not grow over the round: it stands 22 lines over with the test tools counted (26,096 against 26,074).
+
+| Part | Fault | Mark | Fix if met |
+|---|---|---|---|
+| A (296) | A database record that was turned down still keeps a step confirmed. `scope.dash_unconfirmed` reads the verdict from the words of a note, and not every place writes those words | 5 or more confirmed steps with no Rhea match that rest only on such records | One accepted or rejected field on `Evidence`, set where a record is judged, read by scope, `quote_org.kegg_lines`, SBML and drawing. `_no_gene` and its patterns go. Decide what an old file without the field means |
+| B (296) | Count only: confirmed paper steps whose only support is a Rhea match, as a share of confirmed steps | none | The number goes to Angad for a ruling |
+| C (297) | Rhea, Reactome and KEGG give the exact molecule, but `llm/schema.py` `Part` holds only a name | 20 molecules with no id that a cited record names, or 10 repeated steps | An optional id on `Part`, used first when merging. The repair code it replaces goes |
+| D (298) | An unknown direction is written in SBML as one way | small build | A note on the reaction |
+
+**For every fix from now on the reviewer also asks: where else in the code is the same thing decided?**
+Left out: why a gene is missing, the other jobs a filter stopped, and the four held parts.
