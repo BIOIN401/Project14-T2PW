@@ -30,8 +30,8 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | started |
 | 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
-| 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | started |
-| 295 | If 294 says yes: run the checks we have before the search, not after it | not started, design below |
+| 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | DONE, both marks met. See below |
+| 295 | If 294 says yes: run the checks we have before the search, not after it | next, after 283 and 291: both change what the search is shown. Design below |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -184,7 +184,22 @@ The code agrees on the order: `run.py` runs the second look, the gap search and 
 
 1. **294 counts first.** A new order is worth a test only if at least 15 in 100 confirmed first steps do not hold later, and at least 10 in 100 added steps or search calls hang on one.
 2. **295 moves checks, it writes none.** After the backbone and before the second look: the lookups, one entry per molecule (job 291), the organism check, and Rhea where it can run that early. `look_up_added` already looks up only what came later.
-3. A first step that fails is dashed with its reason and not shown to the search as settled. It is not deleted: real steps often fail.
+3. A first step with no database record is SHOWN to the search as not confirmed. Its status is not changed yet, and it is not deleted.
+   Reason, in the code (`scope.dash_unconfirmed`): dash it before the search and a database step that is linked only through it falls too. The final rule dashes it at the end, as today.
 4. The final checks still run at the end over everything.
 5. Prompts change, so the cache cannot settle it. A small live test under $0.15, read step by step: right steps gained and lost, wrong steps gone. No clear gain means dropped.
 6. The package may not grow.
+
+### What 294 found (44 finished plant rows, replayed from the cache; labels AI-made, not reviewed)
+
+| Mark | Count | Asked for |
+|---|---|---|
+| C1 confirmed first steps that do not hold | 159 of 341, 47 in 100 | 15 |
+| C2 added steps that hang on one | 31 of 101, 31 in 100 | 10 |
+| C2 search loop calls spent on one | 60 of 380, 16 in 100 | 10 |
+
+- **It is almost all one thing:** 154 of the 159 are steps that a paper states and no database confirms. All of them are faded at the end, but the search was shown them as settled. None of the 162 steps from a database alone was faded.
+- Steps that were joined wrongly or turned round are rare: 0 gone, 0 turned, 4 joined into another step.
+- A faded step may be right. This count shows what the search leaned on. It does not show that a new order finds more.
+- 10 of the 13 gap targets are molecules that stand only in such steps. 74 of 398 first molecules have no database id.
+- 15 of the 31 hanging steps have the same main molecules as the failed step, so they may be the search confirming it, which is good. Without them it is 16 in 100.
