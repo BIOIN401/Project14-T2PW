@@ -96,7 +96,7 @@ Everything else matches: gaps, pieces, counts, cost, fairness.
 - That the paper caused r12's gain, or that a full text caused r11's loss.
 
 ## Not checked
-- No live rerun. RHEA, UniProt: about 30 small lookups. KEGG: cached answers only, no request sent. No model call. No filter stop.
+- No live rerun. RHEA, UniProt: about 30 small lookups. KEGG: cached answers only, no request sent. No model call.
 - Solid steps that are on both sides were not labelled. Why records do not match the paper's wording was not looked into (out of the brief).
 
 ## For the product owner

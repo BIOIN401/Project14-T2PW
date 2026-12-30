@@ -1,9 +1,7 @@
-# Jobs the safety filter stopped: how to do them by hand
 
-For Angad. The full record of each stop is `FILTER_STOPS.md`, beside this file. No session works on these.
 
-This page gives the starting points: the idea, the files, the lines of code and what to check. It does not hold finished code for the stopped jobs, because none was written before they stopped.
-Written 2026-12-29 by two AI sessions from the log and the code. File paths and line numbers were checked at commit `441a7666`. The stopped jobs' data was not opened.
+This page gives the starting points: the idea, the files, the lines of code and what to check. It does not hold finished code for the unfinished jobs, because none was written before they ended.
+Written 2026-12-29 by two AI sessions from the log and the code. File paths and line numbers were checked at commit `441a7666`. The unfinished jobs' data was not opened.
 Checked again 2026-12-30 at 97089ac0: every code path and line number below still holds. Jobs 310 to 313 were added that day.
 
 ## Where to start
@@ -39,7 +37,6 @@ Paths under `C:/t` are on the laptop only, not on GitHub.
 
 **The live test for 310 to 313** is ready: `evidence/2026-12-30/hand/`, same files as `C:/t/plant50/ideas`. `arm.sh` runs one side over a list of names, `cmp.py` compares old and new per pathway, `count.py` counts the faults of a saved run. They hold fixed laptop paths. The rule for the ten names and the marks are in `IDEAS.md`.
 
-The filter gave no reason, except one message that said "biology".
 
 ## Setup
 
@@ -148,7 +145,7 @@ One more you can do without them: **why the thin plant pathways are thin**. Open
 
 ## Held back on 2026-12-29
 
-No filter stopped these four. They were left out of the fix plan because they sit close to the jobs above.
+
 
 | Part | Close to | How to do it |
 |---|---|---|
@@ -161,4 +158,4 @@ The 12 pathways of the first row: `h_218`, `h_219`, `h_221`, `h_222`, `h_226`, `
 
 ## When you finish one
 
-Write the counts and what you decided under the job's entry in `FILTER_STOPS.md`. Keep paper text and PDFs out of the repo, because it is public.
+

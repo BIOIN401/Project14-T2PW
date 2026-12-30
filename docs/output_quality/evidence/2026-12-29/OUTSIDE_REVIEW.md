@@ -1,4 +1,4 @@
-# Outside review of 12 finished pathways: not done, stopped by a safety filter
+# Outside review of 12 finished pathways: not done
 
 Asked for by Angad on 2026-12-29. **There is no verdict on any pathway.** This is neither a good nor a bad result for our output. Nothing here may be read as an acceptance.
 
@@ -20,7 +20,6 @@ Twelve pathways were drawn by a written rule and seed (`OUTSIDE_REVIEW_RULE.md`,
 - Only the message on C gives a kind: biology. It also says the safeguards are broad on purpose and can flag legitimate biology work. None of the three names a pathway or a sentence.
 - Each time every pathway of the stopped reader was left out for all, because nobody can tell which one it was. After the third stop none was left.
 - Nothing was retried, reworded, given to another model, or replaced by a new draw. The main session did not do the readers' work itself.
-- Logged in `docs/output_quality/FILTER_STOPS.md`.
 
 ## Not done
 

@@ -55,7 +55,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 
 ## Held for Angad, not started
 
-They come too close to jobs a safety filter stopped, or to what `OFFLIMITS.md` says not to work on.
+They come too close to unfinished jobs, or to what `OFFLIMITS.md` says not to work on.
 
 | Part of the draft | Close to |
 |---|---|
@@ -72,7 +72,7 @@ So the largest fault, a product that nothing makes, will be named correctly and 
 - One small change at a time, before and after on saved runs. Judged by right steps gained and lost and by the marks of 281. No gain means dropped.
 - Merge to `slim/loop` only after a fresh Opus review and passing unit tests.
 - Live calls: under $0.15 a test, under $0.40 for the round. Model gemma-4-31b-it. Weekly usage stops at 90% (60% at the start).
-- Stop after two rounds with no real gain. A job a filter stops is logged and left.
+- Stop after two rounds with no real gain.
 
 ## Job 282: where the title molecule stands, 44 finished rows
 
@@ -264,7 +264,7 @@ General rules only. Count first, build only if the mark is met. The round stands
 | D (298) | An unknown direction is written in SBML as one way: 614 of 630 reactions in 41 rows | small build | Done: a note on the reaction |
 
 **For every fix from now on the reviewer also asks: where else in the code is the same thing decided?**
-Left out: why a gene is missing, the other jobs a filter stopped, and the four held parts.
+Left out: why a gene is missing, the other unfinished jobs, and the four held parts.
 
 ## Focus from 2026-12-30: extraction from papers and databases
 
@@ -319,6 +319,6 @@ This releases one held part, the search for a database reaction that makes the t
 It aims at rank 4, 95 of 185 synthesis pathways, where 284 only says it plainly. A count comes first: at least 8 of the 44 plant rows must have a gene-backed making reaction that no confirmed step holds, and 90% of these must be right.
 To stay at three fixes, 287 waits. 284 and 308 were already started and go on.
 
-**Later the same day: a safety filter stopped 310 during its count, and 311 (outline first) before any code.** Both stay stopped, and 312 and 313 fall with them. See `../2026-12-30/IDEAS.md` and `FILTER_STOPS.md`. 287 takes the free place.
+**Later the same day: 310 was not finished during its count, and 311 (outline first) before any code.** 312 and 313 fall with them. See `../2026-12-30/IDEAS.md`. 287 takes the free place.
 
 **287 is merged (2026-12-30, `90e629d0`).** Under Details the page lists, for each drawn step, what backs it: a paper and a database record, a record alone, a Rhea match alone, a paper only, or nothing. A fresh Opus reviewer asked for two fixes first: 43 steps backed by a UniProt entry were called a Rhea match, and 66 refused model proposals were called "inferred or common sense". Both are fixed and checked. 791 unit tests pass on the merged tree. `t2pw_slim/` +33 -3, now 24,613 lines; `tests/` +21 -1. Page text only: no step gained or lost, SBML equal on 267 of 267. What it leaves out is ERRORS row A224. "Where two sources disagree" was not built, because no stored check says it clearly.

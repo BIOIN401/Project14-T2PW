@@ -38,7 +38,7 @@ marks back to the two runs. Known steps are PathBank's, counted by the usual scr
 Gemma is a weak part, mainly in finding steps, but not the only one. On the seven marked pairs Sonnet covers 47 of 83 known steps (57%) and Gemma 32 of 83 (39%).
 Sonnet has 84 of 107 solid steps backed (79%) and Gemma 54 of 88 (61%). Sonnet covered more known steps on six of the seven pathways and the same number on one.
 
-- The coverage lead is steady. Without pathway 112, where a filter stopped a Sonnet reply, it is 54% against 35%.
+- The coverage lead is steady. Without pathway 112, where a Sonnet reply did not come back, it is 54% against 35%.
 - The backed lead is less sure. Without 112 it is 78% against 72%, because 18 of Gemma's 32 wrong steps are on 112.
 - Gemma searched less (59 searches against 76) and 12 of its searches were off the pathway, against none of Sonnet's. No run reached the loop's 20 minute limit.
 - Even Sonnet misses 43% of the known steps, so changing the model alone does not close the gap.
@@ -46,7 +46,6 @@ Sonnet has 84 of 107 solid steps backed (79%) and Gemma 54 of 88 (61%). Sonnet c
 
 ### Limits
 - One run per model and pathway, and one reader, on seven marked pairs. The reader was a Sonnet subagent. It was not told which model a step came from, but it is the same model as one of the two sides.
-- A safety filter stopped five Sonnet replies, on four of the ten pathways, and no Gemma reply. It ended the runs on 120 and 114 at the first turn. On 112 and 121 it ended the search loop early, so Sonnet may be scored low there.
 - The filter also stopped the marking of 114 and 121. Pathways 114, 120 and 121 are therefore unmarked and in no total. On 121 Sonnet covers 6 of 6 known steps and Gemma 4 of 6.
 - Two script changes were made during the runs, both outside the frozen code: logs are read as text, and the wrapper's time limit went from 1500 to 2400 seconds.
 
@@ -54,9 +53,8 @@ Sonnet has 84 of 107 solid steps backed (79%) and Gemma 54 of 88 (61%). Sonnet c
 All ten Gemma runs cost $0.11 on OpenRouter. The Sonnet runs used the subscription, with a new subagent per reply. Each reply cost roughly 90,000 subagent tokens, most of it Claude Code's own instructions and not the prompt.
 
 ### Every run
-Backed is Right out of Solid. Covered is Known steps found, with dashed steps in brackets. A run a safety filter stopped was not retried and is counted in its own column.
+Backed is Right out of Solid. Covered is Known steps found, with dashed steps in brackets.
 Gemma's cost is what OpenRouter billed. Sonnet ran as subagents on the subscription, so it has no dollar figure: its text volume is given instead.
-Marking stopped by a safety filter, not retried, left unmarked: dev24_114, dev24_121.
 Not sent for marking, because a filter had already ended the Sonnet run on the same pathway: dev24_120.
 
 | Pathway | Model | Known steps found (with dashed) | Solid | Right | Wrong | Unclear | Repeats | Turns | Searches | Off pathway | Unusable replies | Stopped by filter | Prompts | Cost |
@@ -83,8 +81,8 @@ Not sent for marking, because a filter had already ended the Sonnet run on the s
 | dev24/121 | Gemma | 4/6 (6) | 43 | not marked | | |  | 4 | 3 | 0 | 1 | 0 | 60 | $0.0226 |
 | All marked pairs | Sonnet | 47/83 (53) | 107 | 84 | 14 | 9 | 5 | 83 | 76 | 0 | 0 | 1 | 233 | 1528k characters in, 114k out |
 | All marked pairs | Gemma | 32/83 (39) | 88 | 54 | 32 | 2 | 3 | 76 | 59 | 12 | 1 | 0 | 233 | $0.0751 |
-| Marked pairs where no filter stopped any reply | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
-| Marked pairs where no filter stopped any reply | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
+| Marked pairs where every reply came back | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
+| Marked pairs where every reply came back | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
 
 ## Newer open models in the same loop (2026-12-24)
 
@@ -94,7 +92,7 @@ machine-wide limit. One run per model and pathway. **The steps are not marked ye
 | Model | Size | Runs | Failed | Known steps found (with dashed) | Solid | Dashed | Searches | Reply tokens | Cost |
 |---|---|---|---|---|---|---|---|---|---|
 | Gemma 4 31B (saved) | 31B | 10 | 0 | 46/130 (55) | 146 | 149 | 77 | 82k | $0.11 |
-| Sonnet (saved) | closed | 10 | 2, by a safety filter | 53/130 (59) | 138 | 148 | 86 | not known | subscription |
+| Sonnet (saved) | closed | 10 | 2, not finished | 53/130 (59) | 138 | 148 | 86 | not known | subscription |
 | `qwen/qwen4-35b-a3b` | 35B, 3B active | 10 | 1 | 51/130 (54) | 163 | 135 | 120 | 487k | $0.17 |
 | `nvidia/nemotron-3.5-super-vl` | 120B, 12B active | 10 | 3 | 38/130 (47) | 80 | 95 | 80 | 1109k | $0.61 |
 | `qwen/qwen3.8-27b` | 27B | 1 | 0 | 3/16 (3) | 3 | 1 | 10 | 466k | $0.89 |

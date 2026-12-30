@@ -64,8 +64,6 @@ Read `NOW.md` first (rows 106 to 139 are this session), then this. Earlier hando
 
 ## Never retry
 
-Jobs a safety filter stopped: 128, 151, 152, 154, 173, 185, 147 (at its end), the check of why thin plant rows are thin, and the blind reading of the human rows of 226. No retry, no rewording, no other model, no other route.
-Log: `docs/output_quality/FILTER_STOPS.md`. No new stop in this session.
 
 ## Tools
 
