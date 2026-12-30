@@ -241,3 +241,15 @@ def test_a_step_takes_the_ec_of_its_own_record_only():
 def test_the_kegg_tool_reads_every_enzyme_number():
     d = entry_fields("ENTRY       R00001  Reaction\nNAME        a\nENZYME      2.3.1.24        2.3.1.291\n            2.3.1.299\nPATHWAY     rn00600\n            rn01100")
     assert d["ENZYME"] == "2.3.1.24 2.3.1.291 2.3.1.299" and d["NAME"] == "a" and d["ENTRY"] == "R00001 Reaction"
+
+
+def test_the_pathways_own_nucleotide_made_from_its_partner_is_named_but_a_step_that_makes_the_partner_is_not():
+    from t2pw_slim.llm.agent_ground import title_families
+    p = ["ATP", "UDP", "ADP", "UTP"]
+    s = Seen(lines={"R1": "R1"}, parts={"R1": p, "R2": ["ATP", "UMP", "ADP", "UDP"]}, subject=subject_groups("Uridine triphosphate biosynthesis"),
+             title=title_families("Uridine triphosphate biosynthesis"))
+    assert title_families("Uridine triphosphate biosynthesis") == {"utp"}
+    assert "names none" not in " ".join(ground(step(["ATP", "UDP"], ["ADP", "UTP"]), {"id": "R1"}, s).reasons)
+    s.lines["R2"] = "R2"
+    assert "names none" in " ".join(ground(step(["ATP", "UMP"], ["ADP", "UDP"]), {"id": "R2"}, s).reasons)
+    assert "names none" in " ".join(ground(step(["ATP", "UDP"], ["ADP", "UTP"]), {"id": "R1"}, Seen(lines=s.lines, parts=s.parts, subject=s.subject)).reasons)
