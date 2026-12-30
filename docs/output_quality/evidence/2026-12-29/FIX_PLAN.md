@@ -28,7 +28,8 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
 | 290 | The repeats again, under Angad's two rulings below | MERGED 230463ff, reviewed. 761 unit tests pass. See below |
 | 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | started |
-| 292 | Count only: how often a model reply is not the JSON we asked for | started |
+| 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
+| 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -156,3 +157,20 @@ The four held parts are still held.
 - **Not covered:** a general form that states part of its stereo does not join its exact form. The example of the first ruling, UDP-glucose and UDP-alpha-D-glucose, is one. It stays drawn twice until job 291 is in.
   The ChEBI parent and child link is read by `sources.chebi_compound` but not used for joining. 12 more of the 30 have a molecule with no id.
 - A smaller version without the h_207 part (766b00fc) was made before the second ruling. It is on `slim/fetch-j290` and not used.
+
+## Job 292: model replies that are not the JSON we asked for, a count, 2026-12-29
+
+250 plant rows, 1,703 different replies kept. Labels AI-made, not reviewed.
+
+| What | Count |
+|---|---|
+| Not valid JSON | 1, mended |
+| Thrown away for their shape | 3, all in the search loop |
+| Steps dropped because one side is an empty list | 71 |
+| Steps lost because the reply wrote "steps" twice | 13, in 6 replies |
+| Synonym pairs dropped because written as objects | 92 of 639 in the run files |
+
+- The mark was 2 lost in 100 replies kept. As written it is met, 4.8. The mark was badly put: it set steps against replies and did not say if an empty side is a fault of shape. Without the empty sides it is 0.9.
+- A strict schema is not proposed. Those 71 steps have the right keys and types: the model named no product or no substrate. A schema could only force it to write one, which may be invented.
+- What code can mend is the two lines at the end of the table. That is job 293. None of the 13 steps has met the quote rule yet, so how many would count is not known.
+- Not known: the reply text of the search loop for the 200 older plant rows.
