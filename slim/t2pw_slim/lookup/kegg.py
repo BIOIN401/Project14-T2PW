@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps, other
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, reviewed, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -116,14 +116,14 @@ def organism_code(f: Any, organism: str) -> Optional[str]:
     return first
 
 
-def genes(f: Any, code: str, ecs: list[str]) -> dict[str, list[str]]:
+def genes(f: Any, code: str, ecs: list[str], taxon: Any = None) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for i in range(0, len(ecs), BATCH):
         for line in _get(f, f"link/{code}/" + "+".join("ec:" + e for e in ecs[i:i + BATCH])).splitlines():
             ec, _, g = line.partition("\t")
             if g and len(out.setdefault(ec[3:], [])) < MAX_GENES:
                 out[ec[3:]].append(g.split(":", 1)[-1])
-    return out
+    return {**out, **reviewed(f, taxon, [e for e in ecs if not out.get(e)])}
 
 
 def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
@@ -214,7 +214,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     rn = entries(f, "rn", [x for r in route for x in r[0]])
     eqs = {k: equation(" ".join(v.get("EQUATION", []))) for k, v in rn.items()}
     ecs = list(dict.fromkeys(x for v in rn.values() for ln in v.get("ENZYME", []) for x in ln.split()))
-    gene = genes(f, code, ecs) if code and ecs else {}
+    gene = genes(f, code, ecs, pw.taxon) if code and ecs else {}
     # job 29: a map reaction can be solid only with a gene in the organism for one of its ECs; one with no EC is possible
     ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())} if code else set()
     ok -= NEVER_SOLID.keys()  # job 36: R00220 is never solid

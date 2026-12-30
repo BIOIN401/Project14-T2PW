@@ -114,7 +114,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
         taken.add(rid)
         cand.append((rid, a, b, left, right))
     ecs = {rid: [x for ln in rn[rid].get("ENZYME", []) for x in ln.split()] for rid, *_ in cand}
-    gene = genes(f, code, list(dict.fromkeys(x for v in ecs.values() for x in v))) if cand else {}
+    gene = genes(f, code, list(dict.fromkeys(x for v in ecs.values() for x in v)), pw.taxon) if cand else {}
     picks, seen = [], set()  # the first reaction with a gene (by EC) for a pair
     for rid, a, b, left, right in cand:
         got = [x for x in ecs[rid] if gene.get(x)]

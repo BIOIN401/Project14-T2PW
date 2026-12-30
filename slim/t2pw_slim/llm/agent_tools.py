@@ -120,7 +120,7 @@ class Tools:
                     ecs = self._ecs(ident)
                     if not ecs:
                         why = "no EC number is known for it, so the organism's genes cannot be checked"
-                    elif not any(K.genes(self.f, self._code[0], ecs).values()):
+                    elif not any(K.genes(self.f, self._code[0], ecs, self.pw.taxon).values()):
                         why = f"{self._code[0]} has no gene for EC {' '.join(ecs)}"
         except FetchError as e:
             why = f"the organism check could not be made ({e})"

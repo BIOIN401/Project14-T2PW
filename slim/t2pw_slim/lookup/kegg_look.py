@@ -183,3 +183,18 @@ def acceptor_dropped(sides: list, left: list, right: list, cur: Any) -> bool:
     kept = [{c for c, _ in x} for x in (left, right)]
     return any(all(cur(c) for c in k) for k in kept) and all(
         all(any(c not in kept[i] and not cur(c) for c, _ in s[i]) for i in (0, 1)) for s in sides)
+
+
+def reviewed(f: Any, taxon: Any, ecs: list[str]) -> dict[str, list[str]]:
+    """Job 154d: KEGG has the organism but no gene for these EC numbers: {EC: [accession]} of a reviewed UniProt entry of the taxon
+    (its strains included) with that EC. No taxon, a partial EC, no hit or no answer: nothing, and the step stays as it was."""
+    out: dict[str, list[str]] = {}
+    for x in ecs if taxon else []:
+        if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", x) or getattr(f, "uniprot_down", ""):
+            continue
+        try:
+            if hit := uniprot_search(f, f"(ec:{x}) AND taxonomy_id:{taxon} AND reviewed:true", 1):
+                out[x] = [hit[0]["accession"]]
+        except FetchError as e:
+            f.uniprot_down = str(e)
+    return out

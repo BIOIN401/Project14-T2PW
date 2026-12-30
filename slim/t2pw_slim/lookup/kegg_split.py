@@ -115,9 +115,9 @@ def _net_ecs(direct: list[dict]) -> list[str]:
     return sorted({x for e in direct if max(_coefs(e) or [0]) >= 3 for ln in e.get("ENZYME", []) for x in ln.split()})
 
 
-def _genes(f: Any, code: str, rn: dict, rids: list[str]) -> tuple[dict, dict]:
+def _genes(f: Any, code: str, rn: dict, rids: list[str], taxon: Any = None) -> tuple[dict, dict]:
     """(EC -> the organism's genes, reaction -> the genes of its KOs): a reaction with no EC (R08754) is checked by its KO, as promote does."""
-    gene = genes(f, code, sorted({x for r in rids for ln in rn[r].get("ENZYME", []) for x in ln.split()}))
+    gene = genes(f, code, sorted({x for r in rids for ln in rn[r].get("ENZYME", []) for x in ln.split()}), taxon)
     ko, has = ko_genes(f, code, rids)
     return gene, {r: [g for k in ko.get(r, []) for g in has.get(k, [])] for r in rids}
 
@@ -189,7 +189,7 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
             if not chains:
                 pw.note(r.id, "info", f"KEGG split: not split, KEGG lists no chain of {net or '2 or 3'} reactions from {a} to {c}.")
                 continue
-            gene, kog = _genes(f, code, rn, sorted({rid for ch in chains[:30] for _, rid in ch})) if code else ({}, {})
+            gene, kog = _genes(f, code, rn, sorted({rid for ch in chains[:30] for _, rid in ch}), pw.taxon) if code else ({}, {})
             share = lambda ch: len({x for _, rid in ch for ln in rn[rid].get("ENZYME", []) for x in ln.split()} & set(ecs))  # noqa: E731
             have = lambda ch: sum(bool(kog.get(rid)) or any(gene.get(x) for ln in rn[rid].get("ENZYME", []) for x in ln.split()) for _, rid in ch)  # noqa: E731
             ranked: list = []
