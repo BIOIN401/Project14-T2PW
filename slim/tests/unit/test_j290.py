@@ -10,15 +10,17 @@ def step(sid, inputs, outputs, kegg=None, rhea="RHEA:1", **kw):
     return Reaction(sid, [Participant(c) for c in inputs], [Participant(c) for c in outputs], status="filled", rhea=rhea, evidence=ev, **kw)
 
 
-def run(*steps, proteins=(), record=("g", "b")):
+def run(*steps, proteins=(), record=("g", "b"), back=False):
     pw = Pathway(name="x", organism="y", proteins=list(proteins), reactions=list(steps))
     pw.compounds = [Compound("g", "general", inchikey=K + "UHFFFAOYSA-N"), Compound("e", "exact", inchikey=K + "AAAAAAAASA-M"),
                     Compound("d", "other stereo", inchikey=K + "BBBBBBBBSA-N"), Compound("a", "acid", chebi="CHEBI:1"),
                     Compound("a1", "ion", chebi="CHEBI:2"), Compound("b", "beta", chebi="CHEBI:3"), Compound("acc", "an acceptor", chebi="CHEBI:4"),
-                    Compound("thf", "cofactor", chebi="CHEBI:5", inchikey="CCCCCCCCCCCCCC-DDDDDDDDSA-N"), Compound("c", "gamma", chebi="CHEBI:6")]
+                    Compound("thf", "cofactor", chebi="CHEBI:5", inchikey="CCCCCCCCCCCCCC-DDDDDDDDSA-N"), Compound("c", "gamma", chebi="CHEBI:6"),
+                    Compound("nh", "ammonia", side=True)]
     pw.run["chebi_families"] = {"1": ["2"]}
     part = lambda ids: [{"name": i, "molid": "chebi:" + {"g": "9", "b": "3", "acc": "4", "a1": "2", "thf": "5"}[i]} for i in ids]  # noqa: E731
-    pw.run["rhea_matches"] = {"r1": {"rhea_id": "RHEA:1", "in_side": part(record[:-1]), "out_side": part(record[-1:])}}
+    sides = (part(record[:-1]), part(record[-1:]))
+    pw.run["rhea_matches"] = {"r1": {"rhea_id": "RHEA:1", "in_side": sides[back], "out_side": sides[not back]}}
     join_repeats(pw)
     return pw
 
@@ -33,7 +35,7 @@ def mains(pw):
 
 def test_general_and_exact_forms_of_one_rhea_record_are_one_step_with_one_equation():
     pw = run(step("r1", ["g"], ["b"]), step("r2", ["e"], ["b"]))
-    assert ids(pw) == ["r1"] and len(mains(pw)[0]) == 1 and len(pw.compounds) == 9  # no compound is joined
+    assert ids(pw) == ["r1"] and len(mains(pw)[0]) == 1 and len(pw.compounds) == 10  # no compound is joined
     assert ids(run(step("r1", ["a"], ["b"]), step("r2", ["a1"], ["b"]))) == ["r1"]  # a ChEBI family
     assert ids(run(step("r1", ["g"], ["b"], rhea="RHEA:1"), step("r2", ["e"], ["b"], rhea="RHEA:5"))) == ["r1", "r2"]
     assert ids(run(step("r1", ["e"], ["b"]), step("r2", ["d"], ["b"]))) == ["r1", "r2"]  # two stereo forms
@@ -65,3 +67,19 @@ def test_a_hydrolysis_with_a_transferase_rhea_id_stays_apart():
 
 def test_two_kegg_records_of_the_same_main_molecules_join():
     assert ids(run(step("r1", ["g"], ["b"], kegg="R00001"), step("r2", ["g"], ["b"], kegg="R00002"))) == ["r1"]
+
+
+def test_two_stereo_forms_under_one_rhea_id_never_meet_through_the_general_one():
+    for order in ("egd", "ged", "edg"):
+        assert ids(run(*(step(f"r{n}", [x], ["b"]) for n, x in enumerate(order, 1)))) == ["r1", "r2", "r3"]
+
+
+def test_a_record_read_the_other_way_round_still_picks_the_equation():
+    pw = run(step("r1", ["g", "nh", "acc"], ["b"], kegg="R00001"), step("r2", ["g", "acc"], ["b"], kegg="R00002"), record=("g", "acc", "b"), back=True)
+    assert ids(pw) == ["r1"] and mains(pw) == [["g", "acc"], ["b"]]
+
+
+def test_a_participant_with_no_compound_leaves_its_pair_apart_and_the_others_join():
+    pw = run(step("r1", ["g"], ["b"]), step("r2", ["e", "zzz"], ["b"]), step("r3", ["a"], ["c"], rhea="RHEA:5"), step("r4", ["a1"], ["c"], rhea="RHEA:5"),
+             record=("g", "b"))
+    assert ids(pw) == ["r1", "r2", "r3"]

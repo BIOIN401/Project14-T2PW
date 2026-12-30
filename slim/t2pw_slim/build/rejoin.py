@@ -207,7 +207,6 @@ def _again(pw: Pathway, a, b, like: dict | None = None) -> str:
             or not (_place_ok(a.place, b.place) or _place_ok(b.place, a.place)) or other_enzyme(pw, a, b) or foreign(a, b) or foreign(b, a)
             or _both_sides(pw, a) or _both_sides(pw, b) or any(_two(pw, x, y) for x, y in _forms(pw, a, b))):
         return ""
-
     if same:
         return SAME
     if (any(x & y for x, y in records.values()) and all(len(y) < 2 for _, y in records.values())  # a step of two records is a lumped one
@@ -218,18 +217,19 @@ def _again(pw: Pathway, a, b, like: dict | None = None) -> str:
 
 def _one_rhea(pw: Pathway, a, b):
     """Job 290: when two steps of one Rhea id are one step with general and exact forms as one molecule, the step whose equation stays (never a
-    mix): best fit to the cached record, then fuller. None if not, if no record shows a short step, or if a left-over molecule is used elsewhere."""
+    mix): best fit to the cached record, then fuller. None also for two stereo forms under the id, an unshown short step or a left-over in use."""
     ids, refs = _records(a, "Rhea"), lambda r: {p.ref for p in r.inputs + r.outputs}
     fam = pw.run.get("chebi_families") or {}
-    key = lambda i: (chebi_num((c := pw.compound(i)).chebi), (c.inchikey or "")[:25])  # noqa: E731
+    key = lambda i: (chebi_num((c := pw.compound(i)) and c.chebi), (c and c.inchikey or "")[:25])  # noqa: E731
     def like(i, j):  # one ChEBI id or family, or one InChIKey skeleton of which only one states a stereo form
         (m, k), (n, l) = key(i), key(j)
         return m and n and (m == n or n in fam.get(m, []) or m in fam.get(n, [])) or k and k[:14] == l[:14] and (k == l or "UHFFFAOYSA" in (k[15:], l[15:])) and not _two(pw, i, j)
     why = len(ids) == 1 and ids == _records(b, "Rhea") and _again(pw, a, b, {i: j for i in refs(b) - refs(a) for j in refs(a) - refs(b) if like(i, j)})
-    rec = next((m for m in (pw.run.get("rhea_matches") or {}).values() if m["rhea_id"] in ids), None)
-    if not why or why != SAME and not rec:
+    rec = next(((m["in_side"], m["out_side"]) for m in (pw.run.get("rhea_matches") or {}).values() if m["rhea_id"] in ids), None)
+    exact = {k for r in pw.reactions if ids & _records(r, "Rhea") for i in refs(r) if (k := key(i)[1]) and "UHFFFAOYSA" not in k}
+    if not why or why != SAME and not rec or len(exact) > len({k[:14] for k in exact}) or None in map(pw.compound, refs(a) | refs(b)):
         return None
-    fit = lambda r: (_fit(pw, r, rec["in_side"], rec["out_side"], fam) or {}).get("score", -99) if rec else 0  # noqa: E731
+    fit = lambda r: max((_fit(pw, r, *way, fam) or {}).get("score", -99) for way in (rec, rec[::-1])) if rec else 0  # noqa: E731. Either way round
     used = {i for r in pw.reactions if r not in (a, b) and r.status != "possible" and not r.summary_of for i in refs(r)}.union(*(t.cargo for t in pw.transports if t.status != "possible"))
     return next((x for x, y in sorted(((a, b), (b, a)), key=lambda xy: -len(refs(xy[0]))) if fit(x) == max(fit(a), fit(b)) and (why == SAME or fit(x) > fit(y) and len(refs(x)) > len(refs(y)))
                  and not _main(pw, y.inputs + y.outputs) & (used - refs(x))), None)
@@ -270,7 +270,7 @@ def join_repeats(pw: Pathway) -> None:
 
 
 SAME = "the same main molecules on each side"
-RHEA = "one Rhea record, run the same way, with a general and an exact form of a molecule read as one"
+RHEA = "one Rhea record on both, run the same way"
 NOTE_EC = re.compile(r"\b\d+\.\d+\.\d+\.(?:n?\d+|-)")  # the EC numbers a record's note gives
 
 
