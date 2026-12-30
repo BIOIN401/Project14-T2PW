@@ -312,6 +312,8 @@ The gap search looks up the ChEBI names of the title and the page does not. With
 284 and 287 change what a reader is told and add no step. 308 is the only one of the three that can add confirmed steps.
 Not taken up: 293 (13 steps in 6 replies), 302 (at most 23 pathways) and 303 (needs the BRENDA licence). They stay logged.
 
+**308 is a NO, not built (counted 2026-12-30, labels AI-made, not reviewed).** Four spelling rules give 21 molecules an id and confirm 0 new right steps, against a mark of 20. Two steps they do confirm are repeats. 179 of the 390 names are no single molecule. So the missing ids inside rank 1 are not a spelling fault. ERRORS row A221.
+
 **Change, 2026-12-30: target first (job 310) goes ahead of these.** The other session asked Angad: "Should I have the new session test it on 10 pathways before building anything big?" He answered: "Yeah just test it do whatever".
 This releases one held part, the search for a database reaction that makes the title molecule, for that molecule only. The three other held parts stay held and the stopped jobs stay stopped.
 It aims at rank 4, 95 of 185 synthesis pathways, where 284 only says it plainly. A count comes first: at least 8 of the 44 plant rows must have a gene-backed making reaction that no confirmed step holds, and 90% of these must be right.
