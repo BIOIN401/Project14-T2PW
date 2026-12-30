@@ -311,3 +311,8 @@ The gap search looks up the ChEBI names of the title and the page does not. With
 
 284 and 287 change what a reader is told and add no step. 308 is the only one of the three that can add confirmed steps.
 Not taken up: 293 (13 steps in 6 replies), 302 (at most 23 pathways) and 303 (needs the BRENDA licence). They stay logged.
+
+**Change, 2026-12-30: target first (job 310) goes ahead of these.** The other session asked Angad: "Should I have the new session test it on 10 pathways before building anything big?" He answered: "Yeah just test it do whatever".
+This releases one held part, the search for a database reaction that makes the title molecule, for that molecule only. The three other held parts stay held and the stopped jobs stay stopped.
+It aims at rank 4, 95 of 185 synthesis pathways, where 284 only says it plainly. A count comes first: at least 8 of the 44 plant rows must have a gene-backed making reaction that no confirmed step holds, and 90% of these must be right.
+To stay at three fixes, 287 waits. 284 and 308 were already started and go on.
