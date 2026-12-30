@@ -20,7 +20,8 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 
 | Job | What | Status |
 |---|---|---|
-| 281 | Scorecard with separate marks, so a wrong pathway cannot pass | coder started |
+| 281 | Scorecard with separate marks, so a wrong pathway cannot pass | A NO on M7, not merged. See below |
+| 281b | The same marks, no overall pass | coder started |
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
 | 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | coder started |
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
@@ -75,3 +76,13 @@ Counted by script from the saved files, using both title matches the code has to
   If Angad releases the held search for the title molecule, it is narrow: only that molecule, only when nothing confirmed makes it, databases first and papers last. Asking databases across a break is what 185 was stopped on, so it stays held.
 - **243**: two equal runs often differ, and one row needs about 3 to 26 runs a side to see a gap change of 2. One run a side settles nothing. So 286 and the last live check are read step by step and not by comparing totals.
 - **200**: of 36 pairs of compounds that share a record id only 16 were one molecule. An equal id alone is not enough for 285. Left over from it: 9 repeated steps, all with a general and an exact form of one molecule.
+
+## Job 281: the score, reviewed 2026-12-29 (AI-made)
+
+- The fault is real: today's score passes 32 of 32 keys with every enzyme swapped, the wrong organism, every step doubled or junk steps added, and 2 of 32 with every step reversed.
+- The single marks catch these: enzymes, organism, repeats, extra steps and backwards each fail 32 of 32. The missing title step fails in 19 of 19 keys that can be judged.
+- M7 failed: 12 clean keys fail a mark, 2 by a fault of the scorer and 10 by a badly chosen limit (the route must end at the title molecule).
+- The headline failed: a pathway of one step, the title step, passes all nine marks on 18 of 19 keys. So 281b drops the headline and keeps the marks.
+- The enzyme mark compares names only. On 32 saved runs 30 of 139 pairs count as right, and at least 34 of the 109 misses are the same enzyme under another name.
+
+For Angad: what should count as an overall pass? The reviewer proposes at least half of the known steps found, on top of the marks. Even then a full key with as many wrong steps added passes on 13 of 32.
