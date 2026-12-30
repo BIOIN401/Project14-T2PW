@@ -7,6 +7,9 @@ The draft came from another Claude session; its claims about the code were check
 
 ## Size budget
 
+**Ruling by Angad, 2026-12-30:** "That's fine that's a small number of lines it's only an issue when we have thousands of file adds".
+Read as: the zero-line limits below are dropped, and a reviewed fix is not held over tens of lines. Every job still reports its lines, writes no code for single examples, removes what it replaces, and packs nothing. The text below is kept as the record.
+
 | | Start (803166dc) | Now |
 |---|---|---|
 | `slim/t2pw_slim/**/*.py` lines | 24,616 | 24,406 |
@@ -32,9 +35,9 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
 | 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | DONE, both marks met. See below |
 | 295 | Checked base first, smallest form: show the search which first steps have no database record, and let it back them | first build sent back by review, a smaller one in work. Live test after that |
-| 296 | A and B of the design review: do rejected records count as proof; how many paper steps rest on Rhea alone. Count only | started, before 295 is judged |
+| 296 | A and B of the design review: do rejected records count as proof; how many paper steps rest on Rhea alone. Count only | Counted: A is 4 against a mark of 5, not met; B is 166 of 2,816. Numbers in review |
 | 297 | C: exact ids dropped on the way in. Count only | started |
-| 298 | D: a note in the SBML when a direction is not known | started |
+| 298 | D: a note in the SBML when a direction is not known | built (bc84f0cf), in review |
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | A NO, the setting stays at 3. See below |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place | CLOSED without a job. Job 178 counted the causes on 758 such steps, no placing rule met its mark, and the page already says "place: not stated" and why |
@@ -242,7 +245,7 @@ The rule: a general entry folds into its exact form when ChEBI links them by "is
 
 ## From the design review, 2026-12-30 (read at 3a97dbce)
 
-General rules only. Count first, build only if the mark is met. The package may not grow over the round: it stands 22 lines over with the test tools counted (26,096 against 26,074).
+General rules only. Count first, build only if the mark is met. The round stands 22 lines over its start with the test tools counted (26,096 against 26,074), which is fine under the ruling of 2026-12-30.
 
 | Part | Fault | Mark | Fix if met |
 |---|---|---|---|
