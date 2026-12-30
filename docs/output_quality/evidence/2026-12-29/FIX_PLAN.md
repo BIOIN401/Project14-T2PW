@@ -23,11 +23,11 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 281 | Scorecard with separate marks, so a wrong pathway cannot pass | A NO on M7, not merged. See below |
 | 281b | The same marks, no overall pass | MERGED d67edc25, reviewed. 754 unit tests pass |
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
-| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | built (172117b9), in review |
+| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | first version refused: 3 false sentences about class names. Fix in work |
 | 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
 | 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first. Now: one Rhea reaction, drawn once; counted before anything is built | DROPPED, no real gain. See below |
 | 290 | The repeats again, under Angad's two rulings below | MERGED 230463ff, reviewed. 761 unit tests pass. See below |
-| 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | started |
+| 291 | One molecule, one entry in `pathway.json`: a general form folds into its exact form where ChEBI links them. Count first. The package may not grow | Built and CORRECT by review (534c0e57), NOT merged: +25 lines against a mark of 0. Waits for Angad. See below |
 | 292 | Count only: how often a model reply is not the JSON we asked for | DONE. Mark met on paper, but a schema would not mend it. See below |
 | 293 | Two small gaps in reading replies: the key "steps" written twice loses the first list, and synonym pairs written as objects are dropped. No schema | after 283, count of what it changes first |
 | 294 | Checked base first: count only, how many first steps do not hold later, and how much the search built on them | DONE, both marks met. See below |
@@ -203,3 +203,21 @@ The code agrees on the order: `run.py` runs the second look, the gap search and 
 - A faded step may be right. This count shows what the search leaned on. It does not show that a new order finds more.
 - 10 of the 13 gap targets are molecules that stand only in such steps. 74 of 398 first molecules have no database id.
 - 15 of the 31 hanging steps have the same main molecules as the failed step, so they may be the search confirming it, which is good. Without them it is 16 in 100.
+
+## Job 291: one molecule, one entry. Reviewed, waits for Angad's word on the size
+
+The rule: a general entry folds into its exact form when ChEBI links them by "is a", both have the same skeleton, and the exact form is the only one there. It runs where compounds are looked up. No names or ids of examples in the code.
+
+| 267 saved rows | Result (labels by an AI reviewer) |
+|---|---|
+| Entries folded | 22 in 19 rows, all right. UDP-glucose and UDP-alpha-D-glucose are one of them |
+| Confirmed steps joined as repeats | 14, all right. 4 dashed copies folded in |
+| Rows without a fold | 248, byte-equal |
+| Sources, quotes, ids lost | 0. Three enzymes of dashed copies stand in no step, as under today's rule |
+| Lines | package +25, tests +111 net. 775 unit tests pass |
+
+- **The size mark (B6, 0 or fewer lines) is failed and does not move.** The smallest honest count is +24. Whether the rule is worth it is for Angad.
+- The first version was refused: 3 of its 33 folds were wrong (all-trans into 9-cis retinoate among them, which spoilt six confirmed steps), and it could fold L into D forms. All closed; 0 wrong in 463 further name pairs.
+- Two entries with different KEGG ids never fold. So D-glucose and alpha-D-glucose stay two entries, and three right folds are lost.
+- Limits: a general entry can fold into the only form beside it when a KEGG id is missing. Compounds added by the late KEGG check or by Rhea are not folded. What the early fold changes in a live run is not measured.
+- Commit 534c0e57 is on `slim/fetch-j291`, on this machine only.
