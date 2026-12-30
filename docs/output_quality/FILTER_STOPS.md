@@ -19,6 +19,7 @@ The filter never said what it objected to. Scratch folders `C:/t/slimfetch/jNNN/
 | no number | why the thin plant pathways are thin | not recorded | the run table |
 | no number | Sonnet and Gemma compared | partway | seven of ten pathways |
 | 226, human part | blind reading of ten new human pathways, old code against new | start | the runs, the blind folders and the script counts |
+| outside review, reader B | an expert's own account of six pathways, before seeing ours | start | nothing; its six pathways are left out of the review |
 
 If only one is done by hand, the map listing (128 and 151) decides the most missing steps.
 Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in job 201).
@@ -50,6 +51,11 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Got to: some reference pages were fetched. No label was written.
 - Left: all ten rows. Six of them have no solid step on either build, so only h01, h04, h08 and h09 hold steps to label.
 - Exposure, 2026-12-26: wide scans of jobs 244 and 245 opened job 226 files (27 and 30 pathway files; names, organisms, step counts, routes and the build folder were read, and five name lines of its row list). No answer key was seen. One step of one row was labelled for its place. The rows are out of both jobs. Agents and the main session of that day should not be the blind reader.
+
+**No number. Outside review, reader B (2026-12-29).** One of four readers was to write what a proper account of six named pathways holds, from databases and its own knowledge, before seeing our files: acetaminophen (human), NAD (yeast), creatine (human), allantoin (E. coli), uridine and plastoquinol-9 (Arabidopsis).
+- Files: `C:/t/slimfetch/orev/SAMPLE_RULE.md`, `sample.json`. No branch.
+- Got to: the database lookups were done, the answer was stopped. The notice names no pathway and no reason.
+- Left: all six, for every reader, because nobody can tell which one it was. The review goes on with the other six.
 
 ## Stopped partway
 
