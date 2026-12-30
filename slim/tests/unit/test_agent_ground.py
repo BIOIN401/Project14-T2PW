@@ -241,3 +241,39 @@ def test_a_step_takes_the_ec_of_its_own_record_only():
 def test_the_kegg_tool_reads_every_enzyme_number():
     d = entry_fields("ENTRY       R00001  Reaction\nNAME        a\nENZYME      2.3.1.24        2.3.1.291\n            2.3.1.299\nPATHWAY     rn00600\n            rn01100")
     assert d["ENZYME"] == "2.3.1.24 2.3.1.291 2.3.1.299" and d["NAME"] == "a" and d["ENTRY"] == "R00001 Reaction"
+
+
+def test_the_pathways_own_nucleotide_made_from_its_partner_is_named_but_a_step_that_makes_the_partner_is_not():
+    from t2pw_slim.llm.agent_ground import title_families
+    p = ["ATP", "UDP", "ADP", "UTP"]
+    s = Seen(lines={"R00156": "R00156"}, parts={"R00156": p, "R2": ["ATP", "UMP", "ADP", "UDP"]}, subject=subject_groups("Uridine triphosphate biosynthesis"),
+             title=title_families("Uridine triphosphate biosynthesis"))
+    assert title_families("Uridine triphosphate biosynthesis") == {"utp"}
+    assert "names none" not in " ".join(ground(step(["ATP", "UDP"], ["ADP", "UTP"]), {"id": "R00156"}, s).reasons)
+    s.lines["R2"] = "R2"
+    assert "names none" in " ".join(ground(step(["ATP", "UMP"], ["ADP", "UDP"]), {"id": "R2"}, s).reasons)
+    assert "names none" in " ".join(ground(step(["ATP", "UDP"], ["ADP", "UTP"]), {"id": "R00156"}, Seen(lines=s.lines, parts=s.parts, subject=s.subject)).reasons)
+    assert ground(step(["ATP", "UDP"], ["ADP", "UTP"]), {"id": "R00156"}, s).status == "filled"  # the title made: passes both checks
+    assert ground(step(["ATP", "UTP"], ["ADP", "UDP"]), {"id": "R00156"}, s).status == "possible"  # the title only consumed
+
+
+def test_a_redox_or_currency_swap_does_not_make_the_pathways_title():
+    from t2pw_slim.llm.agent_ground import title_families
+    for name, i, o in (("NAD biosynthesis", ["NADH", "O2"], ["NAD+", "H2O"]), ("FAD biosynthesis", ["FADH2", "NAD+"], ["FAD", "NADH"]),
+                       ("ATP biosynthesis", ["NADH", "NADP+"], ["NAD+", "NADPH"]), ("Uridine triphosphate biosynthesis", ["NADH", "NADP+"], ["NAD+", "NADPH"])):
+        s = Seen(lines={"R00156": "R00156"}, parts={"R00156": i + o}, subject=subject_groups(name), title=title_families(name))
+        assert ground(step(i, o), {"id": "R00156"}, s).status == "possible", name
+
+
+def test_only_a_triphosphate_title_made_from_currency_alone_passes():
+    from t2pw_slim.llm.agent_ground import title_families
+    def status(name, i, o):
+        s = Seen(lines={"R00156": "R00156"}, parts={"R00156": i + o}, subject=subject_groups(name), title=title_families(name))
+        return ground(step(i, o), {"id": "R00156"}, s).status
+    for name, i, o in (("AMP biosynthesis", ["ATP", "H2O"], ["AMP", "PPi"]), ("ADP biosynthesis", ["ATP", "H2O"], ["ADP", "Pi"]),
+                       ("GMP biosynthesis", ["GTP", "H2O"], ["GMP", "PPi"]), ("UMP biosynthesis", ["UTP", "H2O"], ["UMP", "PPi"]),
+                       ("Phosphate metabolism", ["ATP", "H2O"], ["ADP", "Pi"]), ("Diphosphate metabolism", ["ATP", "H2O"], ["AMP", "PPi"]),
+                       ("Uridine triphosphate biosynthesis", ["ATP", "H2O"], ["ADP", "UTP", "glycerol"])):
+        assert status(name, i, o) == "possible", name
+    assert status("Uridine triphosphate biosynthesis", ["ATP", "UDP"], ["ADP", "UTP"]) == "filled"
+    assert status("ATP biosynthesis", ["GTP", "ADP"], ["GDP", "ATP"]) == "filled"
