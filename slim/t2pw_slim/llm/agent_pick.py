@@ -30,8 +30,9 @@ def _cited(pw: Pathway, items: list) -> set[str]:
             | {e.accession for _, v, _ in items for e in v.evidence if e.accession})
 
 
-def pick_up(pw: Pathway, seen: Seen, items: list) -> list[tuple[Step, Verdict, str]]:
-    """The steps to add, as (step, verdict, text) like the model's own; the caller merges them with the same code."""
+def pick_up(pw: Pathway, seen: Seen, items: list, offered: set[str] = frozenset()) -> list[tuple[Step, Verdict, str]]:
+    """The steps to add, as (step, verdict, text) like the model's own; the caller merges them with the same code.
+    ``offered`` (job 152): ids the code showed the model unasked; they are the model's to take, never picked up for it."""
     used: dict[str, int] = {}
     for r in pw.reactions:
         for p in r.inputs + r.outputs:
@@ -43,7 +44,7 @@ def pick_up(pw: Pathway, seen: Seen, items: list) -> list[tuple[Step, Verdict, s
     mine = {m.keys.find(name_key(n)) for n in ours}
     have, out = _cited(pw, items), []
     for rid, (left, right) in seen.sides.items():
-        if not KEGG_ID.fullmatch(rid) or rid in have or len(out) >= MAX_PICKED:
+        if not KEGG_ID.fullmatch(rid) or rid in have or rid in offered or len(out) >= MAX_PICKED:
             continue
         if rid in REVERSED:
             left, right = right, left

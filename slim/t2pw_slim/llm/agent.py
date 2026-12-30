@@ -34,6 +34,7 @@ from ..model import Evidence, Pathway
 from ..run import _scrub
 from .agent_free import blank, joined, search_alone, wanted
 from .agent_ground import Verdict, copy_of_solid, ground, split_amounts, take_ec
+from .agent_loose import offer
 from .agent_memory import Memory, is_empty, key_of
 from .agent_pick import pick_up
 from .agent_tools import Out, Tools
@@ -97,15 +98,16 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     path.write_text("", encoding="utf-8")
     tools = Tools(pw, f, settings)
     items: list[tuple[Step, Verdict, str]] = []
+    offered: set[str] = set()  # job 152: ids the code showed the model unasked
     base = copy.deepcopy(pw)  # the pathway as the loop found it; the loop's own notes go here
     alone = (blank(pw), copy.deepcopy(st)) if wanted(pw, papers) else None  # job 165, asked before the loop adds to both
     merge = lambda: _merge(pw, base, items, tools, papers, run_dir, st, settings)  # noqa: E731
     try:
-        _loop(pw, base, llm, settings, tools, path, st, items, merge, fresh, time.monotonic())
+        _loop(pw, base, llm, settings, tools, path, st, items, merge, fresh, time.monotonic(), offered)
     finally:  # whatever the loop did, the steps it proposed are merged and the note says so
         try:
             try:  # job 40: reactions a tool reply listed that the model never wrote down join as possible steps. At the end only, when
-                got = pick_up(base, tools.seen, items)  # "never proposed" is known; against the compounds the loop found, not its own
+                got = pick_up(base, tools.seen, items, offered)  # "never proposed" is known; against the compounds the loop found, not its own
                 items.extend(got)
                 st["picked"] = len(got)
             except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
@@ -144,14 +146,20 @@ def _counts(out: Out, err: str, listed: set[str]) -> bool:
 
 
 def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: dict, items: list,
-          merge: Callable[[], None], fresh: bool, t0: float) -> None:
+          merge: Callable[[], None], fresh: bool, t0: float, offered: set[str]) -> None:
     version, template = load_prompt("agent")
     history: list[tuple[str, str]] = []
     keys: dict[str, int] = {}
     cap, bad, again, dry, searched, mem = st["cap"], 0, 0, 0, False, Memory()
     listed: set[str] = set()  # what the finder calls have listed so far
+
+    def more() -> bool:  # job 152: at the first end with calls left the code searches the loose ends once and the loop goes on
+        nonlocal dry, again
+        ok = offer(pw, tools, st, offered, history, lambda rec: _log(path, {"turn": st["turns"], **rec}, settings))
+        dry, again = (0, 0) if ok else (dry, again)
+        return ok
     merge()  # the working file exists before the first prompt
-    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_AGAIN):
+    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_AGAIN) + bool(st.get("loose")):
         if time.monotonic() - t0 > WALL:
             base.note("pathway", "warn", f"Search loop: stopped after {int(WALL)} s of wall clock.")
             _log(path, {"turn": st["turns"], "error": "wall clock budget used"}, settings)
@@ -161,6 +169,9 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
         try:
             rep = llm.ask_json(_system(pw, template, left), _user(history), version, fresh=fresh)
         except LLMError as e:
+            if st.get("loose") == st["turns"] - 1:  # the call after the added result: the loop ends as it would have without it
+                base.note("pathway", "info", f"Search loop: the call after the loose-end result failed, so the loop ended as it would have: {e}")
+                return
             base.note("pathway", "warn", f"Search loop: the LLM call failed, so the loop stopped: {e}")
             _log(path, {"turn": st["turns"], "error": f"LLM call failed: {e}"}, settings)
             return
@@ -181,8 +192,12 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
         searched = False
         name = str(data.get("tool") or "")
         if data.get("done") or left <= 0:
+            if more():
+                continue
             return
         if dry >= MAX_DRY:
+            if more():
+                continue
             base.note("pathway", "info", f"Search loop: stopped, {MAX_DRY} searches in a row added no step and raised no status.")
             _log(path, {"turn": st["turns"], "error": f"{MAX_DRY} searches in a row added nothing"}, settings)
             return
@@ -201,6 +216,8 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
             _log(path, {"turn": st["turns"], "tool": name, "args": args, "repeat": True, "of_call": mem.calls[key][0]}, settings)
             history.append((label, mem.again(key)))
             if again >= MAX_AGAIN:
+                if more():
+                    continue
                 base.note("pathway", "warn", f"Search loop: stopped, the model repeated earlier calls {MAX_AGAIN} times in a row.")
                 return
             continue
