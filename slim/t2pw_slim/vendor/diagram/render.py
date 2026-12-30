@@ -663,7 +663,7 @@ def recorded_note(j):
     if not rows:
         return
     every = sorted(rows.values(), key=lambda x: x[1] != "UniProt")
-    for w in (REC_W, 2 * REC_W, 3 * REC_W):  # a stack that would run past 4 lines is laid wider instead of taller
+    for w in range(REC_W, 100 * REC_W, REC_W):  # a stack that would run past 4 lines is laid wider instead of taller
         lines = ["recorded in: " + every[0][0]]  # every name is written; a line that would pass w breaks, one badge per line
         for n, _ in every[1:]:
             if tw(lines[-1] + ", " + n, True) <= w:
@@ -2767,14 +2767,14 @@ def place_captions(nodes, edges, W):
             rs = rects(dx, dy)
             off = 1000.0 if any(r[0] < 0 or r[2] > W or r[1] < 0 for r in rs) else 0.0
             if getattr(n, "recorded", ()):  # slim job 190: a longer badge crosses a line before it covers a box
-                off += 1e6 * sum(max(0.0, ov(r, boxes) - 30) + ov(r, placed) for r in rs)
+                off += 1e6 * sum(max(0.0, ov(r, boxes) - 30) + ov(r, placed) + max(0.0, ov(r, hz) - 30) for r in rs)
             return sum(ov(r, hz) + ov(r, placed) + max(0.0, ov(r, boxes) - 30) for r in rs) * 10 + sum(ov(r, foreign) for r in rs) * 25 + off
 
         best = (0.0, 0, 0)
         if covered(0, 0) > 0:  # the usual spot is clear of everything: nothing moves
             best = (covered(0, 0), 0, 0)
             for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)) + ((-60, 60, -90, 90) if getattr(n, "recorded", ()) else ()):
-                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)) + ((48, 64, 80, 96, 112, 128, 144, 160) if getattr(n, "recorded", ()) else ()):
+                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)) + (tuple(range(48, 321, 16)) if getattr(n, "recorded", ()) else ()):
                     sc = covered(dx, dy) + 0.01 * (abs(dx) + abs(dy))
                     if sc < best[0]:
                         best = (sc, dx, dy)

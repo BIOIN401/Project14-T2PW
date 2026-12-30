@@ -11,7 +11,7 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
   its score, and for the ring gate, because the score counts the texts of both views (job 97).
 - diagram/render.py and selfcheck.py, the legend line of a marked transport also covers one no database confirms (job 126).
 - diagram/render.py, the place badge of a step with no place names the places recorded for its enzymes (all in the hover text), with a
-  legend line (slim job 190).
+  legend line (slim job 190); the names run over lines, wider before taller (slim jobs loc2, loc4).
 - diagram/render.py, build() and main_row: the marked row of the spine style is the given main route (the model input's "main_route")
   when the row can hold all of it, else the longest chain, labelled so (slim job 215).
 - currency.py is_subject and diagram/render.py build(): water, H+, phosphate and diphosphate are a title's subject only as a word of
