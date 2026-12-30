@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from ..lookup.abbrev import COMMON, expand
-from ..lookup.compounds import _rewrite_refs, long_short
+from ..lookup.compounds import _one_compound, long_short
 from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
 from ..vendor.currency import family
@@ -28,17 +28,6 @@ def _clash(a, b) -> bool:
                                 mark.findall(re.sub(r"<[^>]+>", "", n).casefold().translate(str.maketrans(GREEK)))}
     return any((x := said([a.name, *a.synonyms], m)) and (y := said([b.name], m) or m is not MARKS[1] and said(b.synonyms, m))
                and not x & y for m in MARKS)
-
-
-def _one_compound(pw: Pathway, a, b) -> None:
-    """``a`` joins ``b``: names, evidence, suggestions and every reference move."""
-    b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
-    b.evidence += a.evidence
-    b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
-    b.side = b.side or a.side
-    pw.compounds.remove(a)
-    _rewrite_refs(pw, {a.id: b.id})
-    pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
 
 
 def join_side_names(pw: Pathway) -> None:

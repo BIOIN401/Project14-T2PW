@@ -216,17 +216,16 @@ def _again(pw: Pathway, a, b, like: dict | None = None) -> str:
 
 
 def _one_rhea(pw: Pathway, a, b):
-    """Job 290: when two steps of one Rhea id are one step with general and exact forms as one molecule, the step whose equation stays (never a
+    """Job 290: when two steps of one Rhea id are one step with one ChEBI id or family read as one molecule, the step whose equation stays (never a
     mix): best fit to the cached record, then fuller. None also for two stereo forms under the id, an unshown short step or a left-over in use."""
     ids, refs = _records(a, "Rhea"), lambda r: {p.ref for p in r.inputs + r.outputs}
     fam = pw.run.get("chebi_families") or {}
-    key = lambda i: (chebi_num((c := pw.compound(i)) and c.chebi), (c and c.inchikey or "")[:25])  # noqa: E731
-    def like(i, j):  # one ChEBI id or family, or one InChIKey skeleton of which only one states a stereo form
-        (m, k), (n, l) = key(i), key(j)
-        return m and n and (m == n or n in fam.get(m, []) or m in fam.get(n, [])) or k and k[:14] == l[:14] and (k == l or "UHFFFAOYSA" in (k[15:], l[15:])) and not _two(pw, i, j)
+    num = lambda i: chebi_num((c := pw.compound(i)) and c.chebi)  # noqa: E731
+    like = lambda i, j: (m := num(i)) and (n := num(j)) and (m == n or n in fam.get(m, []) or m in fam.get(n, []))  # noqa: E731
     why = len(ids) == 1 and ids == _records(b, "Rhea") and _again(pw, a, b, {i: j for i in refs(b) - refs(a) for j in refs(a) - refs(b) if like(i, j)})
     rec = next(((m["in_side"], m["out_side"]) for m in (pw.run.get("rhea_matches") or {}).values() if m["rhea_id"] in ids), None)
-    exact = {k for r in pw.reactions if ids & _records(r, "Rhea") for i in refs(r) if (k := key(i)[1]) and "UHFFFAOYSA" not in k}
+    exact = {k for r in pw.reactions if ids & _records(r, "Rhea") for i in refs(r)
+             if (k := ((c := pw.compound(i)) and c.inchikey or "")[:25]) and "UHFFFAOYSA" not in k}
     if not why or why != SAME and not rec or len(exact) > len({k[:14] for k in exact}) or None in map(pw.compound, refs(a) | refs(b)):
         return None
     fit = lambda r: max((_fit(pw, r, *way, fam) or {}).get("score", -99) for way in (rec, rec[::-1])) if rec else 0  # noqa: E731. Either way round
