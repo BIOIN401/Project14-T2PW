@@ -100,6 +100,7 @@ Added 2026-12-26: for closing gaps, 154 decides the most (33 of 76 real gaps in 
 - Files: `C:/t/slimfetch/j311/JOB.md`. Branch `slim/fetch-j311`, no change.
 - Got to: the first reading, after the saved run h_247. The filter gave no reason. No code, no run.
 - Left: all of it. Job 312 (311 together with 310) needs it and is not started.
+- Stopped again 2026-12-30 as 311b (worktree `C:/t/slimfetch/wt311b`, no change), while the coder was reading. Dispatched by mistake from a request to have subagents do HAND_JOBS.md. 310b, 154b and the thin-plant tally were sent the same way and stopped by the main session before any result; their scratch holds `STOPPED.md`.
 
 **310. Target first (2026-12-30).** Count how often a database shows a reaction with a gene that makes the title molecule, and whether the backbone took a pathway that holds it.
 - Files: `C:/t/slimfetch/j310/JOB.md` (question and marks), the coder's scripts, and raw answers in `out/`, unreviewed and not read by the main session. No branch, no code.
