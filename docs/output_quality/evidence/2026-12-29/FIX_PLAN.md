@@ -9,7 +9,7 @@ The draft came from another Claude session; its claims about the code were check
 
 | | Start (803166dc) | Now |
 |---|---|---|
-| `slim/t2pw_slim/**/*.py` lines | 24,616 | 24,616 |
+| `slim/t2pw_slim/**/*.py` lines | 24,616 | 24,406 |
 | `slim/tests/set/*.py` lines | 1,458 | 1,641 |
 
 Neither the package nor the sum of the two may be higher at the end. No file over 400 lines, nothing packed onto long lines. Each job reports lines added and removed.
@@ -29,7 +29,7 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 | 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | after 281 |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place: causes were counted in job 178, so only what that count left open. No neighbour-place rule | after 281 |
-| 289 | Remove the two unused parts, to pay for the new lines | coder started |
+| 289 | Remove the two unused parts, to pay for the new lines | MERGED 46d62ff4, reviewed. 752 unit tests pass |
 | last | Live check: 10 names never used, and the 7 rows whose title molecule no confirmed step makes | last |
 
 ## Held for Angad, not started
@@ -93,3 +93,11 @@ For Angad: what should count as an overall pass? The reviewer proposes at least 
 - Some wrong pathways still pass today's score and all nine marks: half the enzymes wrong 7 of 32, every enzyme on every step 7, first half of the steps missing 6, whole key plus as many wrong steps 5.
 - Lines: `tests/set` +185 -2, `tests/unit` +113, the package 0. The 183 are owed: the package has to shrink by as much (289 first).
 - Small and open: a run file with no organism stops the whole batch (`marks.py:47`, `:89`; none of 336 saved runs is like that); mark 3 says "wrong" where only the name differs (`marks.py:118`).
+
+## Job 289: merged 2026-12-29
+
+- `checks/verify.py`, `possible/extend.py` and their two settings are gone: package +3 -227, tests -44 (2 tests). Package and test tools together are 26,047 lines, 27 under the start.
+- All 50 plant runs recorded both settings as off. A `.env` that still names them does nothing and raises nothing.
+- **M2 is recorded as missed.** `run.settings` in `pathway.json` no longer lists the two settings, and the mark said 0 changed bytes. The brief contradicted itself (M1 wants every name gone).
+  The reviewer calls it harmless: nothing reads those keys, 0 steps gained or lost, SBML, pictures and text the same bytes. Merged on that approval.
+- `slim/.env.example` could not be read (deny rule). It may still name the two.
