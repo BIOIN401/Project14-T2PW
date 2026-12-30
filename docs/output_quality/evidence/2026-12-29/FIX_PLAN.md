@@ -22,10 +22,10 @@ Job 281 adds to `tests/set`, so the package must shrink by as much. Candidates: 
 |---|---|---|
 | 281 | Scorecard with separate marks, so a wrong pathway cannot pass | coder started |
 | 282 | Count only: is the title molecule in the file, confirmed, dashed or absent, in the 44 finished rows of `PLANT_RUNS_2.md` | DONE, table below |
-| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | next, brief to be written |
-| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule | after 283 |
-| 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure | after 281 |
-| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3 on a few rows that found papers | after 281 |
+| 283 | One title match in place of three (`second_look.target_ids`, `title.title_matches`, the names from `target.target_names`) | coder started |
+| 284 | First line of the page and a plain field in `summary.json` say when no confirmed step makes the title molecule. Built on job 276, which mended some of these sentences | after 283 |
+| 285 | One reaction drawn twice (h_207), label names (h_219), two names for one molecule. Join only on equal ids or structure. Read job 200 first | after 281 |
+| 286 | Setting only: `SLIM_SEARCH_PAPERS` 6 against 3. Judged only on steps that come from papers 4 to 6: right, wrong or repeat. Dropped if that cannot be read cleanly for under $0.15 | after 281 |
 | 287 | Each step on the page: confirmed by a database, stated in a paper, or inferred; list where two sources disagree. Display only | after 284, same files |
 | 288 | Confirmed steps with no place: causes were counted in job 178, so only what that count left open. No neighbour-place rule | after 281 |
 | 289 | Remove the two unused parts, to pay for the new lines | after 281 |
@@ -67,3 +67,11 @@ Counted by script from the saved files, using both title matches the code has to
 - In 11 of the 32 rows with a match, only the wider match (synonyms, stereo marks) finds it. `second_look.target_ids`, which the gap search and the page use, does not. That is the case for job 283.
 - At least 3 of the 12 rows with no match do make the molecule in a confirmed step under another name (203, 206, 237, read from the step lists by an AI). So the 12 are a mix of names and real misses.
 - Dashed steps make the title molecule in 12 rows. Which rule dashed them is held (see above).
+
+## What older jobs already settle (NOW.md, checked 2026-12-29)
+
+- **189**: the empty gap search is an old finding. It searched nothing on 85 of 103 rows, on 57 of them because no molecule matched the title. A general repair touched a known missing step in 29 of 158 picks,
+  and where the search did run, 50 searches gave 1 step. Not rebuilt here. Job 283 gives the gap search a wider match but does not claim it finds steps.
+  If Angad releases the held search for the title molecule, it is narrow: only that molecule, only when nothing confirmed makes it, databases first and papers last. Asking databases across a break is what 185 was stopped on, so it stays held.
+- **243**: two equal runs often differ, and one row needs about 3 to 26 runs a side to see a gap change of 2. One run a side settles nothing. So 286 and the last live check are read step by step and not by comparing totals.
+- **200**: of 36 pairs of compounds that share a record id only 16 were one molecule. An equal id alone is not enough for 285. Left over from it: 9 repeated steps, all with a general and an exact form of one molecule.
