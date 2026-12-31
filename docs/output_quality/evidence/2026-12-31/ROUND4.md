@@ -1,0 +1,44 @@
+# Round 4 (extraction), results that rest on saved files. 2026-12-31
+Judged by `STANDARD.md` (precision, then connectivity, then coverage). Labels are scripts' unless a review is named.
+
+## Prompt extract-4 against extract-3 (job 403): no
+Gemma on 24 cached papers (A1-A12, B1-B12), `C:/t/r4/bench.py`, solid steps of the paper, three runs a side (each its own cache):
+| | run 1 | run 2 | run 3 | mean |
+|---|---|---|---|---|
+| extract-3 (A + B) | 52 | 51 | 53 | 52.0 |
+| extract-4 (A + B) | 56 | 52 | 55 | 54.3 |
++2.3 on the mean, against job 403's mark of +4. The prompt stays at extract-3. Precision of these steps was not scored. Not reviewed.
+
+## Models on the same 24 papers (extraction only): runs and cost
+| arm | runs | solid steps per run (A + B) | cost per run (24 papers) |
+|---|---|---|---|
+| Gemma (google/gemma-4-31b-it) | 3 | 52, 51, 53 | $0.08 to $0.09 |
+| Haiku 5.5 | 2 | 53, 58 | $0.14 |
+| Qwen (qwen4-35b-a3b) | 2 | 64, 62 | $0.09 |
+| Sonnet 5.5 | 1, A only | 33 (Gemma A: 36, 35, 36) | $1.24 for 12 papers |
+| DeepSeek v4.1 flash | 1, 6 papers of A | 13 | $0.43, very long replies |
+Sonnet was held for cost after its A run. Qwen is the only arm above Gemma's spread on extraction.
+
+## Qwen against Gemma in whole runs (job 414): no
+Standard set, 30 rows (25 for figures against the KEGG key), two runs a side, same package (merge 123287ad), each run its own model cache. Record `C:/t/slimfetch/j414/RESULT.md`, scripts only, not reviewed.
+| Mark | Gemma (o1, o2) | Qwen (std1, std2) | Result |
+|---|---|---|---|
+| Precision: backed share | 75.1, 76.7 (mean 75.9) | 74.5, 73.2 (mean 73.8) | **no**: 6 solid steps fail in both Qwen runs and neither Gemma run (503, 504, 411, three in 403), all on part c |
+| Connectivity: title made in both Gemma runs and neither Qwen run; pieces | 0 rows; 39, 37 | 0 rows; 41, 37 (38.5 like for like) | **no** on pieces, by 0.5 to 1 |
+| Gap measure (key path between adjacent main-chain compounds): largest gap; gaps over two | 1, 1; 0, 0 | 1, 2; 0, 0 | no gap of 3 or more on either side. Qwen's largest is a lumped step of 2 in one run. Weak test: 32 to 49 adjacent pairs per run cannot be joined by the key at all |
+| Coverage (number only), found of 183 | 162, 156 | 153, 157 | |
+Also: paper-backed steps Gemma 34, 33, Qwen 36, 37; cost per pathway about 9% lower for Qwen; failed runs Gemma 1, 1, Qwen 0, 1. The precision gap (2.1 points) has overlapping ranges on two runs a side. Gemma stays.
+
+## Obvious gaps (round 4 track 3, job 414 part 2): closed
+Answer steps absent from the pathway while the run received an unused KEGG record of that reaction: 6 (o1) and 8 (o2), against a mark of 10 in both runs. All one cause, "answered, nothing took it". In both runs: 503 R10708, 519 R04464, 522 R11372. No build.
+
+## Safety stops this round
+- The review of job 413 (step 4 scores of the checker) was stopped by a safety check before it wrote a verdict. Left stopped, not retried.
+- One of the main session's own replies was stopped mid-way while recording the corrected standard. The edits had landed; the unfinished commit was made afterwards. Nothing in it was redone or reworded.
+
+## Homology to other species (job 405, branch slim/fetch-j89's route): closed
+Saved runs: 100 plant (p3) and 11 r4 rows. 695 UniProt requests, no model call. Record `C:/t/slimfetch/j405/RESULT.md`. Not reviewed.
+- How often it fires: the old route passes 0 of 1,423 possible steps (one apparent pass was the same species under a strain id).
+- How often it would be right: of entries found by subfamily alone for 150 supported steps, 99 right, 19 wrong, 14 cannot tell (83.9% of right+wrong; mark 85%).
+- Gaps it could fill: on 57% of 560 units, 70 steps found, 52 of them already reachable by the direct EC route, 10 would add a wrong enzyme, 8 cannot be told.
+By the standard it fails on precision: it adds wrong enzymes and finds nothing the direct route does not. Not built.
