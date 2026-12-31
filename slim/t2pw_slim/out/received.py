@@ -79,6 +79,7 @@ def check_rows(search: dict) -> list[dict]:
                          f" (steps {' '.join(sorted({a['rid'] for a in c.get('accepted') or []})) or 'none'}); "
                          + ("kept" if x["pmid"] in kept else "not kept")))
     rows += [_row("paper check", "full text", f"PMID:{p}", False, f"not fetched: over the cap of {check.FETCH_CAP} full texts") for p in info.get("not_fetched") or []]
+    rows += [_row("paper check", "model", f"PMID:{x['pmid']}", False, f"check failed, not 'checked 0': {x['why']}") for x in info.get("check_failed") or []]
     if "extra_judged" in info:
         rows.append(_row("paper check", "relevance", "", False, f"{info['extra_judged']} more paper(s) judged beyond the cap; "
                          f"{len(info.get('body_search_failed') or [])} full-text step search(es) failed"))

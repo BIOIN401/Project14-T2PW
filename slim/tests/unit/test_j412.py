@@ -41,3 +41,13 @@ def test_score_counts_different_steps_not_hits():
     n, hits = plain_score(TEXT + "\n" + TEXT.split("\n")[1], steps)
     assert n == 1 and len(hits) == 2  # the same step in two paragraphs scores once
     assert plain_score("", steps) == (0, [])
+
+
+def test_choose_rejected_paper_keeps_today_place_and_unjudged_needs_a_step():
+    from t2pw_slim.inputs.check import choose
+    from t2pw_slim.inputs.search import Candidate
+    mk = lambda p, plain, checked, st=True: Candidate(pmid=p, organism_score=1.0, plain=plain, checked=checked, states_steps=st)  # noqa: E731
+    pool = [mk("a", 0, 0), mk("b", 9, 0), mk("c", 3, 2), mk("d", 5, 2), mk("e", 4, 1, None), mk("f", 8, 0, None)]
+    # b has a big plain score but the model rejected it: it keeps its place after the checked ones; f is unjudged and unaccepted: out
+    assert [c.pmid for c in choose(pool, 5)] == ["d", "c", "e", "a", "b"]
+    assert choose([mk("f", 8, 0, None)], 3) == []

@@ -266,8 +266,9 @@ def select(f: Any, llm: Any, settings: Any, name: str, organism: str, cands: lis
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
     passed.sort(key=lambda c: rank_key(c, review_bonus))
     limit = max(1, int(getattr(settings, "search_papers", 3)))
-    if steps and passed:
-        chosen, rec = check.pick(f, llm, settings, passed, steps, hits, limit)
+    pool = passed + [c for c in cands if steps and c.states_steps is None and c.pmid in hits and c.organism_score > 0.0]  # body hits the cap left unjudged
+    if steps and pool:
+        chosen, rec = check.pick(f, llm, settings, pool, steps, hits, limit)
         info.update(rec, body_hits={p: sorted(v) for p, v in hits.items() if p in {c.pmid for c in passed}})
         keep = [c.pmid for c in chosen]
     else:

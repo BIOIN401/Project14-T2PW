@@ -88,8 +88,8 @@ def body_hits(f: Any, steps: list[dict]) -> tuple[dict[str, set[str]], list[str]
     return hits, fails
 
 
-def _ask(llm: Any, steps: list[dict], pmid: str, pars: list[tuple[str, list[int]]]) -> list[tuple[int, int]]:
-    """(step index, paragraph number) pairs the model says the paragraphs state. A failed call gives none."""
+def _ask(llm: Any, steps: list[dict], pmid: str, pars: list[tuple[str, list[int]]]) -> tuple[list[tuple[int, int]], str]:
+    """((step index, paragraph number) pairs the model says the paragraphs state, why the call failed or "")."""
     version, template = load_prompt("paragraph")
     idx = sorted({i for _, t in pars for i in t})
     lines = [f"{n}. {' + '.join(steps[i]['left'][:1])} -> {' + '.join(steps[i]['right'][:1])}"
@@ -97,8 +97,8 @@ def _ask(llm: Any, steps: list[dict], pmid: str, pars: list[tuple[str, list[int]
     user = "Steps:\n" + "\n".join(lines) + "\n\nParagraphs:\n" + "\n".join(f"[{n}] {p[:1500]}" for n, (p, _) in enumerate(pars, 1))
     try:
         data = llm.ask_json(fill(template, n=len(idx)), user, f"{version}:{pmid}", require="steps").data
-    except LLMError:
-        return []
+    except LLMError as e:
+        return [], f"call failed: {str(e)[:100]}"
     out = []
     for r in (data or {}).get("steps") or [] if isinstance(data, dict) else []:
         try:
@@ -107,14 +107,22 @@ def _ask(llm: Any, steps: list[dict], pmid: str, pars: list[tuple[str, list[int]
             continue
         if r.get("states") is True and 1 <= n <= len(idx) and 1 <= k <= len(pars) and idx[n - 1] in pars[k - 1][1]:
             out.append((idx[n - 1], k))  # the paragraph must be one that touches the step
-    return out
+    return out, "" if isinstance(data, dict) else "reply could not be read"
+
+
+def choose(pool: list, limit: int) -> list:
+    """Organism, then the model's checked score, then the plain score of a paper the model checked (a rejected paper keeps
+    today's place), then today's order (``pool`` order). A paper the relevance call never judged stays only if the model accepted a step."""
+    rank = {c.pmid: i for i, c in enumerate(pool)}
+    ranked = sorted(pool, key=lambda c: (-c.organism_score, -c.checked, -(c.plain if c.checked else 0), rank[c.pmid]))
+    return [c for c in ranked if c.states_steps or c.checked][:limit]
 
 
 def pick(f: Any, llm: Any, settings: Any, passed: list, steps: list[dict], hits: dict[str, set[str]], limit: int) -> tuple[list, dict]:
     """The ``limit`` papers to read from ``passed`` (candidates that passed the relevance call, today's order), and a record.
     Organism first, then checked score, then plain score, then today's order; a paper with no full text or no step stated
     keeps today's place. Sets c.plain, c.checked and c.accepted on the papers it scored."""
-    rank = {c.pmid: i for i, c in enumerate(passed)}
+    rank = {c.pmid: i for i, c in enumerate(passed)}  # passed: the pool, today's order
     abstract = lambda c: plain_score(f"{c.title}\n\n{c.abstract}", steps)[0]  # noqa: E731
     order = sorted(passed, key=lambda c: (-len(hits.get(c.pmid, ())), -abstract(c), rank[c.pmid]))
     rec: dict = {"fetched": [], "not_fetched": [c.pmid for c in order[FETCH_CAP:]], "scored": []}
@@ -131,11 +139,12 @@ def pick(f: Any, llm: Any, settings: Any, passed: list, steps: list[dict], hits:
         if not c.plain:
             continue
         pars = best_paragraphs(found)
-        ok = _ask(llm, steps, c.pmid, pars)
+        ok, why = _ask(llm, steps, c.pmid, pars)
+        if why:
+            rec.setdefault("check_failed", []).append({"pmid": c.pmid, "why": why})
         c.checked = len({i for i, _ in ok})
         c.accepted = [{"rid": steps[i]["rid"], "paragraph": pars[k - 1][0]} for i, k in ok]
     for c, _ in scored:
         rec["scored"].append({"pmid": c.pmid, "plain": c.plain, "checked": c.checked,
                               "steps": sorted({a["rid"] for a in c.accepted})})
-    keep = sorted(passed, key=lambda c: (-c.organism_score, -c.checked, -c.plain, rank[c.pmid]))[:limit]
-    return keep, rec
+    return choose(passed, limit), rec
