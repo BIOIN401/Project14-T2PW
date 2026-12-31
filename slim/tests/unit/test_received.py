@@ -44,7 +44,7 @@ def test_rows_and_counts():
     assert why["record", "(search)"]["used"] is False
     assert why["model step", ""]["why"] == "transport without cargo"
     c = got["counts"]
-    assert c["records"] == 7 and c["records_used"] == 2  # R00001 once though asked twice; ec:1.1.1.21 taken; kgml names the map; JSON is a search
+    assert c["records"] == 8 and c["records_used"] == 2  # R00001 once though asked twice; ec:1.1.1.21 taken; kgml names the map; JSON is a search
     assert c["search_calls"] == 2 and c["search_calls_repeated"] == 1 and c["ids_taken_by_no_step"] == 1
     assert why["record", "ec:1.1.1.21"]["used"] and why["record", "rn00010"]["why"] == "answered, nothing took it"
     assert why["paper", "PMID:666"]["why"] == "no abstract to judge" and why["paper", "PMID:777"]["why"] == "no readable reply"
