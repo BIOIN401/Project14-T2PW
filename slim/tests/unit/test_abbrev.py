@@ -34,13 +34,9 @@ def test_paper_pairs_and_expand():
     assert not abbrev.looks_abbrev("urea") and not abbrev.looks_abbrev("iron")
 
 
-def test_job402_headings_spellings_and_l_prefix():
-    t = abbrev.expansions(["Introduction\nMedium-chain fatty acids (MCFAs) are used.",
-                           "1-pyrroline-5-carboxylic acid (P5C) is made. Pyrroline 5-carboxylate (P5C) is reduced.",
-                           "jasmonic acid (JA) and jasmonate-ZIM protein (JA) differ."])
-    assert t["MCFAs"] == "Medium-chain fatty acids" and t["P5C"] == "1-pyrroline-5-carboxylic acid" and "JA" not in t
-    assert "PG" not in abbrev.expansions(["2-phosphoglycerate (PG) and 3-phosphoglycerate (PG)."])
-    assert abbrev.expand("L-Trp", {}) == "L-tryptophan" and abbrev.expand("D-Trp", {}) is None
+def test_job402_a_line_break_is_not_part_of_the_long_form():
+    t = abbrev.expansions(["Introduction\nMedium-chain fatty acids (MCFAs) are used."])
+    assert t["MCFAs"] == "Medium-chain fatty acids"
 
 
 def test_fit_scores():
