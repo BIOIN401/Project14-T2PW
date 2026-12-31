@@ -22,7 +22,7 @@ from ..llm.client import LLMError
 from ..llm.schema import fill, load_prompt
 from ..lookup.http import FetchError
 from ..vendor.currency import is_currency
-from . import ncbi
+from . import check, ncbi
 from .target import adds_search, search_names, target_names
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
@@ -50,6 +50,9 @@ class Candidate:
     why: str = ""
     full_text: int = 0   # Europe PMC flags: 3 open access, 2 in PMC, 1 has a PDF, 0 none or unknown
     review: bool = False  # Europe PMC or PubMed lists it as a review
+    plain: int = 0       # job 412 (inputs/check.py): different database steps its full text touches
+    checked: int = 0     # different database steps the model says its best paragraphs state
+    accepted: list = field(default_factory=list)  # {rid, paragraph} of each step the model accepted
 
 
 @dataclass
@@ -58,6 +61,7 @@ class SearchResult:
     reasons: list[str]
     candidates: list[Candidate]
     queries: dict[str, str]
+    check: dict = field(default_factory=dict)  # inputs/check.py: what the step check fetched, scored and left out
 
 
 def _either(organism: str, form: str) -> str:
@@ -96,9 +100,9 @@ def organism_score(want: str, got: Optional[str]) -> float:
     return 1.0 if same or any(re.search(rf"(?<![a-z]){re.escape(t)}s?(?![a-z])", b) for t in typed) else 0.0  # typed: whole words only
 
 
-def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None) -> list[Candidate]:
+def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None, size: int = PER_SOURCE) -> list[Candidate]:
     d = f.get_json(EUROPEPMC, {"query": query or epmc_query(name, organism), "format": "json",
-                               "pageSize": PER_SOURCE, "resultType": "core"})
+                               "pageSize": size, "resultType": "core"})
     out = []
     for it in ((d or {}).get("resultList") or {}).get("result") or []:
         pmid = str(it.get("pmid") or "").strip()
@@ -228,10 +232,20 @@ def frame_names(pw: Any) -> list[str]:
     return (names or comps)[:FRAME_NAMES]
 
 
+def by_ids(f: Any, pmids: list[str]) -> list[Candidate]:
+    """Europe PMC records for PMIDs, 100 to a call (the form job 410 used)."""
+    out: list[Candidate] = []
+    for i in range(0, len(pmids), 100):
+        out += europepmc(f, "", "", "(" + " OR ".join(f"EXT_ID:{p}" for p in pmids[i:i + 100]) + ") AND SRC:MED", 100)
+    return out
+
+
 def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None,
-                frame: Optional[list[str]] = None) -> SearchResult:
+                frame: Optional[list[str]] = None, steps: Optional[list[dict]] = None) -> SearchResult:
     """``frame``: names from a database frame (frame_names). They add one query per source, one of them reviews only;
-    up to 8 reviews are judged first and a review wins a tie."""
+    up to 8 reviews are judged first and a review wins a tie. ``steps``: the frame's database steps (check.steps_of); they
+    add a full-text search by step, up to MAX_JUDGED more papers judged, and the choice of the papers to read by what their
+    full text says (check.pick)."""
     reasons: list[str] = []
     groups = []
     for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism)),
@@ -276,13 +290,33 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     if frame:  # the judged 30 start with up to REVIEWS_JUDGED reviews; the rest keep their order, so papers are not crowded out
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
         cands = first + [c for c in cands if c not in first]
+    hits: dict = {}
+    info: dict = {}
+    if steps:  # job 412: papers that a full-text search by step finds join the candidates
+        hits, fails = check.body_hits(f, steps)
+        info["body_search_failed"] = fails
+        try:
+            cands += [c for c in by_ids(f, [p for p in hits if p not in {x.pmid for x in cands}]) if c.pmid not in {x.pmid for x in cands}]
+        except FetchError as e:
+            reasons.append(f"Europe PMC could not give the records of the papers the step search found ({e})")
     try:  # one failed call ends the judging, not the search: the papers already answered are kept
         reasons += judge(llm, cands, name, organism) if cands else []
+        if steps:  # the papers the cap left out, the best by steps their full text matched, then open access
+            more = sorted((c for c in cands if c.states_steps is None and not c.why),
+                          key=lambda c: (-len(hits.get(c.pmid, ())), -c.full_text, -len(c.sources)))[:MAX_JUDGED]
+            info["extra_judged"] = len(more)
+            reasons += judge(llm, more, name, organism)
     except LLMError as e:
         reasons.append(f"the relevance check stopped ({e}); only the papers answered before that are used")
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
     passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
-    keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
+    limit = max(1, int(getattr(settings, "search_papers", 3)))
+    if steps and passed:
+        chosen, rec = check.pick(f, llm, settings, passed, steps, hits, limit)
+        info.update(rec, body_hits={p: sorted(v) for p, v in hits.items() if p in {c.pmid for c in passed}})
+        keep = [c.pmid for c in chosen]
+    else:
+        keep = [c.pmid for c in passed[:limit]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
         wrong_org = [c for c in cands if c.states_steps and c.organism_score == 0.0]
@@ -291,11 +325,11 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
             reasons.append(f"{len(wrong_org)} name steps but study another organism")
         reasons.append("give PubMed ids of papers that describe the steps")
     res = SearchResult(pmids=keep, reasons=reasons, candidates=cands,
-                       queries=queries)
+                       queries=queries, check=info)
     if run_dir is not None:
         Path(run_dir).mkdir(parents=True, exist_ok=True)
         text = json.dumps({"name": name, "organism": organism, "queries": res.queries, "kept": keep,
-                           "kept_reviews": [c.pmid for c in passed if c.pmid in keep and c.review],
+                           "kept_reviews": [c.pmid for c in passed if c.pmid in keep and c.review], "check": info,
                            "reasons": reasons, "candidates": [asdict(c) for c in cands]}, indent=2)
         scrub = getattr(settings, "scrub", None)  # written before the run's last guard, so it is cleaned here
         (Path(run_dir) / "search.json").write_text(scrub(text) if scrub else text, encoding="utf-8")

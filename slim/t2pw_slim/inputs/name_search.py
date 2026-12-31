@@ -7,10 +7,12 @@ Only a run with no paper and no database step stops.
 """
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from ..lookup.reactome import scout
 from ..model import Pathway
+from .check import steps_of
 from .search import find_papers, frame_names
 
 
@@ -19,7 +21,7 @@ def search_by_name(pw: Pathway, f: Any, llm: Any, settings: Any, name: str, run_
     from ..run import Stop, _soft
     frame = scout(pw, f, _soft)
     names = frame_names(frame) if frame else None
-    res = find_papers(f, llm, settings, name, pw.organism_names(), run_dir, names)
+    res = find_papers(f, llm, settings, name, pw.organism_names(), run_dir, names, steps_of(asdict(frame)) if frame else None)
     if not frame:
         if not res.pmids and settings.agent_calls <= 0:
             raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))

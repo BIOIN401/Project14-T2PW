@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..inputs import check
 from ..inputs.search import MAX_JUDGED
 from ..model import Pathway
 
@@ -61,6 +62,26 @@ def paper_rows(pw: Pathway, search: dict) -> list[dict]:
         else:
             why = f"over the limit: only {len(kept)} paper(s) are kept"
         rows.append(_row("paper", "search", f"PMID:{c.get('pmid')}", False, why))
+    return rows
+
+
+def check_rows(search: dict) -> list[dict]:
+    """Job 412 (inputs/check.py): every full text fetched to score papers, every score, and the fetches the cap left out."""
+    info = search.get("check") or {}
+    cand = {c.get("pmid"): c for c in search.get("candidates") or []}
+    kept = set(search.get("kept") or [])
+    rows = []
+    for x in info.get("fetched") or []:
+        c = cand.get(x["pmid"]) or {}
+        what = f"{x['source']}" if x["full_text"] else f"no full text ({x.get('why') or 'abstract only'})"
+        rows.append(_row("paper check", "full text", f"PMID:{x['pmid']}", x["full_text"] and x["pmid"] in kept,
+                         f"{what}; plain score {c.get('plain', 0)}, checked score {c.get('checked', 0)}"
+                         f" (steps {' '.join(sorted({a['rid'] for a in c.get('accepted') or []})) or 'none'}); "
+                         + ("kept" if x["pmid"] in kept else "not kept")))
+    rows += [_row("paper check", "full text", f"PMID:{p}", False, f"not fetched: over the cap of {check.FETCH_CAP} full texts") for p in info.get("not_fetched") or []]
+    if "extra_judged" in info:
+        rows.append(_row("paper check", "relevance", "", False, f"{info['extra_judged']} more paper(s) judged beyond the cap; "
+                         f"{len(info.get('body_search_failed') or [])} full-text step search(es) failed"))
     return rows
 
 
@@ -124,7 +145,7 @@ def not_tried(pw: Pathway, search: dict, f: Any, settings: Any) -> list[dict]:
 def build(pw: Pathway, search: dict, agent: list[dict], log: list, f: Any = None, settings: Any = None) -> dict:
     toks = _tokens(pw)
     calls = call_rows(agent, toks)
-    rows = paper_rows(pw, search) + record_rows(log, toks) + step_rows(pw) + calls
+    rows = paper_rows(pw, search) + check_rows(search) + record_rows(log, toks) + step_rows(pw) + calls
     skipped = not_tried(pw, search, f, settings)
     n = lambda w, **k: sum(r["what"] == w and all(r[a] == b for a, b in k.items()) for r in rows)  # noqa: E731
     counts = {"papers": n("paper"), "papers_read": n("paper", used=True), "records": n("record"), "records_used": n("record", used=True),

@@ -1,0 +1,12 @@
+# prompt version: paragraph-1
+You check whether numbered paragraphs of a paper state conversions of a pathway. You get numbered steps (a molecule turned
+into another molecule, with the enzyme when known) and numbered paragraphs.
+
+For each of the {n} steps, answer whether any paragraph states that conversion itself: the paper says the left molecule is
+turned into the right molecule (by that enzyme or another). Two molecules named in one paragraph without that conversion
+is "no". A paper that only cites or lists the step in passing without saying it happens is "no".
+
+Answer with one JSON object and nothing else:
+{"steps": [{"step": 1, "states": true, "paragraph": 2}, {"step": 2, "states": false, "paragraph": null}]}
+
+- One entry per step, in order. "paragraph" is the number of the paragraph that states it, or null.
