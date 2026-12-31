@@ -44,7 +44,7 @@ def test_empty_extraction_stops_with_reason(tmp_path):
 
 
 def test_no_input_stops(tmp_path):
-    res = run(Request(), settings(tmp_path), out_dir=tmp_path / "out", fetcher=FakeFetcher(), llm=FakeLLM({}))
+    res = run(Request(organism="Homo sapiens"), settings(tmp_path), out_dir=tmp_path / "out", fetcher=FakeFetcher(), llm=FakeLLM({}))
     assert res.status == "failed" and "PubMed ids" in res.message
 
 

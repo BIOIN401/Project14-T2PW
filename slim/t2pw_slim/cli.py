@@ -51,6 +51,10 @@ def _preflight(settings, batch: Path, out: Path | None) -> int:
     from .inputs import preflight as P
     from .lookup.net import fetcher
     rows = P.read_batch(batch)
+    from .run import species_error
+    if bad := [n for n, _p, _w, org in rows if species_error(org)]:  # before any request
+        print(f"{species_error('')} Rows without a species: {', '.join(bad)}", file=sys.stderr)
+        return 2
     print("CORE: " + ("on" if settings.core_api_key else "skipped (CORE_API_KEY is not set)"))
     rep = P.preflight(fetcher(str(settings.cache_dir), interval=settings.http_interval), settings, rows)
     for r in rep["rows"]:
@@ -90,7 +94,10 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
         return 0
     if args.cmd == "run":
-        from .run import Request, run
+        from .run import Request, run, species_error
+        if err := species_error(args.organism):
+            print(err, file=sys.stderr)
+            return 2
         pmids = [x.strip() for arg in args.pmid for x in arg.split(",") if x.strip()]
         texts = [Path(t).read_text(encoding="utf-8", errors="replace") for t in args.text]
         req = Request(pmids=pmids, pdf_paths=list(args.pdf), texts=texts,

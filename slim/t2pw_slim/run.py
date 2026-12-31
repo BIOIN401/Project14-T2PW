@@ -44,6 +44,11 @@ class RunResult:
 class Stop(Exception):
     """Raised by a stage that leaves the run nothing to work with."""
 NOSTEP = "No step is confirmed: every step is only possible (dashed in the drawing), so the SBML holds no reaction."
+MISSING_SPECIES = "The species is missing: give the organism of the pathway (for example its scientific name). No default is used."
+
+
+def species_error(organism: str) -> str:  # "" when given; blank and spaces are missing
+    return "" if (organism or "").strip() else MISSING_SPECIES
 
 
 def slug(s: str) -> str:
@@ -280,6 +285,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                    req.pdf_paths], "texts": len(req.texts), "pathway": req.pathway_name}})
     status, message, f = "ok", "finished", fetcher
     try:
+        if err := species_error(req.organism):
+            raise Stop(err)
         if not settings.openrouter_api_key and llm is None:
             raise Stop("OPENROUTER_API_KEY is not set. Put it in slim/.env (see .env.example).")
         f = fetcher or make_fetcher(str(settings.cache_dir), interval=settings.http_interval)

@@ -89,7 +89,7 @@ def test_untied_pdf_is_its_own_paper(tmp_path, monkeypatch):
 
 
 def test_failed_stays_failed(tmp_path):
-    res = run(Request(pmids=[PMID], pathway_name="h"), settings(tmp_path), out_dir=tmp_path / "o2",
+    res = run(Request(pmids=[PMID], pathway_name="h", organism="Homo sapiens"), settings(tmp_path), out_dir=tmp_path / "o2",
               fetcher=FakeFetcher(), llm=FakeLLM({"extract": {"steps": []}}))
     assert res.status == "failed"
 
