@@ -74,3 +74,6 @@ Not reviewed: it fails its own marks and nothing is merged.
 
 ## Name lookup for paper-only steps (job 419): no
 2 saved runs, 29 rows, no model call. Records `pieces/j419_*`. Of 89 and 83 no-id main compounds, the runs had tried 87 and 83 already. A rescue lookup (ChEBI exact name, KEGG find/compound, normal forms, stereo dropped) finds 3 of 114 distinct names. Steps that gain a Rhea or KEGG record: 0 and 1 (516 r6, real but the degradation direction, another pathway). The names are mostly not single molecules.
+
+## Safety stops, later the same night
+- A reply of the main session was stopped while it prepared job 420 (the UniProt gene route for steps whose organism has no KEGG gene). Left stopped; job 420 not started, by the main session or a coder. Three of the night's stops fell on species-gene checks (job 416 review, row 501 code reading, job 420).
