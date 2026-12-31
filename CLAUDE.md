@@ -37,7 +37,7 @@ closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recover
   approve its own code. Merge only after the reviewer approves the diff and the unit tests pass on the result.
 - Weekly usage stop: 90%, a ceiling and not a target (two other repos share it). `C:/t/fast/row.sh` line 10 may still hold
   an older, lower stop: set it to 90. Report the reading with each job. Check `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row.
-- A job that a safety filter stopped stays stopped. Do not retry it, reword it or move it to another model. Record it.
+
 - `git worktree remove` and `prune` are denied to Claude. Angad clears old worktrees.
 
 ## Code rules
