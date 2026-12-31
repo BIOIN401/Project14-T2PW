@@ -240,6 +240,41 @@ def by_ids(f: Any, pmids: list[str]) -> list[Candidate]:
     return out
 
 
+def select(f: Any, llm: Any, settings: Any, name: str, organism: str, cands: list[Candidate], steps: Optional[list[dict]],
+           review_bonus: int = 0) -> tuple[list[Candidate], list[str], dict, list[str]]:
+    """Judge the candidates, and with ``steps`` (check.steps_of) add and judge the papers a full-text search by step finds, then
+    choose the papers to read. Returns (passed, pmids kept, record for search.json, reasons). Adds papers to ``cands``."""
+    reasons: list[str] = []
+    hits: dict = {}
+    info: dict = {}
+    if steps:  # job 412: papers that a full-text search by step finds join the candidates
+        hits, fails = check.body_hits(f, steps)
+        info["body_search_failed"] = fails
+        try:
+            cands += [c for c in by_ids(f, [p for p in hits if p not in {x.pmid for x in cands}]) if c.pmid not in {x.pmid for x in cands}]
+        except FetchError as e:
+            reasons.append(f"Europe PMC could not give the records of the papers the step search found ({e})")
+    try:  # one failed call ends the judging, not the search: the papers already answered are kept
+        reasons += judge(llm, cands, name, organism) if cands else []
+        if steps:  # the papers the cap left out, the best by steps their full text matched, then open access
+            more = sorted((c for c in cands if c.states_steps is None and not c.why),
+                          key=lambda c: (-len(hits.get(c.pmid, ())), -c.full_text, -len(c.sources)))[:MAX_JUDGED]
+            info["extra_judged"] = len(more)
+            reasons += judge(llm, more, name, organism)
+    except LLMError as e:
+        reasons.append(f"the relevance check stopped ({e}); only the papers answered before that are used")
+    passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
+    passed.sort(key=lambda c: rank_key(c, review_bonus))
+    limit = max(1, int(getattr(settings, "search_papers", 3)))
+    if steps and passed:
+        chosen, rec = check.pick(f, llm, settings, passed, steps, hits, limit)
+        info.update(rec, body_hits={p: sorted(v) for p, v in hits.items() if p in {c.pmid for c in passed}})
+        keep = [c.pmid for c in chosen]
+    else:
+        keep = [c.pmid for c in passed[:limit]]
+    return passed, keep, info, reasons
+
+
 def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None,
                 frame: Optional[list[str]] = None, steps: Optional[list[dict]] = None) -> SearchResult:
     """``frame``: names from a database frame (frame_names). They add one query per source, one of them reviews only;
@@ -290,33 +325,8 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     if frame:  # the judged 30 start with up to REVIEWS_JUDGED reviews; the rest keep their order, so papers are not crowded out
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
         cands = first + [c for c in cands if c not in first]
-    hits: dict = {}
-    info: dict = {}
-    if steps:  # job 412: papers that a full-text search by step finds join the candidates
-        hits, fails = check.body_hits(f, steps)
-        info["body_search_failed"] = fails
-        try:
-            cands += [c for c in by_ids(f, [p for p in hits if p not in {x.pmid for x in cands}]) if c.pmid not in {x.pmid for x in cands}]
-        except FetchError as e:
-            reasons.append(f"Europe PMC could not give the records of the papers the step search found ({e})")
-    try:  # one failed call ends the judging, not the search: the papers already answered are kept
-        reasons += judge(llm, cands, name, organism) if cands else []
-        if steps:  # the papers the cap left out, the best by steps their full text matched, then open access
-            more = sorted((c for c in cands if c.states_steps is None and not c.why),
-                          key=lambda c: (-len(hits.get(c.pmid, ())), -c.full_text, -len(c.sources)))[:MAX_JUDGED]
-            info["extra_judged"] = len(more)
-            reasons += judge(llm, more, name, organism)
-    except LLMError as e:
-        reasons.append(f"the relevance check stopped ({e}); only the papers answered before that are used")
-    passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
-    limit = max(1, int(getattr(settings, "search_papers", 3)))
-    if steps and passed:
-        chosen, rec = check.pick(f, llm, settings, passed, steps, hits, limit)
-        info.update(rec, body_hits={p: sorted(v) for p, v in hits.items() if p in {c.pmid for c in passed}})
-        keep = [c.pmid for c in chosen]
-    else:
-        keep = [c.pmid for c in passed[:limit]]
+    passed, keep, info, more = select(f, llm, settings, name, organism, cands, steps, REVIEW_BONUS if frame else 0)
+    reasons += more
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
         wrong_org = [c for c in cands if c.states_steps and c.organism_score == 0.0]
