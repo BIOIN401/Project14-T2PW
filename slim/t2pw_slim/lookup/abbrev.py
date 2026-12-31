@@ -98,9 +98,14 @@ def expansions(texts: Iterable[str]) -> dict[str, str]:
     out = {}
     for s, longs in seen.items():
         keys = {_same_name(x) for x in longs}
-        if len(keys) == 1:
-            out[s] = min(longs, key=len)  # a tie: the spelling met first
+        located = [x for x in longs if _locant(x)]
+        if len(keys) == 1 and len({_locant(x) for x in located}) <= 1:  # "2-" and "3-" are two molecules
+            out[s] = min(located or longs, key=len)  # the spelling with the locant says more; a tie: met first
     return out
+
+
+def _locant(s: str) -> str:
+    return re.match(r"\d*", key(s))[0]
 
 
 def _same_name(s: str) -> str:
