@@ -64,6 +64,7 @@ def _valid_pair(short: str, long: str) -> Optional[str]:
 def pairs(text: str) -> list[tuple[str, str]]:
     """Every (short form, long form) written in ``text`` as "long form (SF)" or "SF (long form)"."""
     out: list[tuple[str, str]] = []
+    text = " ".join(text.split())  # job 402: a heading or line break is not a word boundary the long form may cross
     for m in _PAREN.finditer(text):
         inner = m.group(1).split(", ")[0].split("; ")[0].strip()
         head = text[max(0, m.start() - 500):m.start()]
@@ -96,10 +97,16 @@ def expansions(texts: Iterable[str]) -> dict[str, str]:
             seen.setdefault(s, {})[lf] = None
     out = {}
     for s, longs in seen.items():
-        keys = {key(x) for x in longs}
+        keys = {_same_name(x) for x in longs}
         if len(keys) == 1:
             out[s] = min(longs, key=len)  # a tie: the spelling met first
     return out
+
+
+def _same_name(s: str) -> str:
+    """Job 402: two spellings of one name: "-ic acid" or "-ate", a plural "s", a leading locant ("1-pyrroline-5-carboxylic
+    acid" and "pyrroline 5-carboxylate")."""
+    return re.sub(r"^\d+|s$", "", re.sub(r"icacid$", "ate", key(s)))
 
 
 def looks_abbrev(name: str) -> bool:
@@ -175,6 +182,8 @@ def expand(name: str, table: dict[str, str]) -> Optional[str]:
         return None
     if name in table:
         return table[name]
+    if name.startswith("L-") and name[2:] in COMMON:  # "L-Trp" is "Trp"; never "D-"
+        return COMMON[name[2:]]
     if name.endswith("s") and len(name) > 2 and name[:-1] in table:
         return table[name[:-1]]
     return None

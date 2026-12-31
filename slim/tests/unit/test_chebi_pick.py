@@ -139,7 +139,9 @@ def test_respelled_is_chebis_spelling_and_keeps_every_mark():  # job 137
     for name, want in (("N₂", "N2"), ("γ-butyrobetaine", "gamma-butyrobetaine"), ("Δ12-x", "delta12-x"),
                        ("D-arabinose-5-phosphate", "D-arabinose 5-phosphate"), ("para-amino benzoic acid", "para-aminobenzoic acid"),
                        ("4-hydroxy-phenylpyruvate", "4-hydroxyphenylpyruvate"), ("D-amino acid", "D-amino acid"),
-                       ("3-hydroxy-β-ionone", "3-hydroxy-beta-ionone"), ("glucose 6-phosphate", "glucose 6-phosphate")):
+                       ("3-hydroxy-β-ionone", "3-hydroxy-beta-ionone"), ("glucose 6-phosphate", "glucose 6-phosphate"),
+                       ("acetyl-coenzyme A", "acetyl-CoA"), ("malonyl coenzyme A", "malonyl-CoA"), ("coenzyme A", "coenzyme A"),
+                       ("2\u2011oxo\u2212x\u00ad", "2-oxo-x"), ("3\u2032-AMP", "3'-AMP")):
         assert respelled(name) == want, name
     assert not compounds.guarded("SO4(2-)") and compounds.guarded("Pi(x)")
     assert all(compounds.guarded(n, True) for n in ("P4", "B2", "D2")) and not any(compounds.guarded(n, True) for n in ("SO4(2-)", "NH3", "CO2"))
