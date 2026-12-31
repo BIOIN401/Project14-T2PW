@@ -71,3 +71,6 @@ Not reviewed: it fails its own marks and nothing is merged.
 - Species-listing rule (own map or module record plus an organism gene by EC or KO): 5 steps solid per run, joins 2 of 10 and 2 of 8 extra pieces. Mark no. The cache holds no organism-map reaction list and no PlantCyc, PathBank or MetaCyc record on any dashed step.
 - The five: 501 R07887, 515 R10478, R10480, 518 R11671, R11673, labelled right from the KEGG record only. R07887 is the case found by hand: a KO gene exists, the EC is partial.
 - Next (job 419): of the paper-only steps, 85 and 74 have a main compound with no ChEBI or KEGG id.
+
+## Name lookup for paper-only steps (job 419): no
+2 saved runs, 29 rows, no model call. Records `pieces/j419_*`. Of 89 and 83 no-id main compounds, the runs had tried 87 and 83 already. A rescue lookup (ChEBI exact name, KEGG find/compound, normal forms, stereo dropped) finds 3 of 114 distinct names. Steps that gain a Rhea or KEGG record: 0 and 1 (516 r6, real but the degradation direction, another pathway). The names are mostly not single molecules.

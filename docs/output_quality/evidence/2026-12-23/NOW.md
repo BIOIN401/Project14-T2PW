@@ -306,3 +306,5 @@ Coder prompt test, the next ten new jobs: odd numbers go to `slim-coder-old`, ev
 
 ## 2026-12-31: assumption under test (after jobs 416 to 418, three counts that built nothing)
 Assumption: most paper-only dashed steps lack a database record because their main compound has no ChEBI or KEGG id, so a name lookup would find the record. Job 419 tests it on saved runs; fewer than 10 steps per run gaining a record settles it as no.
+Result (job 419, 2 saved runs): wrong. A name lookup gives 0 and 1 paper-only steps a record (mark 10). 109 of 114 no-id names are not single molecules in ChEBI or KEGG (classes, placeholders, polymer parts, abbreviations); the one step found belongs to another pathway.
+Next assumption: many steps whose organism "has no gene" lack one only because KEGG's gene list for the species is narrower than UniProt's (unreviewed entries carry rule-based EC numbers). Job 420 tests it on saved runs.
