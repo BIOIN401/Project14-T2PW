@@ -2,7 +2,7 @@
 name: slim-coder
 description: Does exactly one T2PW slim job (code or measurement) in a worktree the main session already created, from a JOB.md brief. Never reviews, merges, pushes or spawns agents.
 tools: Read, Write, Edit, Glob, Grep, Bash
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 

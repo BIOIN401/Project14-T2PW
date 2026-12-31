@@ -2,7 +2,7 @@
 name: slim-reviewer
 description: Independently reviews T2PW slim jobs it did not write - the actual diff, or a measurement report - against the brief, slim/RULES.md and the goal. Has no Edit tool. Use after a slim-coder reports and before any merge.
 tools: Read, Glob, Grep, Bash, Write
-model: opus
+model: claude-opus-5-5
 effort: high
 ---
 
