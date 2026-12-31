@@ -392,7 +392,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     if missed: message = message.rstrip(".") + ". " + missed  # noqa: E701  a failed run says it too
     stage = "done" if status in ("ok", "abstract_only") else stopped_at
     message = _scrub(pw, settings, message)
+    from .out.received import write as write_received; got = _soft(pw, "received.json", lambda: write_received(pw, run_dir, f, settings))  # noqa: E702  job 404: one record of what the run received
     summ = summary(pw, status, stage, message, timer.times,
-                   {"needs_pdf": [{"pmid": k, "reason": v} for k, v in need.items()]} if need else None)
+                   {**({"needs_pdf": [{"pmid": k, "reason": v} for k, v in need.items()]} if need else {}), "received": got or {}})
     for p in write_all(pw, run_dir, summ): pw.note("pathway", "warn", p)  # noqa: E701
     return RunResult(status=status, stage=stage, message=message, run_dir=run_dir, pathway=pw)

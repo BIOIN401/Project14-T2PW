@@ -22,7 +22,7 @@ from urllib.parse import parse_qs
 
 FILES = {"pathway.json": "application/json", "pathway.sbml": "application/xml", "pathway.svg": "image/svg+xml", "overview.svg": "image/svg+xml",
          "pathway.html": "text/html", "description.md": "text/plain", "checks.md": "text/plain", "notes.md": "text/plain",
-         "summary.json": "application/json", "search.json": "application/json",
+         "summary.json": "application/json", "search.json": "application/json", "received.json": "application/json",
          "pwml_ready.json": "application/json", "changes.md": "text/plain", "pathway.pwml": "application/xml"}
 MAX_UPLOAD = 40 * 1024 * 1024
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>T2PW slim</title>
