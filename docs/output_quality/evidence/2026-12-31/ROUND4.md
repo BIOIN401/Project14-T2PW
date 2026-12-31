@@ -57,3 +57,10 @@ Saved runs: 100 plant (p3) and 11 r4 rows. 695 UniProt requests, no model call. 
 - How often it would be right: of entries found by subfamily alone for 150 supported steps, 99 right, 19 wrong, 14 cannot tell (83.9% of right+wrong; mark 85%).
 - Gaps it could fill: on 57% of 560 units, 70 steps found, 52 of them already reachable by the direct EC route, 10 would add a wrong enzyme, 8 cannot be told.
 By the standard it fails on precision: it adds wrong enzymes and finds nothing the direct route does not. Not built.
+
+## Strict JSON schema for the extract prompt (job 415): no, not merged
+24 saved papers, 2 runs a side, separate caches, Gemma on OpenRouter (accepted json_schema, 0 refusals in 48 runs). Branch slim/fetch-j415, 3783d9d0, +48 -7, 807 unit tests pass. Records `papers/j415_*`.
+- Precision (solid over paper steps) 0.3055 old against 0.3015 new: fail. Solid steps 55.0 against 53.5: fail. Both inside the old runs' own spread (0.297 to 0.314; 52 to 58).
+- One side empty 4 and 5 down to 0 and 0: pass. Cost 0.84 times old: pass.
+- Quote not in text rose 22, 24 to 31, 34; participant not in text 8, 12 to 16, 17. Cause not tested.
+Not reviewed: it fails its own marks and nothing is merged.
