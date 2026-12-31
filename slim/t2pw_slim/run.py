@@ -44,6 +44,11 @@ class RunResult:
 class Stop(Exception):
     """Raised by a stage that leaves the run nothing to work with."""
 NOSTEP = "No step is confirmed: every step is only possible (dashed in the drawing), so the SBML holds no reaction."
+MISSING_SPECIES = "The species is missing: give the organism of the pathway (for example its scientific name). No default is used."
+
+
+def species_error(organism: str) -> str:  # "" when given; blank and spaces are missing
+    return "" if (organism or "").strip() else MISSING_SPECIES
 
 
 def slug(s: str) -> str:
@@ -280,6 +285,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                    req.pdf_paths], "texts": len(req.texts), "pathway": req.pathway_name}})
     status, message, f = "ok", "finished", fetcher
     try:
+        if err := species_error(req.organism):
+            raise Stop(err)
         if not settings.openrouter_api_key and llm is None:
             raise Stop("OPENROUTER_API_KEY is not set. Put it in slim/.env (see .env.example).")
         f = fetcher or make_fetcher(str(settings.cache_dir), interval=settings.http_interval)
@@ -385,7 +392,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     if missed: message = message.rstrip(".") + ". " + missed  # noqa: E701  a failed run says it too
     stage = "done" if status in ("ok", "abstract_only") else stopped_at
     message = _scrub(pw, settings, message)
+    from .out.received import write as write_received; got = _soft(pw, "received.json", lambda: write_received(pw, run_dir, f, settings))  # noqa: E702  job 404: one record of what the run received
     summ = summary(pw, status, stage, message, timer.times,
-                   {"needs_pdf": [{"pmid": k, "reason": v} for k, v in need.items()]} if need else None)
+                   {**({"needs_pdf": [{"pmid": k, "reason": v} for k, v in need.items()]} if need else {}), "received": got or {}})
     for p in write_all(pw, run_dir, summ): pw.note("pathway", "warn", p)  # noqa: E701
     return RunResult(status=status, stage=stage, message=message, run_dir=run_dir, pathway=pw)

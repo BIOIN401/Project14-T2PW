@@ -22,7 +22,7 @@ from urllib.parse import parse_qs
 
 FILES = {"pathway.json": "application/json", "pathway.sbml": "application/xml", "pathway.svg": "image/svg+xml", "overview.svg": "image/svg+xml",
          "pathway.html": "text/html", "description.md": "text/plain", "checks.md": "text/plain", "notes.md": "text/plain",
-         "summary.json": "application/json", "search.json": "application/json",
+         "summary.json": "application/json", "search.json": "application/json", "received.json": "application/json",
          "pwml_ready.json": "application/json", "changes.md": "text/plain", "pathway.pwml": "application/xml"}
 MAX_UPLOAD = 40 * 1024 * 1024
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>T2PW slim</title>
@@ -34,7 +34,7 @@ FORM = """<h1>T2PW slim</h1>
 <form method="post" action="/submit" enctype="multipart/form-data">
 <label>PubMed ids (space or comma separated)</label><input name="pmids">
 <label>Pathway name (searches by name when no paper is given)</label><input name="name">
-<label>Organism</label><input name="organism" placeholder="Homo sapiens">
+<label>Organism</label><input name="organism" placeholder="Homo sapiens" required>
 <label>Pasted text</label><textarea name="text" rows="6"></textarea>
 <label>PDF</label><input type="file" name="pdf" accept="application/pdf">
 <p><button type="submit">Run</button></p></form>{jobs}"""
@@ -170,6 +170,10 @@ def handler_for(jobs: Jobs):
                 return
             form = parse_form(self.headers.get("Content-Type") or "", self.rfile.read(n))
             req = make_request(form, jobs.upload_dir)
+            from ..run import species_error
+            if err := species_error(req.organism):
+                self._send(400, PAGE.format(body=f'<p>{html.escape(err)} <a href="/">Back</a></p>').encode())
+                return
             if not (req.pmids or req.pdf_paths or req.texts or req.pathway_name):
                 self._send(400, PAGE.format(body='<p>Give PubMed ids, a PDF, text or a name. <a href="/">Back</a></p>')
                            .encode())
