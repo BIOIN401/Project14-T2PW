@@ -64,3 +64,10 @@ By the standard it fails on precision: it adds wrong enzymes and finds nothing t
 - One side empty 4 and 5 down to 0 and 0: pass. Cost 0.84 times old: pass.
 - Quote not in text rose 22, 24 to 31, 34; participant not in text 8, 12 to 16, 17. Cause not tested.
 Not reviewed: it fails its own marks and nothing is merged.
+
+## Why compounds sit only in dashed steps (job 417): count, not reviewed
+2 saved runs (o1, o2), 29 rows with data, no model call. Records `pieces/j417_*`.
+- 379 and 368 dashed steps hold the 435 dashed-only compounds. Largest groups: paper states it and no database lists it in any species 111 and 98 steps; a record exists but the organism has no gene for it about 115 (the cached KEGG answer confirms the absence in 100 of 100 checked); a KEGG record from another, bigger map 43 and 42.
+- Species-listing rule (own map or module record plus an organism gene by EC or KO): 5 steps solid per run, joins 2 of 10 and 2 of 8 extra pieces. Mark no. The cache holds no organism-map reaction list and no PlantCyc, PathBank or MetaCyc record on any dashed step.
+- The five: 501 R07887, 515 R10478, R10480, 518 R11671, R11673, labelled right from the KEGG record only. R07887 is the case found by hand: a KO gene exists, the EC is partial.
+- Next (job 419): of the paper-only steps, 85 and 74 have a main compound with no ChEBI or KEGG id.

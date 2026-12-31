@@ -303,3 +303,6 @@ Limits: the gap needs a known list, faults included until 176 is in; a gap at th
 
 Keep a change only if it adds more right steps than wrong ones, or removes wrong ones, and no right step is lost without a reason. Known steps are reported, never the only reason to keep or drop. General code only. Sonnet codes, a fresh Opus reviews.
 Coder prompt test, the next ten new jobs: odd numbers go to `slim-coder-old`, even to `slim-coder` (`PROMPT_TEST.md`).
+
+## 2026-12-31: assumption under test (after jobs 416 to 418, three counts that built nothing)
+Assumption: most paper-only dashed steps lack a database record because their main compound has no ChEBI or KEGG id, so a name lookup would find the record. Job 419 tests it on saved runs; fewer than 10 steps per run gaining a record settles it as no.
