@@ -69,7 +69,7 @@ class FakeLLM:
         self.asked = []
         self.last_provider, self.last_model = "fake", "fake-model"
 
-    def ask_json(self, system, user, prompt_version, require=None, fresh=False):
+    def ask_json(self, system, user, prompt_version, require=None, fresh=False, schema=None):
         self.asked.append((prompt_version, user[:200]))
         for k, v in self.replies.items():
             if prompt_version.startswith(k):

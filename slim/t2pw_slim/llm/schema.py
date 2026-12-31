@@ -196,3 +196,38 @@ def parse_extraction(data: Any) -> Extraction:
             ex.synonyms.append((_s(pair[0]), _s(pair[1])))  # type: ignore[arg-type]
     ex.organism_in_text = _s(data.get("organism_in_text"))
     return ex
+
+
+def _o(**props: Any) -> dict:
+    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+
+
+def _arr(item: dict, n: int = 0) -> dict:
+    return {"type": "array", "items": item, "minItems": n}
+
+
+def _null(t: str) -> dict:
+    return {"type": [t, "null"]}
+
+
+def _enum(*v: str) -> dict:
+    return {"type": "string", "enum": list(v)}
+
+
+# The extract reply shape the prompt asks for and step_from reads. A reaction has a name on each side.
+_PART = _o(name={"type": "string"}, coef=_null("number"))
+_ENZ = _o(name={"type": "string"}, gene=_null("string"), ec=_null("string"))
+_STR = {"type": "string"}
+
+
+def _step(kind: str, n: int) -> dict:
+    return _o(kind=_enum(kind), inputs=_arr(_PART, n), outputs=_arr(_PART, n), enzymes=_arr(_ENZ), place=_null("string"),
+              from_place=_null("string"), to_place=_null("string"), cargo=_arr(_STR), reversible=_null("boolean"),
+              certainty=_enum("stated", "possible"), scope=_enum("core", "neighbour"), quote=_STR)
+
+
+EXTRACT_SCHEMA = {"name": "extraction", "strict": True, "schema": _o(
+    steps=_arr({"anyOf": [_step("reaction", 1), _step("transport", 0)]}),
+    regulations=_arr(_o(regulator=_STR, regulator_kind=_enum("protein", "compound", "other"), target_enzyme=_null("string"),
+                        target_step=_null("string"), effect=_enum("activates", "inhibits", "other"), quote=_STR)),
+    synonyms=_arr(_arr(_STR)), organism_in_text=_null("string"))}

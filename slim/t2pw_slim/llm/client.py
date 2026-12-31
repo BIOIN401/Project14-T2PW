@@ -160,6 +160,7 @@ class LLM:
         self.refused = ""
         self.last_error = ""  # why the last failed call of this run failed; "" while every call has answered
         self.failed_calls = 0
+        self.schema_refused: list[str] = []  # json_schema refused by the provider: the call went on as json_object
         self.kind = ""  # the prompt kind of the call in hand
         self.calls: list[tuple[str, bool, bool, Optional[dict]]] = []
 
@@ -190,7 +191,7 @@ class LLM:
             pass
 
     # ---- one HTTP call with the HTTP retry rows ----
-    def _post(self, messages: list[dict], ignore: Optional[list[str]]) -> Answer:
+    def _post(self, messages: list[dict], ignore: Optional[list[str]], schema: Optional[dict] = None) -> Answer:
         if self.refused:
             raise LLMError(self.refused)
         key = self.settings.openrouter_api_key
@@ -201,7 +202,8 @@ class LLM:
         headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                    "HTTP-Referer": "http://localhost:8820", "X-Title": "T2PW slim"}
         body: dict = {"model": self.settings.model, "temperature": self.settings.temperature,
-                      "messages": messages, "response_format": {"type": "json_object"}}
+                      "messages": messages,
+                      "response_format": {"type": "json_schema", "json_schema": schema} if schema else {"type": "json_object"}}
         if ignore:
             body["provider"] = {"ignore": ignore}  # extra_body in the OpenAI SDK; plain JSON here
         last_err, timed_out = "", False
@@ -225,6 +227,9 @@ class LLM:
                 if status == 200:  # an error inside a reply that began: the tokens can be billed
                     self.calls.append((self.kind, False, False, a.usage))
                 last_err = a.error
+                if schema and a.status == 400:  # the provider refuses json_schema: this call goes on as json_object
+                    self.schema_refused.append(a.error[:200])
+                    return self._post(messages, ignore)
                 if a.refused and not (a.busy and attempt < len(HTTP_WAITS)):
                     self.refused = a.refused
                     raise LLMError(a.refused)
@@ -239,8 +244,8 @@ class LLM:
 
     # ---- the public call ----
     def ask_json(self, system: str, user: str, prompt_version: str, require: Optional[str] = None,
-                 fresh: bool = False) -> Reply:
-        key = self._key(prompt_version, system + "\n\n" + user)
+                 fresh: bool = False, schema: Optional[dict] = None) -> Reply:
+        key = self._key(prompt_version + ("+schema" if schema else ""), system + "\n\n" + user)
         kind = prompt_version.split(":")[0]  # some callers add the paper or step id
         if not fresh:
             hit = self._cache_get(key)
@@ -255,7 +260,7 @@ class LLM:
         empty_retries = 0
         while True:
             try:
-                a = self._post(messages, ignore)
+                a = self._post(messages, ignore, schema)
             except LLMError as e:
                 self._failed(str(e))
                 raise

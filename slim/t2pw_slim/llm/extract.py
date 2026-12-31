@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 from .client import LLM, LLMError
-from .schema import Extraction, fill, load_prompt, parse_extraction
+from .schema import EXTRACT_SCHEMA, Extraction, fill, load_prompt, parse_extraction
 
 OVERLAP_WORDS = 800
 
@@ -64,7 +64,8 @@ def extract_papers(llm: LLM, papers: list[tuple[str, str, str]], pathway: str, o
             user = (f"Paper {pid}" + (f": {title}" if title else "") +
                     (f" (part {ci} of {len(pieces)})" if len(pieces) > 1 else "") + "\n\n" + piece)
             try:
-                rep = llm.ask_json(system, user, version, require="steps", fresh=fresh)
+                rep = llm.ask_json(system, user, version, require="steps", fresh=fresh,
+                                   schema=EXTRACT_SCHEMA)
             except LLMError as e:
                 res.problems.append(f"{pid} part {ci}: the LLM call failed: {e}")
                 res.empty_chunks += 1
