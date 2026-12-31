@@ -17,7 +17,7 @@ The numbered ones need code and database lookups. They do not need you to know i
 | 5 | 312 | 310 and 311 together | Some for the labels | After both |
 | 6 | 151 | Change what a KEGG map shows the model | No | Maybe. Many missed steps stand on maps, but the wider form (150) did worse than today |
 | 7 | 185 | Look for a database reaction across a break | No for the count, some for the labels | Maybe. Never measured |
-| 8 | 152 | Let code search the loose ends when the model stops | No | Low. About 34 known steps offered among about 212 others |
+| 8 | 152 | Let code search the loose ends when the model stops | No | Reverted 2026-12-30. Low. About 34 known steps offered among about 212 others |
 | Skip | 128, 147, 173 | Little left to do | No | See "Mostly answered" |
 | Hand to someone | 226, outside review, model comparison | Read and judge pathways | Yes | See "The reading jobs" |
 
@@ -132,7 +132,7 @@ When the chain stops at one molecule and starts again at another, look for one t
 
 ### 152. Search the loose ends when the model stops
 
-**Outcome 2026-12-30:** merged, `5d4db4af`. 5 right gained, 1 wrong, 0 right lost on one live sample. Record: `evidence/2026-12-30/HAND_RESULTS.md`, `C:/t/slimfetch/j152crev/VERDICT.md`, ERRORS A226 and A232.
+**Outcome 2026-12-30:** merged as `5d4db4af`, then reverted in `4722f29b` after test t152: 0 right steps gained in both samples, median run time +15 percent, cost +16 percent. The first live sample had shown 5 right gained, 1 wrong, 0 right lost. Record: `evidence/2026-12-30/HAND_RESULTS.md`, `C:/t/slimfetch/j152crev/VERDICT.md`, ERRORS A226 (kept) and A232 (reverted code).
 
 The model often says it is done with most of its searches unused.
 
@@ -174,4 +174,9 @@ The 12 pathways of the first row: `h_218`, `h_219`, `h_221`, `h_222`, `h_226`, `
 
 ## When you finish one
 
+## Rulings of 2026-12-30
 
+- OpenAlex is dropped. No OpenAlex jobs.
+- No extra tool calls without a measured gain in output.
+- A currency-only step that makes the title triphosphate is not faded (udp2, `b2baaf84`).
+- Several places on one step are fine only when that species really has them, otherwise pick one (loc3: 140 of 153 do; loc4, `45a66b72`, shows every recorded place).
