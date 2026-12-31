@@ -141,10 +141,14 @@ def structured(info: Optional[dict[str, Any]]) -> bool:
     return bool(info and info.get("inchikey") and info.get("formula") and "." not in info["formula"])
 
 
+_PDF_MARKS = {**dict.fromkeys(range(0x2010, 0x2016), "-"), 0x2212: "-", 0x2032: "'"}  # a PDF's dashes and prime
+
+
 def respelled(name: str) -> str:
     """The name as ChEBI spells it (job 137): subscripts as digits, Greek letters as words, a space before a locant of
     "phosphate", "amino"/"hydroxy" written onto the rest. No letter or number is dropped, so a stereo mark stays."""
-    s = unicodedata.normalize("NFKC", name)
+    s = unicodedata.normalize("NFKC", name).replace("\u00ad", "").translate(_PDF_MARKS)
+    s = re.sub(r"(?<=yl)[ -][Cc]oenzyme A\b", "-CoA", s)  # job 402: an acyl "coenzyme A" is "-CoA" in ChEBI
     s = re.sub(r"(amino|hydroxy)[ -](?=(?!acid)[a-z]{4})", r"\1", s)
     s = re.sub(r"[\u0391-\u03c9]", lambda m: unicodedata.name(m[0]).split()[-1].lower(), s)
     return re.sub(r"-(?=\d+-(?:(?:bis|tris)?phosphate)\b)", " ", s)

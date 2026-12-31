@@ -64,6 +64,7 @@ def _valid_pair(short: str, long: str) -> Optional[str]:
 def pairs(text: str) -> list[tuple[str, str]]:
     """Every (short form, long form) written in ``text`` as "long form (SF)" or "SF (long form)"."""
     out: list[tuple[str, str]] = []
+    text = " ".join(text.split())  # job 402: a heading or line break is not a word boundary the long form may cross
     for m in _PAREN.finditer(text):
         inner = m.group(1).split(", ")[0].split("; ")[0].strip()
         head = text[max(0, m.start() - 500):m.start()]

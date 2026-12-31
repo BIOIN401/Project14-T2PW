@@ -34,6 +34,11 @@ def test_paper_pairs_and_expand():
     assert not abbrev.looks_abbrev("urea") and not abbrev.looks_abbrev("iron")
 
 
+def test_job402_a_line_break_is_not_part_of_the_long_form():
+    t = abbrev.expansions(["Introduction\nMedium-chain fatty acids (MCFAs) are used."])
+    assert t["MCFAs"] == "Medium-chain fatty acids"
+
+
 def test_fit_scores():
     assert abbrev.fit("sucrose-phosphate synthase", ["Solanesyl diphosphate synthase 1, chloroplastic"]) < abbrev.FIT
     assert abbrev.fit("sucrose-phosphate synthase", ["Sucrose-phosphate synthase 1"]) == 1.0
