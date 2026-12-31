@@ -1,0 +1,9 @@
+# Review of job 413 (scores of job 412 step 4) and the fix commit b05889a6. Written 2026-12-31
+Briefs: C:/t/slimfetch/j412/JOB.md "Step 4" (marks fixed before the runs), C:/t/slimfetch/j413/JOB.md. Record: C:/t/slimfetch/j413/RESULT.md, agg.out and its detail files.
+Read only; write VERDICT.md here. No model call, no commit, no live KEGG request.
+1. Recompute M1, M2, M3 on the standard rows from the --detail files with your own script: paper-backed 34/33 old against 58/54 new; backed share 75.1/76.7 against 72.5/70.3 (-4.53 points); 6 lost, 8 gained. Then the obscure rows.
+2. Is M2's fall real or a scoring artefact? The "cannot" rows (404, 406, 410: KEGG compound lists not cached) and the 8 uncached KEGG requests: do they fall on one side more than the other? Of the new solid steps that are not backed, which part fails (a, b or c) and how many come from papers the checker chose? Give a count, no right/wrong judgement of your own.
+3. M3: check the 6 lost steps against the runs (are they really absent or dashed in both new runs?) and whether 507's "wrong extra product" is the new code's doing.
+4. The fix diff: `git diff 5292c52c b05889a6` in C:/t/slimfetch/wt412, against the review conditions in C:/t/slimfetch/j412rev/VERDICT.md. Unit tests on wt412 (CLAUDE.md command, basetemp under C:/t/slimfetch/j413rev/).
+Bounded runs only: `TMO=570 bash C:/t/slimfetch/run1.sh j413rev C:/t/frz-b058 <label> <script>`. No `&`, no `python -`, no heredoc into python, never read `.env`, no glob over C:/t/fast or C:/t/slimfetch beyond j412, j412rev, j413, j413rev, wt412 and C:/t/r4/out/gemma@[on][12].
+Verdict: are the marks read right (M1 pass, M2 no, obscure M1 and M2 no)? APPROVE, APPROVE WITH CONDITIONS or REQUEST CHANGES for the scores, and separately for the fix diff. Reply in six lines at most.
