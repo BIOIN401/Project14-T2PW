@@ -36,6 +36,13 @@ Answer steps absent from the pathway while the run received an unused KEGG recor
 - The review of job 413 (step 4 scores of the checker) was stopped by a safety check before it wrote a verdict. Left stopped, not retried.
 - One of the main session's own replies was stopped mid-way while recording the corrected standard. The edits had landed; the unfinished commit was made afterwards. Nothing in it was redone or reworded.
 - The review of job 416 (why pathways arrive in pieces) was stopped by a safety check before it wrote anything. Left stopped, not retried. Job 416 stands unreviewed.
+- A reply of the main session was stopped while it read the KEGG frame's gene-test code for row 501 by hand. Left stopped; that reading was not redone.
+
+## Row 501 by hand (o1), before the stop
+Seen in the saved run, not reviewed: the dashed core steps are paper steps with an EC (r2, r3, r5; r3 repeats the solid KEGG step r10 under another compound name) and KEGG module steps with a partial EC (r13 R07887 at 6.2.1.-, r23 R07902). The cache links R07887 to KO K10526, and lists Arabidopsis genes for K10526, yet r13 is dashed as having no gene for EC 6.2.1.-. Records `C:/t/slimfetch/hand501/`.
+
+## Title molecule not made (job 418): count, not reviewed
+2 saved runs (o1, o2), 30 rows. Not made solid in 13 and 12 rows. Causes o1/o2: made only by a dashed step 4/1; another form made 1/0; no title molecule resolved, but the key's end product is made solid 6/9; no making step 2/2 (rows 401 and 412, no key). Most of the shortfall is the title name being a class or process name, not a missing step. No build. Records `C:/t/slimfetch/j418/`.
 
 ## Why pathways arrive in pieces (job 416): count, not reviewed
 2 saved runs (gemma@o1, o2, code 123287ad), 30 standard rows, no model call. Records `pieces/`.
