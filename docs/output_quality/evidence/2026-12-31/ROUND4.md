@@ -35,6 +35,14 @@ Answer steps absent from the pathway while the run received an unused KEGG recor
 ## Safety stops this round
 - The review of job 413 (step 4 scores of the checker) was stopped by a safety check before it wrote a verdict. Left stopped, not retried.
 - One of the main session's own replies was stopped mid-way while recording the corrected standard. The edits had landed; the unfinished commit was made afterwards. Nothing in it was redone or reworded.
+- The review of job 416 (why pathways arrive in pieces) was stopped by a safety check before it wrote anything. Left stopped, not retried. Job 416 stands unreviewed.
+
+## Why pathways arrive in pieces (job 416): count, not reviewed
+2 saved runs (gemma@o1, o2, code 123287ad), 30 standard rows, no model call. Records `pieces/`.
+- Pieces 40 and 38 (the package's own rule, reproduces job 414). Extra pieces 10 and 8, in 7 and 6 rows.
+- Cause of all 18 extra pieces: a dashed or faded step is what would join them (14 by one step, 4 by a chain). One molecule under two entries, a missing id and a dropped step: 0.
+- Larger: 451 of 864 and 453 of 852 non-side compounds are in no solid step; 435 per run sit only in dashed steps. A step makes the title molecule in 17 and 18 of 30 rows.
+- Not known: whether the joining dashed steps are right (the review that would have labelled them was stopped).
 
 ## Homology to other species (job 405, branch slim/fetch-j89's route): closed
 Saved runs: 100 plant (p3) and 11 r4 rows. 695 UniProt requests, no model call. Record `C:/t/slimfetch/j405/RESULT.md`. Not reviewed.
