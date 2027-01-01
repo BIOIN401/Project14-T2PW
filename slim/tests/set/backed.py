@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 SLIM = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(SLIM)]
 import backed_pass  # noqa: E402
+from backed_pass import line  # noqa: E402,F401  (the summary line lives with the pass, so every scorer prints it the same way)
 from backed_records import FULL_EC, Records, keys_of  # noqa: E402
 from score import CURRENCY, CURRENCY_IDS, GREEK, match  # noqa: E402
 
@@ -287,14 +288,6 @@ def tally(steps: list[dict]) -> Counter:
         for p in "abc":
             t["fail " + p] += s[p] == "fail"
     return t
-
-
-def line(t: Counter) -> str:
-    """A share is never printed without the steps it leaves out: backed / judgeable, then unjudgeable, then all solid."""
-    pct = lambda a, b: f"{a}/{b}" + (f" ({100 * a / b:.0f}%)" if b else "")  # noqa: E731
-    return (f"BACKED {pct(t['backed'], t['solid'] - t['cannot'])}, unjudgeable {t['cannot']}, solid {t['solid']};"
-            f" failed a {t['fail a']}, b {t['fail b']}, c {t['fail c']}"
-            f" | COVERED {pct(t['held'], t['known'])}, dashed counted {pct(t['dashed'], t['known'])}")
 
 
 def row_number(folder: str) -> str:

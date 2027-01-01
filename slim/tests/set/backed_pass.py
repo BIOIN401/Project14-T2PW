@@ -109,6 +109,14 @@ def change(base: list, fix: list) -> tuple[list, list, list]:
     return lost, new, [f for b, f in pairs if is_backed(f) and not is_backed(b)]
 
 
+def line(t: Counter) -> str:
+    """A share is never printed without the steps it leaves out: backed / judgeable, then unjudgeable, then all solid."""
+    pct = lambda a, b: f"{a}/{b}" + (f" ({100 * a / b:.0f}%)" if b else "")  # noqa: E731
+    return (f"BACKED {pct(t['backed'], t['solid'] - t['cannot'])}, unjudgeable {t['cannot']}, solid {t['solid']};"
+            f" failed a {t['fail a']}, b {t['fail b']}, c {t['fail c']}"
+            f" | COVERED {pct(t['held'], t['known'])}, dashed counted {pct(t['dashed'], t['known'])}")
+
+
 def show(s: dict) -> str:
     return f"{s['text']} [{s['a'][0]}{s['b'][0]}{s['c'][0]}] {', '.join(sorted(records(s))) or 'no record'}"
 
@@ -116,7 +124,7 @@ def show(s: dict) -> str:
 def pair_report(B, name: str, base: dict, fix: dict) -> list[str]:
     """base, fix: {"rows": {row: steps}, "live": model calls or None, "total": Counter}, scored in one pass."""
     bt, ft = base["total"], fix["total"]
-    out = [f"PAIR {name}", f"  base: {B.line(bt)}", f"  fix:  {B.line(ft)}",
+    out = [f"PAIR {name}", f"  base: {line(bt)}", f"  fix:  {line(ft)}",
            f"  backed {bt['backed']} -> {ft['backed']} ({ft['backed'] - bt['backed']:+d}); solid {bt['solid']} -> {ft['solid']}",
            f"  live model calls: base {base['live']}, fix {fix['live']}"
            + ("" if base["live"] == 0 else "  NOT A CACHE-REPLAY PAIR (base made live model calls)")]
@@ -207,13 +215,13 @@ def cli(B, argv=None) -> int:
                 say(f"{r['row']}: NOT SCORED, missed {len(r['missed'])}: {r['err'][:100]}")
             else:
                 total += r["t"]
-                say(f"{r['row']}: {B.line(r['t'])} | missed {len(r['missed'])} | answers {digest(r['reads'])}")
+                say(f"{r['row']}: {line(r['t'])} | missed {len(r['missed'])} | answers {digest(r['reads'])}")
         scored = [r for r in rows if not r["why"] and not r["err"]]
         live_calls = None if any(r["live"] is None for r in scored) else sum(r["live"] for r in scored)
         done[str(b)] = {"rows": {r["row"]: r["steps"] for r in scored}, "live": live_calls, "total": total}
         reads.update(rd)
         missed += miss
-        print(f"ALL {b} ({'hold, ' if a.hold else ''}{len(scored)} rows scored, {len(apart)} not, missed {miss}, answers {digest(rd)}): {B.line(total)}")
+        print(f"ALL {b} ({'hold, ' if a.hold else ''}{len(scored)} rows scored, {len(apart)} not, missed {miss}, answers {digest(rd)}): {line(total)}")
         if apart:
             print(f"not scored, listed apart: {len(apart) if a.hold else ', '.join(apart)}")
         if a.detail and not a.hold:
