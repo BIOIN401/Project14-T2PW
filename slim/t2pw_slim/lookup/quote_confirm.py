@@ -204,7 +204,7 @@ def ec_reaction(pw: Pathway, f: Any, code: str, r: Reaction) -> tuple[str, str, 
     step that has a KEGG id (one that has none is skipped); two reactions with a gene are an ambiguity, so neither is taken. No homology."""
     ecs = [e for e in r.ec if FULL_EC.fullmatch(e)] or _ecs(pw, f, r)
     ids = _kegg_ids(pw, r.inputs)[1] | _kegg_ids(pw, r.outputs)[1]
-    cand = set().union(*links(f, sorted(ecs), "ec").values()) - NEVER_SOLID.keys() if ecs else set()
+    cand = set(links(f, sorted(ecs), "ec")) - NEVER_SOLID.keys() if ecs else set()
     if cand and ids:
         cand = {rid for rid, cs in links(f, sorted(ids)).items() if cs >= ids} & cand
     return single_hit(*ko_genes(f, code, sorted(cand))) if cand else ("", "", [])
