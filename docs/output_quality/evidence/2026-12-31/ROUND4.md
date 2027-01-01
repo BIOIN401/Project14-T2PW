@@ -77,3 +77,19 @@ Not reviewed: it fails its own marks and nothing is merged.
 
 ## Safety stops, later the same night
 - A reply of the main session was stopped while it prepared job 420 (the UniProt gene route for steps whose organism has no KEGG gene). Left stopped; job 420 not started, by the main session or a coder. Three of the night's stops fell on species-gene checks (job 416 review, row 501 code reading, job 420).
+
+## Partial EC takes the ortholog route in the frame (job 423): no, not merged
+The frame's gene test used KEGG's ortholog groups only for a module step with no EC at all, so a partial EC (6.2.1.-) found no gene and the step was drawn dashed (ERRORS.md A238). Branch slim/fetch-j423, 0030cc2c, +2 -2 in t2pw_slim, 0 in tests, 805 unit tests pass. Records `pieces/j423_*`. Scripts only, not reviewed: it fails its own precision mark and nothing is merged.
+Runs: 30 standard rows. The first reruns drifted from o1 and o2 (row 502 found 3 papers where o1 had 0), so the base was rerun on copies of the fix runs' model caches: b1 and b2 made 0 live model calls, and each pair differs only where the fix changed the state.
+- Steps that become solid, pair 1 (k1 against b1): 5 up, 0 down. 501 R07887; 518 R11665, R11670, R11672 (module M00837, partial EC, smw has KO genes); 501 R05759 (methyl jasmonate, a knock-on of the search loop, past the title product).
+- Pair 2 (k2 against b2): the same four up; 501 loses the six split beta-oxidation halves (R07889/R07890 and its two repeats), all right. With r5 solid the search loop made 6 calls, proposed 0 and stopped; the base made 13 calls and proposed 14. Reproduced 3 of 3 from o2's cache (ERRORS.md A240).
+| Mark | base b1, b2 | fix k1, k2 | Result |
+|---|---|---|---|
+| Precision: backed share | 74.7, 75.6 (mean 75.14) | 74.1, 74.6 (mean 74.34) | **no** |
+| Connectivity: pieces; title rows lost | 39, 36; | 36, 35; 0 | pass |
+| Gap measure: largest gap; gaps over two | 1, 1; 0, 0 | 1, 1; 0, 0 | pass |
+| Coverage (number only), found of 183 | 155, 160 | 159, 164 | |
+Why precision falls: the three 518 steps are "cannot" on the scorer's species part, which tests genes by complete EC only (ERRORS.md A239); the pipeline's own ortholog check finds smw genes for all three from the cache. And pair 2 loses six backed steps to the loop's early stop. No newly solid step is wrong by its record.
+- Job 417's "record exists, organism has no gene" count (115, 117) is void: its partial-EC steps were judged by EC only. Recounted with the cached KO route: **114 (o1) and 117 (o2)**; 6 and 9 of these cannot be tested at all (no KO and no complete EC, or no code or id), so a firm no-gene holds for 108 and 108. Only 501 R07887 gains a gene. Job 417's other KO finds (515, 518) are map steps, which this change does not touch.
+- Cost $0.18 for six rerun arms. Usage 3%.
+Open for a ruling: whether the scorer should test orthologs for a step with no complete EC (A239). If those three counted as backed, the shares would read 75.0 and 75.4 (mean 75.2 against 75.14): pair 1 up, pair 2 still down by the loop. That is a reading, not a mark.
