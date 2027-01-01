@@ -1,0 +1,12 @@
+# Job 424 (round 5, arm 1): the precision scorer gets the ortholog route (ERRORS.md A239, ruled yes)
+Worktree C:/t/slimfetch/wt405, branch slim/fetch-j424 (from slim/loop 2f3f0496). Scratch C:/t/slimfetch/j424/. Common rules: C:/t/slimfetch/ROUND5_COMMON.md.
+File you may change: slim/tests/set/backed.py only (377 lines, stay at or under 400), plus one unit test file under slim/tests/unit if a pure function is added.
+
+Question: does backed.py leave right steps unbacked because it tests the species gene by complete EC only?
+Saved case: job 423 runs gemma@k1 and gemma@k2, row 518: R11665 (EC 2.3.1.-), R11670 (2.1.1.-), R11672 (2.6.1.-), module M00837, species smw. Each passes part a and c and is "cannot" on part b ("no EC or species enzyme to test"). The pipeline's own ortho_steps finds smw genes for all three from the cache (C:/t/slimfetch/j423/kocheck2.py).
+Change: in `species_part`, when the step has no complete EC, test the KEGG orthologs of the step's KEGG reaction(s) for a gene of the species, reusing `t2pw_slim.lookup.kegg_parse.ko_genes` (as `kegg_promote.gene_test` does). A gene passes; no gene proves nothing (keep "cannot", as for a step with no EC today). A step with a complete EC is judged exactly as now. Use only the step's own KEGG reaction(s), never another reaction cited on the same step (job 417 found a false pass that way: R07902 through R07899).
+Settles as "no": the new route backs no step on these runs, or backs a step that is wrong by its record.
+
+Measurement (this job changes the ruler, not the pipeline, so no new pipeline runs): rescore the same six saved runs gemma@o1, o2, b1, b2, k1, k2 with the old scorer (j413 rows already exist) and the new one (copy C:/t/slimfetch/j413/score.py to your scratch, point its sys.path at wt405/slim/tests/set and wt405/slim, write rows to C:/t/slimfetch/j424/rows/<run>/). KEGG cache only, as score.py does.
+Report per run: solid, backed, share, old and new. Say whether job 423's reading holds (b1 74.7 -> k1 75.0, b2 75.6 -> k2 75.4 if the three 518 steps were backed). List every step whose verdict changed, with its KO and gene, labelled from the record.
+Pass marks (fixed now): 1. every step that becomes backed is right by its record (its own reaction's KO, a gene of the species listed); 2. no step goes from pass to fail or cannot on any part; 3. unit tests pass (805 today). Then re-read job 423's precision mark with the new ruler on both sides (k1,k2 against b1,b2) and report it, without changing that mark.

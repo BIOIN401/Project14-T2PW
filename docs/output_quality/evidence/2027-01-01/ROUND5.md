@@ -1,0 +1,32 @@
+# Round 5, results. 2027-01-01
+Judged by `../2026-12-31/STANDARD.md`. Each arm scored as pairs (fix run, base run of slim/loop code on a copy of the fix run's model cache). Arms are kept apart, never averaged. Labels are scripts' from records unless a review is named. Nothing in this round was merged.
+
+## Arm 1, job 424: scorer ortholog route (A239). Code done, not reviewed, not merged
+Branch slim/fetch-j424, c07f0899. `tests/set/backed.py` +12 -3, test +7. 806 unit tests pass.
+Seven steps gain the species part across six runs, none lost. One of them is unclear (516 r9, another pathway), shown rather than made.
+Review: the first Opus reviewer was stopped by model safeguards before a verdict; the relaunch was refused by the auto mode check. Waits on Angad for a review route.
+Records: j424_JOB.md, j424_RESULT.md.
+
+## Arm 1b, job 424b: nine KEGG link/ko answers for row 518
+Nine live requests, one at a time, no refusal. R11670 and R11672 now backed (right), plus R11661, R11667, R11668 gain the species part. R11665 still "cannot" (needs a compound-to-reaction answer).
+Job 423's precision re-read: fix 77.11 against base 77.34 (pairs -0.02, -0.42). Still under base.
+Records: j424b_JOB.md, j424b_RESULT.md.
+
+## Arm 2, job 425: loop early stop (A240). No, not merged
+Branch slim/fetch-j425, 6ae2eac6. An empty answer no longer counts toward the dry stop. t2pw_slim +7 -6, tests +5 -5.
+Dry stops 10 to 2 on two pairs, no gained step wrong. Marks: 1 no (row 501 halves not back), 2 no (share 75.14 to 74.60), 3 no (pieces 37.5 to 38.5), 4 yes.
+Records: j425_JOB.md, j425_RESULT.md.
+
+## Job 427: is the backed-share mark fair to additions? No (not reviewed)
+All 8 runs of the 423 and 425 pairs rescored on one ruler (job 424's scorer, today's KEGG cache).
+| pair | base | fix | change |
+|---|---|---|---|
+| 423a | 77.65 | 77.62 | -0.03 |
+| 423b | 78.78 | 78.36 | -0.42 |
+| 425a | 77.65 | 77.03 | -0.61 |
+| 425b | 78.78 | 78.22 | -0.56 |
+No added step is wrong by its record in any pair. The share falls through right steps the scorer cannot back, repeats, one other-pathway step and unclear steps. Taking out every unbacked addition puts 425a and 425b at or above base (77.71, 78.90).
+Correction to "lost none": 423b lost six right backed steps (the early stop, A240), and 423a lost one unclear step that job 423's name-keyed diff missed.
+Finding: with a base share near 78%, any addition the scorer cannot fully back lowers the share, however right it is. The mark needs fixing before more code is judged by it. Job 427 suggests: no added step wrong by record, backed count not lower than base on the same pairs, share over judgable steps only or reported with about 1 point of tolerance. STANDARD.md is unchanged: Angad decides.
+Caution: the scorer reads whatever KEGG answers are cached, so backed counts for the same run rose by 3 between job 424b's rows and job 427's. Only compare rows scored in the same sitting.
+Records: j427_JOB.md, j427_RESULT.md, j427_cat.out.

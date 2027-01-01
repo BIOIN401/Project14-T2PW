@@ -1,0 +1,5 @@
+# Job 424b: settle the three prodigiosin steps with the missing KEGG answers
+Scratch C:/t/slimfetch/j424/kegg/. No branch change. Common rules: C:/t/slimfetch/ROUND5_COMMON.md, KEGG section of C:/t/slimfetch/COMMON_LOOP.md.
+Job 424's scorer (branch slim/fetch-j424, c07f0899, worktree C:/t/slimfetch/wt405, do not edit it) leaves 518 R11665, R11670, R11672 "cannot" because KEGG link/ko answers are not cached: R11665 (in a batch), R11667, R11661, R11670, R11672, R11668+R11669, R10476, R10479, R10481 (see C:/t/slimfetch/j424/RESULT.md).
+Fetch exactly those answers, one request at a time through the pipeline's own fetcher (t2pw_slim.lookup.net.fetcher with the shared cache, which keeps the machine-wide KEGG limit). No other live KEGG request.
+Then rescore row 518 (and any other row whose verdict depended on these answers) for runs o1, o2, b1, b2, k1, k2 with job 424's scorer, into C:/t/slimfetch/j424/kegg/rows/<run>/. Report: do the three steps pass part b, and are they backed; the backed shares per run; job 423's precision mark re-read (k1,k2 against b1,b2) with the new ruler, without changing the mark.
