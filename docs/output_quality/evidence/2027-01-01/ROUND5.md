@@ -98,3 +98,14 @@ No added step is wrong by its own record in any pair.
 - Job 429: still fails (a wrong step backed, A241); the measurement does not change a wrong step.
 Debate check: CONSENSUS_R3.md checked against these figures; nothing it relied on moved.
 - Job 430 MERGED into slim/loop (3e62a57f, from cd3e3b71) after Opus review: approved with two conditions (row hashes depended on row order: dropped, pass-end hash kept; held-out rows could print under --pair --hold or a failed prefetch: now totals only), both re-checked and approved. 812 unit tests pass on the merged tree, 0 survivors. From here every score uses backed.py --prefetch or --frozen, and every comparison --pair.
+
+## Job 431: A/A replay. The pair design has no floor of its own: every mark passes (not reviewed; spot-checked by the main session)
+slim/loop pipeline code (frz-7803b) replayed on copies of gemma@b1's and gemma@w1's finished model caches. 60 of 60 rows made 0 live model calls. Solid step sets identical in 30 of 30 old rows and 30 of 30 new rows (clean 23 and the 7 repeats all identical). Scored with the merged scorer from job 430's frozen copy, twice: 1103 answers, 0 missed, pass hash c2f247d3e5a5f467 both times.
+| set | original | replay |
+|---|---|---|
+| old 30 (b1, a1) | 254/305 (83%), unjudgeable 35, solid 340 | same |
+| new 30 (w1, aw1) | 203/248 (82%), unjudgeable 30, solid 278 | same |
+| clean 23 | 152/183, unjudgeable 26, solid 209 | same |
+| 7 repeat rows | 51/65, unjudgeable 4, solid 69 | same |
+So in a cache-replay pair, any difference is the change: job 423 pair a's +1 backed and job 425's +1 and +2 are real, not noise. The A/A says nothing about comparing two different sets (old against new), which remain separate live runs.
+Debate check: the A/A floor is 0, under both stop bars the debaters named (5 or 10); nothing in CONSENSUS_R3.md moves. Next by the consensus: job 423 to review if Angad reads the early-stop loss as a named reason; otherwise the write-up.
