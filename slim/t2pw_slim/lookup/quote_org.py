@@ -29,8 +29,8 @@ from typing import Any, Optional
 from ..build.rejoin import _absorb, _place_ok, other_enzyme
 from ..model import Evidence, Pathway, Reaction
 from .http import FetchError
-from .kegg import organism_code
-from .quote_confirm import confirm, one_reaction
+from .kegg import MAX_GENES, organism_code
+from .quote_confirm import confirm, ec_reaction, one_reaction
 from .quote_judge import census, judge, target_terms, passage, species  # noqa: F401  (the tests and ERRORS.md name these here)
 
 # job 136: a database that was not reached never reads as "nothing found". pw.run["databases"] keys of those that find or confirm steps
@@ -129,6 +129,12 @@ def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
             down(pw, "KEGG", e)
             pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so the check against KEGG could not be made.")
             continue
+        if not rid and (rid := (ko := ec_reaction(pw, f, code, r))[0]):  # job 429: no reaction by compounds, so by the step's complete EC
+            if other := next((x for x in pw.reactions if x is not r and any(e.db == "KEGG" and e.accession == rid for e in x.evidence)), None):
+                pw.note(r.id, "info", f"KEGG reaction {rid} (its EC number, KO {ko[1]}) is no confirmation: {other.id} already holds it.")
+                added.append({"step": r.id, "reaction": rid, "refused_for": other.id})
+                continue
+            why, against = f"{code} has genes for its KO {ko[1]}: {', '.join(ko[2][:MAX_GENES])}", None
         twin = holder(pw, r, rid) if rid else None
         if twin and other_enzyme(pw, r, twin):
             pw.note(r.id, "info", f"KEGG reaction {rid} is no confirmation: {twin.id} holds it, and this step's enzyme is another one.")
@@ -138,9 +144,10 @@ def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
             _absorb(pw, twin, r)
             added.append({"step": r.id, "reaction": rid, "why": why, "against": against, "joined_into": twin.id})
         elif rid:
-            text = f"KEGG reaction {rid} has this paper step's main compounds on its two sides, and {why}. " + (
+            text = (f"KEGG reaction {rid} is the reaction of this paper step's EC number, found by the EC and not by the compounds (its direction was not checked), and {why}." if against is None else
+                    f"KEGG reaction {rid} has this paper step's main compounds on its two sides, and {why}. " + (
                 "KEGG writes it the other way round from this step: the record can only be read against its written direction." if against
-                else "KEGG writes it this way round, which does not show the direction.")
+                else "KEGG writes it this way round, which does not show the direction."))
             r.evidence = r.evidence + [Evidence(kind="db", db="KEGG", accession=rid, note=text)]  # a new list: evidence is shared
             pw.note(r.id, "info", "Confirmed by a database: " + text)
             added.append({"step": r.id, "reaction": rid, "why": why, "against": against})

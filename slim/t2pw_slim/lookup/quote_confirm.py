@@ -192,6 +192,24 @@ def one_reaction(pw: Pathway, f: Any, code: str, r: Reaction) -> tuple[str, str,
     return rid, why, against.get(rid, False)
 
 
+def single_hit(ko: dict, has: dict) -> tuple[str, str, list[str]]:
+    """(reaction, KO, genes) of the one reaction of ``ko`` ({reaction: KOs}) that has a KO with genes in ``has`` ({KO: genes}); ("", "", []) when none or several."""
+    hit = [(rid, k, has[k]) for rid in sorted(ko) for k in ko[rid] if has.get(k)]
+    return hit[0] if len({h[0] for h in hit}) == 1 else ("", "", [])
+
+
+def ec_reaction(pw: Pathway, f: Any, code: str, r: Reaction) -> tuple[str, str, list[str]]:
+    """(KEGG reaction, its KO, the organism's genes for that KO) when the step's complete EC numbers (its own, else its enzyme's) lead to ONE
+    KEGG reaction whose KO has a gene of this organism (job 429), else ("", "", []). The reaction must link to every main compound of the
+    step that has a KEGG id (one that has none is skipped); two reactions with a gene are an ambiguity, so neither is taken. No homology."""
+    ecs = [e for e in r.ec if FULL_EC.fullmatch(e)] or _ecs(pw, f, r)
+    ids = _kegg_ids(pw, r.inputs)[1] | _kegg_ids(pw, r.outputs)[1]
+    cand = set().union(*links(f, sorted(ecs), "ec").values()) - NEVER_SOLID.keys() if ecs else set()
+    if cand and ids:
+        cand = {rid for rid, cs in links(f, sorted(ids)).items() if cs >= ids} & cand
+    return single_hit(*ko_genes(f, code, sorted(cand))) if cand else ("", "", [])
+
+
 def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str]:
     tried: list[str] = []
     if given := _given(pw, f, code, r):
