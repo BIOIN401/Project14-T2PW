@@ -63,3 +63,10 @@ The precision scorer reads whatever KEGG answers are cached, and job 426's score
 - Build the KEGG organism map client (route 1 of job 421) as a normal job: job 429, branch slim/fetch-j429, marks fixed in its JOB.md before the run, an Opus review.
 - Merge job 426's list after a narrow review (above).
 - Still open, Angad's: the backed-share mark (STANDARD.md unchanged until ruled) and how job 424 gets its review.
+
+## Job 428: four-agent debate on the next step (Angad asked for it). Consensus after two rounds
+Four Opus 5.5 agents, assigned starting positions (measure first, fix the loop, species evidence, harden and write up), predictions written before reading each other. All four rank the measurement job first in round 2.
+Recommendation: job 429 as ordered, then job 430 with no pipeline code: fill the scorer's missing KEGG answers once and freeze a hashed snapshot, replay b1, b2, w1, w2 from their own caches as an A/A null, score everything twice offline from the snapshot (old 30, clean 23 and 7 repeat rows apart), and count job 429's remaining dashed steps from the same snapshot. Job 430's frozen readings then pick the next job: one more species build, job 425, or the write-up, by thresholds fixed in advance.
+Dissent: whether 430 starts beside 429 or after it; B would still merge job 425 on a recorded early-stop loss; the stop bar for another build is 10 backed per pair above the floor (C, D) or 5 (A).
+Cost if wrong: about 0.02 spend and one job of delay. Cheapest test: replay b1 alone and score it with its replay in one pass.
+Records: debate/CONSENSUS.md, debate/BRIEF.md, POSITIONS.md, r1_*.md, r2_*.md.
