@@ -1,8 +1,9 @@
 """BACKED and COVERED: the two scores of a finished run (job 91). No model call.
 
-    python tests/set/backed.py <batch>... [--hold] [--detail out.json]   (<batch>/runs/<row>/pathway.json)
+    python tests/set/backed.py <batch>... (--prefetch | --frozen DIR) [--hold] [--detail out.json] [--pair BASE FIX]   (backed_pass.py)
+    (<batch>/runs/<row>/pathway.json). BACKED is printed over judgeable steps, always with the unjudgeable count beside it.
 
-BACKED = solid reactions that pass all three parts / all solid reactions (transports and hidden summary steps left out).
+BACKED = solid reactions that pass all three parts / the judgeable ones (all pass, or one fails; the rest are unjudgeable, counted beside) (transports and hidden summary steps left out).
 Each part is pass, fail or cannot (never counted as backed). The run's solid/possible status only picks the steps scored.
   a  a record or quote on the step is that reaction. Record (KEGG, Rhea, Reactome, Plant Reactome: read again by its id;
      PlantCyc: the equation in the evidence note): every main compound of the inputs on one side and every main compound of
@@ -23,10 +24,7 @@ COVERED = gold steps the solid reactions find (score.match) / gold steps; "dashe
 """
 from __future__ import annotations
 
-import argparse
-import csv
 import json
-import os
 import re
 import sys
 from collections import Counter
@@ -36,15 +34,16 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 SLIM = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(SLIM)]
+import backed_pass  # noqa: E402
 from backed_records import FULL_EC, Records, keys_of  # noqa: E402
 from score import CURRENCY, CURRENCY_IDS, GREEK, match  # noqa: E402
 
 from t2pw_slim.inputs.target import target_of  # noqa: E402
 from t2pw_slim.lookup import plantcyc, reactome  # noqa: E402
-from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher  # noqa: E402
+from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher  # noqa: E402,F401  (backed_pass builds the live fetcher)
 from t2pw_slim.lookup.kegg import genes, organism_code  # noqa: E402
 from t2pw_slim.lookup.kegg_link import links  # noqa: E402
-from t2pw_slim.lookup.net import fetcher  # noqa: E402
+from t2pw_slim.lookup.net import fetcher  # noqa: E402,F401
 from t2pw_slim.lookup.quote_judge import ABBREV, EPITHETS, target_terms  # noqa: E402
 from t2pw_slim.lookup.quote_org import UNREACHED  # noqa: E402
 from t2pw_slim.vendor.currency import is_currency  # noqa: E402
@@ -291,8 +290,10 @@ def tally(steps: list[dict]) -> Counter:
 
 
 def line(t: Counter) -> str:
+    """A share is never printed without the steps it leaves out: backed / judgeable, then unjudgeable, then all solid."""
     pct = lambda a, b: f"{a}/{b}" + (f" ({100 * a / b:.0f}%)" if b else "")  # noqa: E731
-    return (f"BACKED {pct(t['backed'], t['solid'])}; failed a {t['fail a']}, b {t['fail b']}, c {t['fail c']}; cannot tell {t['cannot']}"
+    return (f"BACKED {pct(t['backed'], t['solid'] - t['cannot'])}, unjudgeable {t['cannot']}, solid {t['solid']};"
+            f" failed a {t['fail a']}, b {t['fail b']}, c {t['fail c']}"
             f" | COVERED {pct(t['held'], t['known'])}, dashed counted {pct(t['dashed'], t['known'])}")
 
 
@@ -318,56 +319,7 @@ def unscored(run: Path) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("batch", nargs="+")
-    ap.add_argument("--map", action="append", help="n,pw,set CSV (default: pb36, fresh24, dev24 in C:/t/fast)")
-    ap.add_argument("--hold", action="store_true", help="score only the held-out rows, totals only")
-    ap.add_argument("--detail", help="write every step's verdicts to this JSON file (not with --hold)")
-    a = ap.parse_args(argv)
-    sys.stdout.reconfigure(encoding="utf-8")
-    maps = a.map or [f"C:/t/fast/{m}_map.csv" for m in ("fresh24", "dev24")]
-    listed = [r for m in [*maps, "C:/t/fast/pb36_map.csv"] for r in csv.DictReader(open(m, encoding="utf-8"))]
-    pb = {r["n"]: r for r in listed}  # pb36 is always read, and last: its hold rows stay hold whatever --map says
-    held = {r["n"] for r in listed if r["set"] == "hold"}
-    sets = {r["key"]: r for r in csv.DictReader((HERE / "set.csv").open(encoding="utf-8"))}
-    rec = Records(fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache", UrllibFetcher(Throttle(), timeout=90)))  # Rhea can take 40 s
-    detail = []
-    for batch in map(Path, a.batch):
-        total, rows, apart, shut = Counter(), 0, [], 0
-        for d in sorted((batch / "runs").iterdir(), key=lambda p: (len(p.name), p.name)):
-            n = row_number(d.name)
-            if (n in held) != a.hold or not (d / "pathway.json").exists():
-                continue
-            if why := unscored(d):
-                if why == SHUT:
-                    shut += 1
-                    if not a.hold:
-                        print(f"{d.name}: {SHUT}")
-                else:
-                    apart.append(f"{d.name} ({why})")
-                continue
-            mine = sets.get(d.name[2:], {}).get("pathbank") if d.name.startswith("s_") else None
-            gf = HERE.parent / "gold" / f"{mine}.json" if mine else None
-            if pb.get(n, {}).get("pw"):
-                gf = Path("C:/t/fast/pbgold") / f"{pb[n]['pw']}.json"
-            gold = json.loads(gf.read_text(encoding="utf-8")) if gf else None  # a missing gold stops the run
-            pw = json.loads((d / "pathway.json").read_text(encoding="utf-8"))
-            steps = judge(pw, rec, gold)
-            t = tally(steps)
-            if gold:
-                t["held"], t["dashed"], t["known"] = covered(pw, gold)
-            total += t
-            rows += 1
-            if not a.hold:
-                print(f"{d.name}: {line(t)}")
-                detail += [{"batch": str(batch), "row": d.name, "pathway": pw.get("name"), "organism": pw.get("organism"), **s} for s in steps]
-        left = f", {shut} not scored: KEGG was not reached" if shut else ""
-        print(f"ALL {batch} ({'hold, ' if a.hold else ''}{rows} rows{left}): {line(total)}")
-        if apart:  # a hold run names no row
-            print(f"not scored, listed apart: {len(apart) if a.hold else ', '.join(apart)}")
-    if a.detail and not a.hold:
-        Path(a.detail).write_text(json.dumps(detail, indent=1), encoding="utf-8")
-    return 0
+    return backed_pass.cli(sys.modules[__name__], argv)
 
 
 if __name__ == "__main__":
