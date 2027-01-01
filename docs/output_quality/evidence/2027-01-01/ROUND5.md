@@ -109,3 +109,24 @@ slim/loop pipeline code (frz-7803b) replayed on copies of gemma@b1's and gemma@w
 | 7 repeat rows | 51/65, unjudgeable 4, solid 69 | same |
 So in a cache-replay pair, any difference is the change: job 423 pair a's +1 backed and job 425's +1 and +2 are real, not noise. The A/A says nothing about comparing two different sets (old against new), which remain separate live runs.
 Debate check: the A/A floor is 0, under both stop bars the debaters named (5 or 10); nothing in CONSENSUS_R3.md moves. Next by the consensus: job 423 to review if Angad reads the early-stop loss as a named reason; otherwise the write-up.
+
+## Job 432: connectivity with place, count only. Most breaks are about place (reviewed, APPROVE)
+Saved runs only (gemma@b1, b2, w1, w2, made on frz-7803b). No pipeline change, no new run, no model call. Script by slim-coder (scratch, 288 lines).
+`mol` = pieces() as the page counts it; `sbml` = molecule plus place, with sbml.py's home() rule and solid transports as joins, checked against
+each pathway.sbml (agree 29/29, 29/29, 30/30, 30/30). Breaks = sbml - 1, split into place breaks (sbml - mol) and molecule breaks (mol - 1).
+| run | mol / sbml | place vs molecule breaks | place share | page "all joined" but SBML split |
+|---|---|---|---|---|
+| b1 (29) | 39 / 95 | 56 vs 10 | 85% | 14 of 22 |
+| b2 (29) | 36 / 88 | 52 vs 7 | 88% | 16 of 24 |
+| w1 (30) | 48 / 90 | 42 vs 18 | 70% (clean 23: 68%, repeat 7: 72%) | 6 of 18 |
+| w2 (30) | 47 / 92 | 45 vs 17 | 73% (clean 23: 70%, repeat 7: 76%) | 7 of 18 |
+Place causes (no place, membrane, two places, dashed transport): b1 46, 2, 5, 3; b2 42, 3, 5, 2; w1 31, 7, 4, 0; w2 36, 7, 2, 0.
+Molecule causes (dashed step, two names, other, none found): b1 9, 0, 1, 0; b2 7, 0, 0, 0; w1 15, 0, 3, 0; w2 14, 0, 2, 1.
+What-ifs, upper bounds: unplaced steps take their neighbours' agreed place: pieces 95, 88, 90, 92 to 74, 67, 64, 66, with 20, 23, 23, 24 joins no
+record supports. Membrane steps' molecules in the space beside: to 93, 85, 85, 87 (2, 3, 5, 5 unsupported).
+Checks: 6 rows by hand by the coder (b1), 6 by the main session (w1 534, 531, 540, 548; w2 553, 530), the same 6 recounted by a fresh Opus reviewer: all agree.
+Answer: location, in every run, by 70% to 88%. Next job by the counts: store the enzyme's place apart from its molecules' places. Caveat: the
+biggest place cause is a step with no place (74% to 82% of place breaks), and the place that would join is almost never recorded, so that job
+must not invent places. Reviewer's note, for Angad: if a place that comes only from an enzyme annotation were kept on the enzyme and not on its
+molecules, pieces would fall near the molecule floor (b1 46, b2 39, w1 51, w2 50). Not built.
+Records: j432_JOB.md, j432_RESULT.md, j432_VERDICT.md.
