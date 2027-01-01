@@ -44,3 +44,22 @@ def test_a_part_of_an_organelle_is_written_in_the_organelle():
     w, n = _count(_pw(["er_membrane", "endoplasmic_reticulum", "endoplasmic_reticulum"]))
     assert w.of(w.rx[0], "b") == "endoplasmic_reticulum" and n == 1
     assert NOWHERE == "not_stated"
+
+
+def _from(place_from, inferred):
+    pw = _pw(["cytosol", "cytosol", "cytosol"])
+    pw.reactions[1].place_from, pw.reactions[1].place_inferred = place_from, inferred
+    w = Where(pw)
+    return w.of(w.rx[1], "b"), w.of(w.rx[1], "c"), w.rx[1].place
+
+
+def test_rule_a_keeps_a_place_from_the_paper_or_a_reactome_record():
+    assert _from(None, False) == ("cytosol", "cytosol", "cytosol")
+    assert _from("Reactome R-X-1", True)[0] == "cytosol"
+    assert _from("Plant Reactome R-X-1", True)[0] == "cytosol"
+
+
+def test_rule_a_drops_the_molecules_place_for_any_other_source_and_keeps_the_step_place():
+    for src, inferred in (("UniProt P1", True), ("UniProt P1 (GO component)", True), ("Reactome R-X-1 (the enzyme's place)", True),
+                          ("the steps next to it (r1)", True), ("the one step next to it (a guess)", True), (None, True)):
+        assert _from(src, inferred) == (None, None, "cytosol"), src

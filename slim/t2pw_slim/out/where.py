@@ -40,8 +40,11 @@ class Where:
         self.at = {(e, p) for (_, e), p in cells.items()} | self.ends
 
     def rule(self, own: dict[tuple[str, str], Optional[str]]) -> dict[tuple[str, str], Optional[str]]:
-        """The one rule: {(step id, molecule): place} from the step's own place. Today every molecule is written where its step is."""
-        return own
+        """The one rule: {(step id, molecule): place} from the step's own place. A: a molecule is written in its step's place only when
+        the paper gave that place or a Reactome record's own molecules did; else it is "not stated". The step and its enzyme keep the place."""
+        said = {r.id for r in self.rx if r.place and (r.place_from.startswith(("Reactome ", "Plant Reactome ")) and not r.place_from.endswith("(the enzyme's place)")
+                                                      if r.place_from else not r.place_inferred)}
+        return {k: p if k[0] in said else None for k, p in own.items()}
 
     def home(self, eid: str, place: Optional[str]) -> Optional[str]:
         whole = PART_OF.get(place)
