@@ -83,3 +83,9 @@ Conditions: (1) no added step wrong by its own record; (2) backed count not belo
 - Not checked: the KO-to-gene matches of the 133 differing steps beyond reading the gene id the scorer printed; labels for steps first seen in 425/423 are taken from j427 and re-read only where the table says so. Hold rows not touched.
 - Assumed: a cache copy of the whole http folder is the frozen state; prefetch was run by both scorers first, so 0 missed means the cache holds every answer both ask. Job 424's scorer run through my driver with the branch wt405 as it stood (tests/set/backed.py, one commit ahead of loop).
 - Fits only: rows 4xx/5xx of these 12 runs. Rows of pb36, fresh24 and dev24 were not run (gold present only for those).
+
+## Review fixes (j430rev conditions)
+1. Dropped the per-row and per-batch answer hashes (the memoised records made a later row read fewer answers, so they depended on row order). Kept the pass-end hash, a union over the batches given, so it does not depend on order. The same hash is therefore only comparable for the same batch list: b2 + k2 alone gives 871dc5b567c52f1a; the 12-batch hash ecd76... / 91cb1... above stands.
+2. `pair_report(..., steps=False)` under `--hold`: totals only (both summary lines, backed and solid counts, live calls), no row or step line. Unit test on literal steps.
+Check: tests/unit 812 passed, 0 survivors; frozen pass on gemma@b2 and gemma@k2 with --pair: ALL lines identical to before minus the batch hash (260/302 unjud 42; 255/297 unjud 45), pair 260 to 255, 6 lost backed steps, missed 0.
+- Under --prefetch --hold the per-row "prefetch <row>: error" line is gone; a count of failed rows is in the PREFETCH done line. All other row-level prints already go through say() (silent under --hold). tests/unit 812 passed.
