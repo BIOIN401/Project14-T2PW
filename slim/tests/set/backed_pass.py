@@ -130,6 +130,7 @@ def pair_report(B, name: str, base: dict, fix: dict) -> list[str]:
            + ("" if base["live"] == 0 else "  NOT A CACHE-REPLAY PAIR (base made live model calls)")]
     for row in sorted(set(base["rows"]) | set(fix["rows"]), key=lambda r: (len(r), r)):
         lost, new, gained = change(base["rows"].get(row, []), fix["rows"].get(row, []))
+        out += [f"  {row} LOST unbacked solid: {show(b)}" for b in match_steps(base["rows"].get(row, []), fix["rows"].get(row, []))[1] if not is_backed(b)]
         out += [f"  {row} LOST backed: {show(b)}" + (f" -> now [{f['a'][0]}{f['b'][0]}{f['c'][0]}]" if f else " -> absent") for b, f in lost]
         out += [f"  {row} ADDED solid: {show(s)}" for s in new]
         out += [f"  {row} now backed: {show(s)}" for s in gained]

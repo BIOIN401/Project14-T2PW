@@ -59,3 +59,9 @@ def test_a_pair_whose_base_made_live_model_calls_is_not_a_cache_replay_pair():
     text = "\n".join(P.pair_report(B, "p", one, two))
     assert "NOT A CACHE-REPLAY PAIR" not in text and "501 LOST backed: a -> b" in text and "backed 1 -> 0 (-1)" in text
     assert "NOT A CACHE-REPLAY PAIR" in "\n".join(P.pair_report(B, "p", two, one))
+
+
+def test_a_lost_solid_step_that_was_never_backed_is_listed_too():
+    one = {"rows": {"9": [step("a -> b", b="fail")]}, "live": 0, "total": B.tally([step("a -> b", b="fail")])}
+    two = {"rows": {"9": []}, "live": 0, "total": B.tally([])}
+    assert "9 LOST unbacked solid: a -> b" in "\n".join(P.pair_report(B, "p", one, two))
