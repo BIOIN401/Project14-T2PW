@@ -5,7 +5,7 @@ and before the lookups, so a step it adds gets ids, enzymes and checks like any 
 object: a tool call (llm/agent_tools.py: pubmed_search, read_paper, kegg, rhea, reactome) or {"done": true}, with the steps it
 can source from the result it just saw. No native tool calling: the model is gemma on OpenRouter. At most SLIM_AGENT_CALLS tool
 calls per pathway (run.py does not call the loop when it is 0) and at most WALL seconds. It also ends after MAX_DRY searches that
-add nothing (_counts says which count) or MAX_AGAIN repeated calls in a row. Every call goes to <run>/agent.jsonl.
+showed records and added nothing (_counts says which count) or MAX_AGAIN repeated calls in a row. Every call goes to <run>/agent.jsonl.
 
 A step is checked in code (llm/agent_ground.py): a quote found in text a tool showed is `stated` and cites the paper, a tool-returned
 database id is `filled`, anything else is `possible` (dashed, not in SBML). Nothing is dropped. Steps join the pathway through the
@@ -133,11 +133,12 @@ def _tally(pw: Pathway) -> tuple[int, int]:
     return len(pw.reactions), sum(RANK[r.status] for r in pw.reactions)
 
 
-def _counts(out: Out, err: str, listed: set[str]) -> bool:
-    """Whether a live search counts toward MAX_DRY. A tool error does not. A finder (Out.finder: it lists where to look, so it
-    cannot give a step by itself) that listed something new does not; one that came back with nothing new does."""
+def _counts(out: Out, listed: set[str]) -> bool:
+    """Whether a live search counts toward MAX_DRY. One that showed no record does not (a tool error, an empty answer): the model
+    saw nothing a step could come from. A finder (Out.finder: it lists where to look, so it cannot give a step by itself)
+    that listed something new does not either; one that listed only what was listed before does."""
     if not out.finder:
-        return not err
+        return bool(out.ids)
     new = set(out.ids) - listed
     listed.update(new)
     return not new
@@ -216,7 +217,7 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
              settings)
         if is_empty(out.text, err):
             st["empty"] += 1
-        searched = _counts(out, err, listed)
+        searched = _counts(out, listed)
         shown = out.text or f"ERROR: {err}"
         mem.remember(key, st["calls"], shown)
         history.append((label, shown))

@@ -28,11 +28,11 @@ def test_solid_and_newest_steps_are_shown():
 
 def test_which_searches_count_toward_the_stop():
     listed: set[str] = set()
-    assert not agent._counts(Out("PMID 1", ["1"], True), "", listed)   # a finder that listed something new
-    assert agent._counts(Out("PMID 1", ["1"], True), "", listed)       # the same list again
-    assert agent._counts(Out("(no paper)"), "", listed)                # a finder that came back empty
-    assert not agent._counts(Out(""), "ToolError: x", listed)          # a tool error
-    assert agent._counts(Out("R00001 | a", ["R00001"]), "", listed)    # a result a step can come from
+    assert not agent._counts(Out("PMID 1", ["1"], True), listed)   # a finder that listed something new
+    assert agent._counts(Out("PMID 1", ["1"], True), listed)       # the same list again
+    assert not agent._counts(Out("(no paper)"), listed)            # an empty answer
+    assert not agent._counts(Out(""), listed)                      # a tool error
+    assert agent._counts(Out("R00001 | a", ["R00001"]), listed)    # records a step can come from
 
 
 def test_merge_again_with_a_better_source_raises_the_step_and_writes_the_file(tmp_path):
