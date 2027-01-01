@@ -12,7 +12,8 @@ Each part is pass, fail or cannot (never counted as backed). The run's solid/pos
   b  the species: a record of that species (Reactome R-HSA, R-ATH, AraCyc), a quote or paper title that names it, a KEGG
      gene of the species for an EC of the matching record (else of the step's enzyme), or a spontaneous KEGG reaction. With
      no EC, or an EC only the step claims: a gene for a KEGG reaction of the step's compounds; with no EC at all, else the
-     enzyme's UniProt entry. An EC with no gene is fail.
+     enzyme's UniProt entry. An EC with no gene is fail. With no
+     complete EC, a gene for a KEGG ortholog of the step's own matching KEGG reaction passes too; no such gene proves nothing.
   c  the pathway: a main input and a main output are reference compounds of the named subject (a side that is all currency
      is not asked). Reference: the row's gold steps; KEGG maps and modules whose title is about the subject (no such map:
      the combined maps that name it); Reactome, Plant Reactome or AraCyc pathways about it. A compound outside it counts
@@ -44,6 +45,7 @@ from t2pw_slim.lookup import plantcyc, reactome  # noqa: E402
 from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher  # noqa: E402
 from t2pw_slim.lookup.kegg import genes, organism_code  # noqa: E402
 from t2pw_slim.lookup.kegg_link import links  # noqa: E402
+from t2pw_slim.lookup.kegg_parse import ko_genes  # noqa: E402
 from t2pw_slim.lookup.net import fetcher  # noqa: E402
 from t2pw_slim.lookup.quote_judge import ABBREV, EPITHETS, target_terms  # noqa: E402
 from t2pw_slim.lookup.quote_org import UNREACHED  # noqa: E402
@@ -228,7 +230,8 @@ def judge(pw: dict, rec: Records, gold: dict | None) -> list[dict]:
                     verdicts.append("fail" if all(has_id(comp[i]) for i in ins + outs) else "cannot")
         a = next((v for v in ("pass", "cannot") if v in verdicts), "fail")
         b, why = species_part(rec, pw, code, of_sp, spont, ecs or r.get("ec", []) + [x for p in enz for x in p.get("ec", [])], bool(ecs),
-                              enz, [keys[i] for i in ins], [keys[i] for i in outs])
+                              enz, [keys[i] for i in ins], [keys[i] for i in outs],
+                              sorted({x.split()[1] for x in used if x.startswith("KEGG R")}))  # this step's own, matched by a
         out.append({"id": r["id"], "ins": ins, "outs": outs, "a": a, "b": b, "b_why": why, "a_by": used,
                     "text": " + ".join(comp[i]["name"] for i in ins) + " -> " + " + ".join(comp[i]["name"] for i in outs),
                     "enzymes": [p["name"] for p in enz],
@@ -253,7 +256,11 @@ def by_compounds(rec: Records, ins: list, outs: list) -> list[str]:
             and same_reaction(ins, outs, got[0], got[1]) for x in got[2]]
 
 
-def species_part(rec: Records, pw: dict, code, of_sp, spont, ecs, recorded, enz, ins, outs) -> tuple[str, str]:
+def ortholog_hit(code: str, ko: dict, has: dict) -> str:  # ko_genes' answer: the first gene of the species for a reaction's KO
+    return next((f"{code} gene {has[k][0]} for {k} of KEGG {r}" for r, ks in ko.items() for k in ks if has.get(k)), "")
+
+
+def species_part(rec: Records, pw: dict, code, of_sp, spont, ecs, recorded, enz, ins, outs, rids) -> tuple[str, str]:
     def gene(found: list) -> str:
         got = {k: v for k, v in genes(rec.f, code, found).items() if v} if found else {}
         return next((f"{code} gene {v[0]} for EC {k}" for k, v in got.items()), "")
@@ -271,7 +278,11 @@ def species_part(rec: Records, pw: dict, code, of_sp, spont, ecs, recorded, enz,
     if code and (hit := of_compounds()):
         return "pass", f"{hit} of the KEGG reaction of these compounds"
     own = next((p for p in enz if p.get("uniprot") and p.get("taxon") == pw.get("taxon")), None)
-    return ("pass", f"UniProt {own['uniprot']} of the species") if own else ("cannot", "no EC or species enzyme to test")
+    if own:
+        return "pass", f"UniProt {own['uniprot']} of the species"
+    if code and rids and (hit := ortholog_hit(code, *ko_genes(rec.f, code, rids))):  # job 424, ERRORS.md A239
+        return "pass", hit
+    return "cannot", "no EC or species enzyme to test"
 
 
 def covered(pw: dict, gold: dict) -> tuple[int, int, int]:  # gold steps found: by solid, with dashed; all

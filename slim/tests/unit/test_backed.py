@@ -97,3 +97,10 @@ def test_a_run_that_died_or_was_refused_is_not_scored(tmp_path):
     assert B.unscored(tmp_path) == "incomplete run"
     (tmp_path / "summary.json").write_text('{"status": "ok"}', encoding="utf-8")
     assert B.unscored(tmp_path) == ""
+
+
+def test_an_ortholog_gene_of_the_species_for_the_steps_reaction_passes_and_none_proves_nothing():
+    ko = {"R00001": ["K00001", "K00002"]}
+    assert B.ortholog_hit("xxx", ko, {"K00002": ["G1", "G2"]}) == "xxx gene G1 for K00002 of KEGG R00001"
+    assert B.ortholog_hit("xxx", ko, {"K09999": ["G1"]}) == ""
+    assert B.ortholog_hit("xxx", {}, {}) == ""
