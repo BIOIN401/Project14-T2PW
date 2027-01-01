@@ -14,7 +14,8 @@ from typing import Any
 from ..lookup.db_place import place_names
 from ..model import Pathway, clean
 from .onebox import one_box
-from .sbml import RECORDS, shown
+from .sbml import RECORDS
+from .where import Where, shown
 
 AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
@@ -121,12 +122,13 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
 
     reactions = []
     steps = [r for r in pw.reactions if shown(r)]
+    where = Where(pw)  # each molecule is drawn where the SBML writes it (out/where.py)
+    at = lambda r, p: dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref), biological_state_key=skey(where.of(r, p.ref)))  # noqa: E731
     for r in steps:
         filled = {e.accession for e in r.evidence if e.kind == "db" and e.db == "Rhea"}
         db = _db_only(r)
         quote = next((e.quote for e in r.evidence if e.quote), "")
-        left = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.inputs]
-        right = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.outputs]
+        left, right = [at(r, p) for p in r.inputs], [at(r, p) for p in r.outputs]
         name = " + ".join(_n(pw, p.ref) for p in r.inputs) + " -> " + " + ".join(_n(pw, p.ref) for p in r.outputs)
         rec = {"key": f"rxn_{r.id}", "type": "reaction", "name": name[:200],
                "direction": "<>" if r.reversible else ">", "direction_stated": bool(r.reversible and quote),

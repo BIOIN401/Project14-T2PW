@@ -16,7 +16,7 @@ from ..model import Pathway, Reaction, clean
 from .backing import backing
 from .describe_terms import _Text, _and, _solid, _spans
 from .drawing import DRAW_MAX
-from .sbml import shown
+from .where import Where, shown
 from .title import named, title_made
 
 BUDGET = 200  # words of the glance and the main route together; a longer route has its middle named as a group
@@ -71,15 +71,8 @@ class _Route:
         starts = sorted(pool, key=lambda i: (any(i in self.nxt[a] for a in pool), not (self.ins[i] - made)))
         return self.longest(pool, starts, self.nxt, lambda p: (any(self.outs[i] & self.t.targets for i in p), len(p)))
 
-    def pieces(self) -> int:
-        groups: list[set] = []  # molecules of each piece
-        for i in self.by:
-            mols = self.ins[i] | self.outs[i]
-            if self.idle(i):
-                continue
-            joined = [g for g in groups if g & mols]
-            groups = [g for g in groups if not g & mols] + [mols.union(*joined)]
-        return max(len(groups), 1)
+    def pieces(self) -> int:  # job 433: the pieces of the SBML (a molecule in each place it is written, solid transports join)
+        return Where(self.t.pw).pieces([r for i, r in self.by.items() if not self.idle(i)], self.ins, self.outs)
 
     def idle(self, i: str) -> bool:  # only carriers or currency turn over: no piece of the pathway
         return all(m in self.t.comp and self.t.currency(m) and m not in self.t.targets for m in self.ins[i] | self.outs[i])
