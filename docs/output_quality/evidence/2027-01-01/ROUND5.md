@@ -70,3 +70,9 @@ Recommendation: job 429 as ordered, then job 430 with no pipeline code: fill the
 Dissent: whether 430 starts beside 429 or after it; B would still merge job 425 on a recorded early-stop loss; the stop bar for another build is 10 backed per pair above the floor (C, D) or 5 (A).
 Cost if wrong: about 0.02 spend and one job of delay. Cheapest test: replay b1 alone and score it with its replay in one pass.
 Records: debate/CONSENSUS.md, debate/BRIEF.md, POSITIONS.md, r1_*.md, r2_*.md.
+
+## Angad rules the precision mark; the measurement fix (job 430) and job 431 start
+- STANDARD.md (2c4e17b7): precision mark is job 427's version; unjudgeable count beside every share; cache-replay pairs and fixed-answer scoring written as the rule.
+- Job 430 (running, slim/fetch-j430): scorer change and one frozen-cache rescore of jobs 423, 424, 425, 426. Brief j430_JOB.md.
+- Job 429 (KEGG organism map client): NO at mark 1, pair runs not started. In a replay of 12 sample rows it backed one wrong step (504 r4 by R09737, a ubiquinone reaction; two ECs, no compound ids) and 0 of the 4 right sample steps (the fresh run already held their reactions on database steps). Opus review of the verdict running. j429_RESULT.md.
+- Job 428 round 3 (debate/CONSENSUS_R3.md): species evidence closed on today's sources; job 425 closed NO on connectivity; next job 431, an A/A replay at 0 spend (running); job 423 goes to review only if job 430's frozen pair report shows 0 wrong, pair a not below base and only the six named losses in pair b. Open for Angad: whether a right step lost to the early stop counts as a loss named with a reason. The consensus will be checked against job 430's figures before anything is acted on.

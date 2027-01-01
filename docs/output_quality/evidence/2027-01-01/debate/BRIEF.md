@@ -31,3 +31,8 @@ A pathway name goes in; a pathway model, SBML and a drawing come out. A step cou
 
 ## Late fact (job 426 review, after round 1 began)
 7 of the new 30 rows repeat a pathway already used in an earlier set (526, 527, 529, 535, 537, 546, 554; C:/t/slimfetch/j426rev/VERDICT.md). The list is not merged. Angad decides between the 30 and the clean 23. Treat "the new set is harder" as resting on 30 rows of which 7 are repeats.
+
+## Round 3 facts (2027-01-01, after round 2)
+- The mark is RULED by Angad (settled input, not for debate): job 427's version is now in STANDARD.md (slim/loop 2c4e17b7). An added step fails only if its own record shows it wrong; the backed count may not fall below base on a pair unless each lost step is named with a reason; the share is over judgeable steps only, with the unjudgeable count printed beside every share. Also written: cache-replay pairs for every comparison; scores taken after fetching every answer or from a frozen cache, with the answer hash recorded.
+- Job 429 (KEGG organism map client) ended NO at mark 1, pair runs not started: in a replay of 12 sample rows it backed one wrong step (504 r4 by R09737, a ubiquinone reaction; two ECs, no compound ids, one gene-bearing reaction) and 0 of the 4 right sample steps (the fresh run already held their reactions on database steps, so the repeat guard refused them). C:/t/slimfetch/j429/RESULT.md. An Opus review of that verdict is running.
+- Job 430 (running now): the scorer change and a frozen-cache rescore of jobs 423, 424, 425 and 426. Its numbers are not in yet; they may move figures you rely on.
