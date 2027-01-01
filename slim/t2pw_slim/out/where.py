@@ -40,8 +40,20 @@ class Where:
         self.at = {(e, p) for (_, e), p in cells.items()} | self.ends
 
     def rule(self, own: dict[tuple[str, str], Optional[str]]) -> dict[tuple[str, str], Optional[str]]:
-        """The one rule: {(step id, molecule): place} from the step's own place. Today every molecule is written where its step is."""
-        return own
+        """The one rule: {(step id, molecule): place} from the step's own place. B: a molecule of a step with no place is written where
+        the placed steps and transport ends have it when that is exactly one place (after ``home``); else it stays "not stated"."""
+        seen: dict[str, set] = {}
+        for e, p in [(e, p) for (_, e), p in own.items()] + list(self.ends):
+            if p:
+                seen.setdefault(e, set()).add(self.home(e, p))
+        out = {}
+        for (rid, e), p in own.items():
+            one = seen.get(e, ())
+            out[rid, e] = p or (next(iter(one)) if len(one) == 1 else None)
+            if out[rid, e] and not p and e not in self.pointed.setdefault(rid, []):
+                self.pointed[rid].append(e)
+        self.pointed = {k: v for k, v in self.pointed.items() if v}
+        return out
 
     def home(self, eid: str, place: Optional[str]) -> Optional[str]:
         whole = PART_OF.get(place)

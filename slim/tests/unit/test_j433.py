@@ -20,11 +20,11 @@ def _count(pw, **kw):
     return w, w.pieces(w.rx, ins, outs, **kw)
 
 
-def test_today_every_molecule_is_written_where_its_step_is():
-    w, n = _count(_pw(["cytosol", None, "cytosol"]))
+def test_a_molecule_nobody_places_is_written_not_stated():
+    w, n = _count(_pw(["cytosol", None, None]))
     r2 = w.rx[1]
-    assert (w.of(r2, "b"), w.of(r2, "c"), w.of(w.rx[0], "b")) == (None, None, "cytosol")
-    assert n == 3  # b is written twice (cytosol, not stated) and c twice, and nothing joins them
+    assert (w.of(r2, "b"), w.of(r2, "c"), w.of(w.rx[2], "c")) == ("cytosol", None, None)
+    assert n == 1  # r2 joins b in the cytosol to c, which no step places
 
 
 def test_a_solid_transport_joins_two_places():
@@ -44,3 +44,25 @@ def test_a_part_of_an_organelle_is_written_in_the_organelle():
     w, n = _count(_pw(["er_membrane", "endoplasmic_reticulum", "endoplasmic_reticulum"]))
     assert w.of(w.rx[0], "b") == "endoplasmic_reticulum" and n == 1
     assert NOWHERE == "not_stated"
+
+
+def test_rule_b_points_a_molecule_of_an_unplaced_step_to_the_one_place_others_have_it():
+    w, n = _count(_pw(["cytosol", None, "cytosol"]))
+    r2 = w.rx[1]
+    assert (w.of(r2, "b"), w.of(r2, "c"), w.pointed) == ("cytosol", "cytosol", {"r2": ["b", "c"]}) and n == 1
+
+
+def test_rule_b_leaves_two_places_and_no_place_not_stated():
+    w, _ = _count(_pw(["cytosol", None, "plastid"], [Transport(id="t1", cargo=["c"], from_place="cytosol", to_place="plastid", status="stated")]))
+    assert w.of(w.rx[1], "c") is None  # c is written in two places
+    assert w.of(w.rx[1], "b") == "cytosol"
+    w, _ = _count(_pw([None, None, None]))
+    assert w.pointed == {} and w.of(w.rx[0], "a") is None
+
+
+def test_rule_b_counts_an_unplaced_step_between_two_real_places_as_a_break():
+    pw = _pw(["cytosol", None, "plastid"])  # r2 is b -> c; b is only in the cytosol, c only in the plastid
+    w = Where(pw)
+    ins = {r.id: {p.ref for p in r.inputs} for r in w.rx}
+    outs = {r.id: {p.ref for p in r.outputs} for r in w.rx}
+    assert (w.pieces(w.rx, ins, outs, cut=False), w.pieces(w.rx, ins, outs)) == (1, 2)

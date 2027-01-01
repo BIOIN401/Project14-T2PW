@@ -252,6 +252,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         elif r.place_inferred:
             lines.append("Place inferred: the paper gives no place for this step; its compartment is the one of the "
                          "stated steps next to it.")
+        if r.id in w.pointed:
+            lines.append("Place of this step not stated: " + ", ".join(dict.fromkeys(clean(elements[x].name) for x in w.pointed[r.id])) +
+                         " written where the steps with a stated place have the same molecule (one place).")
         lines += widened([(p.ref, w.cell(r, p.ref)) for p in r.inputs + r.outputs])
         if any(p.coef is None for p in r.inputs + r.outputs):
             lines.append("Stoichiometry 1 is written where the paper and Rhea gave none.")
