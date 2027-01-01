@@ -53,7 +53,7 @@ List and KEGG key committed before any run (de175b08, cf906063, branch slim/fetc
 | title made / failed | 15 / 0 | 16 / 0 | 16 / 1 | 16 / 1 |
 The new rows are harder: about 2 points lower on backed share, more pieces, and one gap of 4 in both runs (row 543, a lumped methyl-transfer step). The new list does not replace the old one. From here on every job reports the old 30 and the new 30 apart, never averaged.
 Run note: two w2 batches overlapped for about 25 minutes (up to 4 rows at once); rows 540 and 541 were rerun alone. Cost of the 60 runs 0.67; round spend 8.23 of 9.00.
-Review (Angad 2027-01-01: merge once reviewed; scope: key built before any run, no row overlaps new30, dev24, fresh24, pb36 or tests/gold): sent to a fresh Opus reviewer.
+Review (Angad 2027-01-01: merge once reviewed; scope: key built before any run, no row overlaps new30, dev24, fresh24, pb36 or tests/gold): REJECT, not merged. Key built before any run: pass (key written 23:19:02, committed 23:19:26, first run 23:20:12). Overlap: fail. 7 of 30 rows repeat a pathway already used in the same organism: 529 (tests/gold PW012904), 535 and 554 (pb36 row 17; 535 also new30 h01, and 535 is a subset of 554), 537 and 546 (dev24 rows 120 and 114), 527 and 526 (new30 p01 and p06). Cause: the set was checked by name words only, new30 and tests/gold were not checked. Held-out rows, totals only: no name overlap, but one held-out row holds all 4 steps of one new row. The set has been run, so swapping rows now would change it after results were seen; the reviewer suggests reporting the clean 23 rows apart. Angad decides. Job 429 reports the new set on all 30 and on the clean 23 (added before its runs).
 Records: j426_JOB.md, j426_RESULT.md.
 
 ## Scoring rule (Angad 2027-01-01)
