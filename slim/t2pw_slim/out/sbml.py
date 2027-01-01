@@ -109,7 +109,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
 
     w = Where(pw)  # where each molecule of a step is written (out/where.py)
     rx, tx = w.rx, w.tx
-    used_places = {r.place or NOWHERE for r in rx}
+    used_places = {r.place or NOWHERE for r in rx} | {p or NOWHERE for p in w.cells.values()}  # a molecule may be written where its step is not
     for t in tx:
         used_places |= {t.from_place or NOWHERE, t.to_place or NOWHERE}
     comp_ids: dict[str, str] = {}
