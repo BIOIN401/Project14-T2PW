@@ -15,4 +15,10 @@ Files: r3_A..D.md. Settled input: STANDARD.md precision mark (job 427's version)
 3. D: whether a new piece from an unclear step counts as "a new break in the main route" is a reading of the connectivity mark (job 425's pair b), Angad's.
 
 ## Checked against job 430's rescore
-Pending: to be filled when job 430 reports. Every figure above marked "job 427" is an old-ruler or cross-pass figure and must be re-read from job 430's frozen pass before job 423 is reviewed.
+Checked on job 430's frozen pass (answer hashes ecd7606787d70f0b loop scorer, 91cb1a640e1f3d13 job 424's scorer; job 430 under Opus review):
+- Job 423 pair a: backed 254 to 255 (loop scorer), 264 to 268 (424 scorer); 0 added steps wrong. The consensus relied on job 427's 264 to 267: same direction, holds.
+- Job 423 pair b: backed 260 to 255 (loop), 271 to 269 (424). The only backed steps lost are the six named early-stop steps (501 R07889, R07890, R07893, R07894, R07897, R07898); the fix also gained R07887. The consensus's condition reads exactly as stated: 423 goes to review if Angad reads the early-stop loss as a named reason, and stays NO if not. Nothing moved.
+- One label the consensus did not weigh: 423a's added 501 R05759 (jasmonic acid to methyl jasmonate) is unclear, not "another pathway": its own KEGG record is on rn00592 with the jasmonate steps. If it were ruled another pathway, 423a would fail condition 1.
+- Job 425: passes precision now (backed +1 and +2 on both scorers, 0 wrong). The consensus closed it on connectivity (pieces 37.5 to 38.5), which the scorer does not touch: holds.
+- "The new set is harder": judgeable share 82% and 83% (new) against 83% and 86% (old), clean 23 at 82 to 83%. Still lower by 1 to 3 points; whether that exceeds pair noise waits on job 431's A/A figure.
+- Shares over judgeable steps are about 82 to 86%, not the 73 to 79% of all solid steps the debate quoted. No proposal rested on the level itself.

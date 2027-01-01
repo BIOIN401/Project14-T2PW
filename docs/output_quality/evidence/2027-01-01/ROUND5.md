@@ -77,3 +77,23 @@ Records: debate/CONSENSUS.md, debate/BRIEF.md, POSITIONS.md, r1_*.md, r2_*.md.
 - Job 429 (KEGG organism map client): NO at mark 1, pair runs not started. In a replay of 12 sample rows it backed one wrong step (504 r4 by R09737, a ubiquinone reaction; two ECs, no compound ids) and 0 of the 4 right sample steps (the fresh run already held their reactions on database steps). Opus review of the verdict running. j429_RESULT.md.
 - Job 428 round 3 (debate/CONSENSUS_R3.md): species evidence closed on today's sources; job 425 closed NO on connectivity; next job 431, an A/A replay at 0 spend (running); job 423 goes to review only if job 430's frozen pair report shows 0 wrong, pair a not below base and only the six named losses in pair b. Open for Angad: whether a right step lost to the early stop counts as a loss named with a reason. The consensus will be checked against job 430's figures before anything is acted on.
 - Job 429 review (Opus): CONFIRM NO. The wrong back (504 r4 by R09737) is real and comes from the brief (EC alone when no compound has a KEGG id, copied from job 421's route; job 421 removed R09737 by hand), not from a code bug. The coder reran rows on a copy of the model cache (87 of 558 model calls live) rather than replaying saved runs, but the wrong back would happen on the saved run too. Unit tests on a24c9b33: 809 pass. Nothing merged. ERRORS A241. Open for Angad: should a step be backed by EC alone when none of its compounds has a KEGG id (no drops the wrong step and the right 513 r5)?
+
+## Job 430: the measurement fix. All three marks pass; under Opus review, not merged yet
+Branch slim/fetch-j430, 3cde8d39. New slim/tests/set/backed_pass.py (+235), backed.py +8 -63 (322 lines), tests/unit +67; t2pw_slim 0. `--prefetch` or `--frozen DIR`, `--pair BASE FIX`. Every share prints as backed/judgeable (%), unjudgeable N, solid N. 811 unit tests pass.
+Frozen pass: 12 runs with each scorer, 0 live requests, 0 missed answers, pass 1 equals pass 2 on every row. Frozen copy C:/t/slimfetch/j430/frozen/http; answer hash ecd7606787d70f0b (slim/loop scorer), 91cb1a640e1f3d13 (job 424's).
+Every pair's base made 0 live model calls.
+| pair | backed, slim/loop scorer | backed, job 424's scorer |
+|---|---|---|
+| 423a | 254 to 255 | 264 to 268 |
+| 423b | 260 to 255 | 271 to 269 |
+| 425a | 254 to 255 | 264 to 265 |
+| 425b | 260 to 262 | 271 to 273 |
+No added step is wrong by its own record in any pair.
+
+### Which failed jobs pass under the fixed measurement
+- Job 425: passes precision now (backed +1 and +2 on both scorers, 0 wrong). Still fails connectivity (pieces 37.5 to 38.5), which the scorer does not touch. So job 425 still fails.
+- Job 423: pair a passes. Pair b's backed count falls (260 to 255; 271 to 269), and the only backed steps lost are six right steps (501 R07889, R07890, R07893, R07894, R07897, R07898) that the fix run's loop dropped after stopping early (A240). Whether that counts as "named with a reason" decides it: read as a reason, job 423 passes all three marks; read as a loss, it fails. Angad's reading. Also for Angad: 423a's added R05759 (jasmonic acid to methyl jasmonate) is labelled unclear because its own KEGG record sits on the jasmonate map; ruled another pathway, 423a would fail condition 1.
+- Job 424 (the scorer's ortholog route): passes. 133 step rows go from cannot to pass on part b, none lost, none wrong; 10 to 14 fewer unjudgeable steps a run. Still needs an Opus review before merge (Angad's open question).
+- Job 426 (a set, not a change): the pair conditions do not apply. Judgeable share new 82% and 83% against old 83% and 86% (slim/loop scorer); clean 23 at 82 to 83%, the 7 repeat rows 78% and 85%: the repeats do not explain the gap. Its merge was rejected for the row overlap, which the measurement does not change.
+- Job 429: still fails (a wrong step backed, A241); the measurement does not change a wrong step.
+Debate check: CONSENSUS_R3.md checked against these figures; nothing it relied on moved.
