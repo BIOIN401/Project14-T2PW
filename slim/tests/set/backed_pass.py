@@ -192,11 +192,13 @@ def cli(B, argv=None) -> int:
     cache = a.frozen or os.environ.get("SLIM_CACHE_DIR") or str(B.SLIM / ".cache")
     if a.prefetch:
         live = B.fetcher(cache, B.UrllibFetcher(B.Throttle(), timeout=90))  # Rhea can take 40 s
+        failed = 0
         for b in batches:
             for r in run_rows(B, b, B.Records(live), maps, a.hold, only):
-                if r["err"]:
+                failed += bool(r["err"])
+                if r["err"] and not a.hold:  # a hold run names no row
                     print(f"prefetch {r['row']}: {r['err'][:150]}")
-        print(f"PREFETCH done: {live.requests} live requests, {live.hits} cache hits, cache {cache}")
+        print(f"PREFETCH done: {live.requests} live requests, {live.hits} cache hits, {failed} rows failed, cache {cache}")
     fz, off = Frozen(str(cache).rstrip("/\\") + "/http"), Offline()
     rec, reads, missed, done = B.Records(CachedFetcher(off, fz, FROZEN_DAY)), {}, 0, {}
     pull = lambda: (fz.take(), off.take())  # noqa: E731
