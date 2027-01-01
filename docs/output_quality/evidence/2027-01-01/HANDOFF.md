@@ -37,3 +37,10 @@ Score as pairs: fix run, then a base run of current slim/loop on a COPY of that 
 - Starting a second runner on an arm that is still running (w2 duplicate, 02:07): check for live play*.py processes first.
 - Retrying or rewording a brief that safeguards or a safety classifier stopped; reviewing your own code.
 - New worktrees (about 149 registered; removal is blocked for Claude).
+
+## Final state (all arms reported, ~09:20Z)
+- 424: not reviewed (see above). 424b: R11670, R11672 backed with 9 fetched KEGG answers; R11665 still cannot. 423 re-read: fix 77.11 vs base 77.34, still not met.
+- 425: not merged. 427: no wrong step came in on any of 4 pairs; the backed-share mark punishes thin-evidence additions. Proposed fair mark in j427/RESULT.md. Ruling for Angad.
+- 421/422: only the KEGG organism map route passes (6 of 20, group A only, 0 wrong). Client not built: Angad orders it or not.
+- 426: second 30 rows keyed and run twice (share 73.0/72.9, largest gap 4). Branch slim/fetch-j426 holds list and key (docs only, not yet on slim/loop: merge needs Angad's go and a review).
+Open for Angad: review route for 424; the precision mark (427); client for route 1 (421); merging 426's list.

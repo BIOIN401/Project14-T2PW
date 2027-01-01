@@ -30,3 +30,14 @@ Correction to "lost none": 423b lost six right backed steps (the early stop, A24
 Finding: with a base share near 78%, any addition the scorer cannot fully back lowers the share, however right it is. The mark needs fixing before more code is judged by it. Job 427 suggests: no added step wrong by record, backed count not lower than base on the same pairs, share over judgable steps only or reported with about 1 point of tolerance. STANDARD.md is unchanged: Angad decides.
 Caution: the scorer reads whatever KEGG answers are cached, so backed counts for the same run rose by 3 between job 424b's rows and job 427's. Only compare rows scored in the same sitting.
 Records: j427_JOB.md, j427_RESULT.md, j427_cat.out.
+
+## Arm 3, jobs 421 and 422: species evidence routes, counted on the 20-step sample (not reviewed)
+Count only, no code, no model call. Pass mark: 4 of 20 backed with none wrong.
+| route | backs (group A / C) | wrong | result |
+|---|---|---|---|
+| 1 KEGG organism map | 6 (6 / 0) | 0 | meets the mark, but 2 of the 6 are repeats and group C is 0 of 10 |
+| 2 Reactome inferred events | 0 | 0 | no |
+| 3 MetaCyc / BioCyc | cannot read (403 browser check on every data page) | - | no |
+| 4 UniRef50 + shared InterPro (job 422) | 7 (7 / 0) | 4 | no: homology backs wrong enzymes, as job 405 found |
+Group C (a record exists, no KEGG gene of the organism by EC): no route backs a single step. Those steps are mostly reactions of other species or other pathways, so no backing is expected. Route 1's value is the reaction lookup by EC or compound pair in group A (it would need a repeat guard), not species evidence.
+Records: j421_JOB.md, j421_RESULT.md.
