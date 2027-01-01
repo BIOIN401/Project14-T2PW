@@ -305,8 +305,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         old = find(frm, to, rns)[2]
         ec = list(dict.fromkeys(x for y in [rid, *rns] if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no EC: nothing to check; no code: job 117, UniProt
-        # the module's orthologs decide when it lists any for the step (job 23); outside the between check, only for a step with no EC (job 102)
-        orth = [og[x] for x in rns if x in og] if between or not ec else []
+        # the module's orthologs decide when it lists any for the step (job 23); outside the between check, only for a step with no complete EC (job 102, 423)
+        orth = [og[x] for x in rns if x in og] if between or not any(re.fullmatch(r"\d+\.\d+\.\d+\.\d+", x) for x in ec) else []
         backed, unbacked = taxon_backs(pw, f, ec) if is_module and not code else (False, f"; {code} has no gene for it, so it is only possible")
         sure = (is_module and ((any(orth) if orth else not ec or any(gene.get(x) for x in ec)) if code else backed)) or (not is_module and rid in ok and own_map(pw, mname))
         sure = sure and (not loose or any(gene.get(x) for x in ec))  # job 71: under a model's name, no EC or no gene is possible
