@@ -5,7 +5,8 @@
 --prefetch  first pass over every batch with live requests (the slim fetcher, behind the machine's limit), then the scored
             pass on the same cache with live requests off.
 --frozen    the scored pass only, on DIR (a copy of a cache folder that holds ``http/``), live requests off.
-The scored pass prints the hash of every answer it read. A request the cache cannot answer is a missed answer: counted on
+The scored pass prints one hash over every answer it read, at its end only (a row or batch hash would change with the rows before it: the
+records are memoised). A request the cache cannot answer is a missed answer: counted on
 its row, never a silent "cannot". A good pass misses none. Every share is printed with its unjudgeable count (backed.line).
 ``B`` is the backed module, so another tree's backed.py is scored by the same code (it needs judge, tally, line, covered)."""
 from __future__ import annotations
@@ -121,14 +122,14 @@ def show(s: dict) -> str:
     return f"{s['text']} [{s['a'][0]}{s['b'][0]}{s['c'][0]}] {', '.join(sorted(records(s))) or 'no record'}"
 
 
-def pair_report(B, name: str, base: dict, fix: dict) -> list[str]:
+def pair_report(B, name: str, base: dict, fix: dict, steps: bool = True) -> list[str]:
     """base, fix: {"rows": {row: steps}, "live": model calls or None, "total": Counter}, scored in one pass."""
     bt, ft = base["total"], fix["total"]
     out = [f"PAIR {name}", f"  base: {line(bt)}", f"  fix:  {line(ft)}",
            f"  backed {bt['backed']} -> {ft['backed']} ({ft['backed'] - bt['backed']:+d}); solid {bt['solid']} -> {ft['solid']}",
            f"  live model calls: base {base['live']}, fix {fix['live']}"
            + ("" if base["live"] == 0 else "  NOT A CACHE-REPLAY PAIR (base made live model calls)")]
-    for row in sorted(set(base["rows"]) | set(fix["rows"]), key=lambda r: (len(r), r)):
+    for row in sorted(set(base["rows"]) | set(fix["rows"]), key=lambda r: (len(r), r)) if steps else ():  # a hold run: totals only
         lost, new, gained = change(base["rows"].get(row, []), fix["rows"].get(row, []))
         out += [f"  {row} LOST unbacked solid: {show(b)}" for b in match_steps(base["rows"].get(row, []), fix["rows"].get(row, []))[1] if not is_backed(b)]
         out += [f"  {row} LOST backed: {show(b)}" + (f" -> now [{f['a'][0]}{f['b'][0]}{f['c'][0]}]" if f else " -> absent") for b, f in lost]
@@ -216,13 +217,13 @@ def cli(B, argv=None) -> int:
                 say(f"{r['row']}: NOT SCORED, missed {len(r['missed'])}: {r['err'][:100]}")
             else:
                 total += r["t"]
-                say(f"{r['row']}: {line(r['t'])} | missed {len(r['missed'])} | answers {digest(r['reads'])}")
+                say(f"{r['row']}: {line(r['t'])} | missed {len(r['missed'])}")
         scored = [r for r in rows if not r["why"] and not r["err"]]
         live_calls = None if any(r["live"] is None for r in scored) else sum(r["live"] for r in scored)
         done[str(b)] = {"rows": {r["row"]: r["steps"] for r in scored}, "live": live_calls, "total": total}
         reads.update(rd)
         missed += miss
-        print(f"ALL {b} ({'hold, ' if a.hold else ''}{len(scored)} rows scored, {len(apart)} not, missed {miss}, answers {digest(rd)}): {line(total)}")
+        print(f"ALL {b} ({'hold, ' if a.hold else ''}{len(scored)} rows scored, {len(apart)} not, missed {miss}): {line(total)}")
         if apart:
             print(f"not scored, listed apart: {len(apart) if a.hold else ', '.join(apart)}")
         if a.detail and not a.hold:
@@ -231,5 +232,5 @@ def cli(B, argv=None) -> int:
                  for r in scored for s in r["steps"]], indent=1), encoding="utf-8")
     print(f"SCORED PASS end: {len(reads)} answers read, hash {digest(reads)}, missed {missed}" + ("" if not missed else "  NOT A GOOD PASS"))
     for base, fix in a.pair:
-        print("\n".join(pair_report(B, f"{base} -> {fix}", done[str(Path(base))], done[str(Path(fix))])))
+        print("\n".join(pair_report(B, f"{base} -> {fix}", done[str(Path(base))], done[str(Path(fix))], not a.hold)))
     return 0

@@ -65,3 +65,11 @@ def test_a_lost_solid_step_that_was_never_backed_is_listed_too():
     one = {"rows": {"9": [step("a -> b", b="fail")]}, "live": 0, "total": B.tally([step("a -> b", b="fail")])}
     two = {"rows": {"9": []}, "live": 0, "total": B.tally([])}
     assert "9 LOST unbacked solid: a -> b" in "\n".join(P.pair_report(B, "p", one, two))
+
+
+def test_a_hold_pair_prints_totals_only_never_a_row_or_step():
+    one = {"rows": {"9": [step("a -> b")]}, "live": 0, "total": B.tally([step("a -> b")])}
+    two = {"rows": {"9": [step("c -> d")]}, "live": 0, "total": B.tally([step("c -> d")])}
+    text = "\n".join(P.pair_report(B, "p", one, two, steps=False))
+    assert "backed 1 -> 1" in text and "a -> b" not in text and "c -> d" not in text and "ADDED" not in text
+    assert "ADDED solid: c -> d" in "\n".join(P.pair_report(B, "p", one, two))
