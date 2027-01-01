@@ -41,3 +41,25 @@ Count only, no code, no model call. Pass mark: 4 of 20 backed with none wrong.
 | 4 UniRef50 + shared InterPro (job 422) | 7 (7 / 0) | 4 | no: homology backs wrong enzymes, as job 405 found |
 Group C (a record exists, no KEGG gene of the organism by EC): no route backs a single step. Those steps are mostly reactions of other species or other pathways, so no backing is expected. Route 1's value is the reaction lookup by EC or compound pair in group A (it would need a repeat guard), not species evidence.
 Records: j421_JOB.md, j421_RESULT.md.
+
+## Arm 4, job 426: standard set, second 30 rows (526 to 555). The new set is harder; both sets reported apart
+List and KEGG key committed before any run (de175b08, cf906063, branch slim/fetch-j426; docs only). Two live runs, w1 and w2, slim/loop code.
+| mark | new w1 | new w2 | old b1 | old b2 |
+|---|---|---|---|---|
+| solid / backed (share) | 278 / 203 (73.0%) | 273 / 199 (72.9%) | 340 / 254 (74.7%) | 344 / 260 (75.6%) |
+| found of key | 171 of 212 | 170 of 212 | 155 of 183 | 160 of 183 |
+| pieces | 51 | 48 | 39 | 36 |
+| largest gap / gaps over two | 4 / 1 | 4 / 1 | 1 / 0 | 1 / 0 |
+| title made / failed | 15 / 0 | 16 / 0 | 16 / 1 | 16 / 1 |
+The new rows are harder: about 2 points lower on backed share, more pieces, and one gap of 4 in both runs (row 543, a lumped methyl-transfer step). The new list does not replace the old one. From here on every job reports the old 30 and the new 30 apart, never averaged.
+Run note: two w2 batches overlapped for about 25 minutes (up to 4 rows at once); rows 540 and 541 were rerun alone. Cost of the 60 runs 0.67; round spend 8.23 of 9.00.
+Review (Angad 2027-01-01: merge once reviewed; scope: key built before any run, no row overlaps new30, dev24, fresh24, pb36 or tests/gold): sent to a fresh Opus reviewer.
+Records: j426_JOB.md, j426_RESULT.md.
+
+## Scoring rule (Angad 2027-01-01)
+The precision scorer reads whatever KEGG answers are cached, and job 426's scorer made live KEGG requests while scoring because 28 of 30 rows were uncached. A score therefore depends on when it ran. Any two numbers that are compared must come from the same scoring pass: score both runs of a pair together, after both finish.
+
+## Rulings and orders (Angad 2027-01-01)
+- Build the KEGG organism map client (route 1 of job 421) as a normal job: job 429, branch slim/fetch-j429, marks fixed in its JOB.md before the run, an Opus review.
+- Merge job 426's list after a narrow review (above).
+- Still open, Angad's: the backed-share mark (STANDARD.md unchanged until ruled) and how job 424 gets its review.
