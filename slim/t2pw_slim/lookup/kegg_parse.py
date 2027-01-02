@@ -101,9 +101,11 @@ def parse_module(text: str) -> tuple[list[tuple[list[str], list[str], list[str]]
     e = es[0] if es else {}
     route = []
     for line in e.get("REACTION", []):
-        m = re.match(r"(R\d{5}(?:,R\d{5})*)\s+(.*?)\s*->\s*(.*)$", line)
-        if m:
-            route.append((m[1].split(","), CID.findall(m[2]), CID.findall(m[3])))
+        m = re.match(r"(R\d{5}(?:[,+]R\d{5})*)\s+(.*?)\s*->\s*(.*)$", line)
+        # job 449: "," joins alternatives, "+" reactions that run together ("R02289+R08433,R10243"): a step is read from its single
+        # reactions; a line of "+" groups only is left out, as the frame reads several reactions as alternatives, not as a chain
+        if m and (one := [a for a in m[1].split(",") if "+" not in a]):
+            route.append((one, CID.findall(m[2]), CID.findall(m[3])))
     named = []
     for line in e.get("ORTHOLOGY", []):
         m = re.match(r"\S+\s+(.+?)\s*(?:\[EC:[^\]]*\])?\s*\[RN:([^\]]*)\]", line)
