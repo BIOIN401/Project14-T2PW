@@ -145,7 +145,8 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
                 elif real := [x for x in mine if S.structured(S.chebi_compound(f, x["id"]))]:
-                    h, why = chebi_pick.fallback(name, real, lambda n: S.chebi_compound(f, n) or {})
+                    rec = lambda n: S.chebi_compound(f, n) or {}  # noqa: E731
+                    h, why = chebi_pick.fallback(name, real, rec, chebi_pick.kegg_chebi(f, c.kegg, rec) if len(real) > 1 else frozenset())
                     c.chebi = "CHEBI:" + h["id"]
                     c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
                                                note=f"{h['match_type']}; one of {len(hits)} exact hits, chosen because: {why}"))
