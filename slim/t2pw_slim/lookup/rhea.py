@@ -133,6 +133,8 @@ def _fit(pw: Pathway, r: Reaction, ins: list[dict], outs: list[dict], families: 
         # a side of side compounds only (SAM, or SAM with its phosphates) counts when every molecule the step names there matched
         if not mains_with_id[s] and not (parts and sum(1 for k in matched if k[0] == s) == len(parts)):
             return None
+    if not mains_with_id["in"] and not mains_with_id["out"]:
+        return None  # a step of side compounds only must still have a main compound with an id on one side
     return {"score": len(matched) - missing, "extra": extra, "matched": matched}
 
 
@@ -370,8 +372,8 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
                         found[h["rhea_id"]] = (h, pq[0])
                         if o := orient(pw, r, h["left"], h["right"], families, why_not):
                             fits.append({**o, "hit": h, "query": pq[0]})
-            except FetchError:
-                pass  # the enzyme answer stands; only this extra ask is lost
+            except FetchError as e:
+                pw.note(r.id, "info", f"Rhea could not be asked by the compound pair ({e}).")
         if not fits:
             pw.note(r.id, "info", f"No Rhea record fits this step ({len(found)} records looked at)."
                     + (f" {len(why_not)} matched the compounds but were refused: {why_not[0]}." if why_not else ""))
