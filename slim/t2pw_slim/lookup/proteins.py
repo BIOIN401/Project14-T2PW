@@ -22,6 +22,8 @@ from .http import FetchError
 
 ACC = re.compile(r"^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$")
 CLASSY = re.compile(r"\b(family|superfamily|class|classes|group|receptors|channels|subunits|enzymes)\b", re.I)
+EC_NAME = re.compile(r"^(EC\s*)?\d+\.[\d-]+\.[\d-]+\.[\d-]+$", re.I)
+FULL_EC = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
 GENERIC = {"enzyme", "protein", "operon", "complex", "factor", "gene", "the", "of", "and", "a", "activity", "system"}
 ACCEPT, LEAD = 0.78, 0.08
 ACCEPT_REVIEWED, LEAD_REVIEWED = 0.74, 0.06
@@ -96,7 +98,10 @@ def _xrefs(f: Any, p: Protein) -> None:
 
 
 def long_name(p: Protein, table: dict[str, str]) -> Optional[str]:
-    """The protein's full name: its own name unless that is a short form, else the paper's expansion of it."""
+    """The protein's full name: its own name unless that is a short form, else the paper's expansion of it.
+    An EC string used as a name is not a name: no UniProt entry is called that."""
+    if EC_NAME.match(p.name):
+        return None
     if not abbrev.looks_abbrev(p.name):
         return p.name
     return abbrev.expand(p.name, table)
@@ -120,7 +125,33 @@ def _fits(pw: Pathway, p: Protein, e: dict[str, Any], via: str, long: Optional[s
     return ok
 
 
+def _ec_hits(pw: Pathway, p: Protein, f: Any) -> list[dict[str, Any]]:
+    """Reviewed entries of the organism that UniProt lists for the protein's first full EC (an entry may hold the EC
+    in a part of its name that the parse does not read, so the list is counted as UniProt gives it)."""
+    ecs = [x for x in p.ec if FULL_EC.match(x)]
+    if not ecs or not pw.taxon:
+        return []
+    hits = M.uniprot_search(f, f"(ec:{ecs[0]}) AND (taxonomy_id:{pw.taxon}) AND (reviewed:true)", size=10)
+    return [h for h in hits if h["reviewed"]]
+
+
 def find_one(pw: Pathway, p: Protein, f: Any, table: Optional[dict[str, str]] = None) -> None:
+    """One reviewed entry for the EC is the enzyme. Several are paralogs: none is picked, they become suggestions
+    when the gene and name routes find nothing."""
+    hits = [] if p.uniprot or p.members or CLASSY.search(p.name) else _ec_hits(pw, p, f)
+    if len(hits) == 1:
+        e = S.uniprot_entry(f, hits[0]["accession"])
+        if e and all(x in e["ec_numbers"] for x in p.ec if FULL_EC.match(x)):  # the entry holds every EC asked
+            _apply_entry(pw, p, e, "its EC in organism")
+            _xrefs(f, p)
+            return
+    _find(pw, p, f, table)
+    if len(hits) > 1 and not p.uniprot:
+        p.suggestions = list(dict.fromkeys(p.suggestions + [h["accession"] for h in hits[:5]]))
+        pw.note(p.id, "info", f"UniProt has {len(hits)} reviewed entries with the EC; none is picked.")
+
+
+def _find(pw: Pathway, p: Protein, f: Any, table: Optional[dict[str, str]] = None) -> None:
     long = long_name(p, table or {})
     if long and long != p.name:
         pw.note(p.id, "info", f'The paper defines "{p.name}" as "{long}".')
