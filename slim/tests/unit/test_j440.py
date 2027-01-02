@@ -106,7 +106,10 @@ def test_settle_frame_step_joins_in_one_place_and_dashes_what_it_cannot_show_new
     new = step("n4", ["A"], ["B"], "cytosol")
     assert run(new) == "dashed" and new in pw.reactions  # two copies, none in its place: added, dashed
     pw.reactions.append(step("r4", ["sucrose"], ["glucose", "fructose"], None, ["3.2.1.26"]))
-    new = step("n5", ["maltose"], ["glucose"], None, ["3.2.1.26"])
-    assert run(new) == "dashed" and new in pw.reactions  # the full EC and glucose: kept, but only possible
-    assert run(step("n6", ["maltose"], ["fructose"], None, ["3.2.1.20"])) == "new"  # ids known, nothing like it: solid
-    assert run(step("n7", ["mystery"], ["fructose"])) == "dashed"  # a main molecule with no id cannot be shown new
+    assert run(step("n5", ["maltose"], ["glucose"], None, ["3.2.1.26"])) == "new"  # the same EC and glucose: another step, keeps its status
+    assert run(step("n7", ["mystery"], ["fructose"])) == "new"  # a molecule with no id is no reason to dash
+    for i, (a, b) in enumerate((("C1", "C2"), ("C2", "C3"), ("C3", "C4"))):  # three rounds of a cycle with the same EC
+        for c in (a, b):
+            if pw.compound(c) is None:
+                pw.compounds.append(Compound(id=c, name=c, chebi=None, side=False))
+        assert run(step(f"b{i}", [a], [b], None, ["2.3.1.16"])) == "new"
