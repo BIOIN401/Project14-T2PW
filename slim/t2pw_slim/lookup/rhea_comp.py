@@ -50,3 +50,10 @@ def pair_tie(qs: list[str], tied: list[dict]) -> bool:
     """Job 442d: several equal records, all found only by the extra ChEBI-pair ask (the step's enzyme queries gave none): different
     reactions of one pair. Nothing is picked from them."""
     return len(tied) > 1 and not any(q.startswith("chebi:") for q in qs) and all(x["query"].startswith("chebi:") for x in tied)
+
+
+def pair_only(r: Reaction) -> bool:
+    """Job 452: the step's only database record is a Rhea record found by a ChEBI-pair ask (its evidence note is the query "chebi:.. chebi:.."). Such a
+    record is a last resort, so the KEGG check of quote_org.kegg_lines still treats the step as open."""
+    dbs = [e for e in r.evidence if e.kind == "db"]
+    return bool(r.rhea and dbs) and all(e.db == "Rhea" and e.accession == r.rhea and (e.note or "").startswith("chebi:") for e in dbs)

@@ -31,6 +31,7 @@ from ..model import Evidence, Pathway, Reaction
 from .http import FetchError
 from .kegg import organism_code
 from .quote_confirm import confirm, one_reaction
+from .rhea_comp import pair_only
 from .quote_judge import census, judge, target_terms, passage, species  # noqa: F401  (the tests and ERRORS.md name these here)
 
 # job 136: a database that was not reached never reads as "nothing found". pw.run["databases"] keys of those that find or confirm steps
@@ -117,7 +118,8 @@ def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
     unchecked = pw.run["kegg_unchecked"] = []
     for r in list(pw.reactions):
         kinds = {e.kind for e in r.evidence}
-        if r.status == "possible" or r.summary_of or r.rhea or r.scope == "neighbour" or "db" in kinds or "paper" not in kinds:
+        pair = pair_only(r)  # job 452: a record found only by the ChEBI pair does not close the step to KEGG
+        if r.status == "possible" or r.summary_of or (r.rhea and not pair) or r.scope == "neighbour" or ("db" in kinds and not pair) or "paper" not in kinds:
             continue
         if code is None:
             unchecked.append(r.id)
