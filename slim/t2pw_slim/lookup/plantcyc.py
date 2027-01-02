@@ -20,7 +20,9 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from .cache import request_key
 from .http import FetchError
+from . import pathway_match as PM
 from .pathway_match import named_like
+from .reactome import goes_solid
 
 URL = "https://plantcyc-ftp.storage.googleapis.com/pmn/Pathways/Data_dumps/PMN17_December2025/compounds/aracyc_compounds.20261021"
 DB = "PlantCyc"
@@ -95,7 +97,7 @@ def frame(pw: Pathway, f: Any) -> dict:
     for c in pw.compounds:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-    old, skipped = {x.id: x.status for x in pw.reactions}, 0
+    old, skipped, ident = {x.id: x.status for x in pw.reactions}, 0, PM.identity(f)
     for pname, (ins, outs, acc) in rows:
         if {n for n, _ in ins} == {n for n, _ in outs} or any("[" in n for n, _ in ins + outs):
             skipped += 1  # a transport, or a protein or other class in brackets: not a metabolic step
@@ -104,11 +106,15 @@ def frame(pw: Pathway, f: Any) -> dict:
                       f"{' + '.join(n for n, _ in ins)} -> {' + '.join(n for n, _ in outs)}")
         ecs = [acc] if re.fullmatch(r"\d+\.\d+\.\d+\.[\dn]+", acc) else []
         part = lambda xs: [Part(n, k) for n, k in xs]  # noqa: E731
-        m.add_step(Step(kind="reaction", inputs=part(ins), outputs=part(outs), enzymes=[Enzyme(f"EC {x}", None, x) for x in ecs],
+        new = m.add_step(Step(kind="reaction", inputs=part(ins), outputs=part(outs), enzymes=[Enzyme(f"EC {x}", None, x) for x in ecs],
                         place=None, from_place=None, to_place=None, cargo=[], reversible=None, certainty="possible", quote="",
                         scope="core"), ev)
+        if new is not None and new.id not in old and (t := PM.twin(pw, new, ident)) is not None:  # job 440: a step the run has, by ids
+            PM.fold(pw, new, t, f"{DB} {acc}")
     for x in pw.reactions:
         x.status = old.get(x.id, "filled")  # a new step is filled, never stated; a joined one keeps its status
+        if x.id in old and (mine := next((e for e in x.evidence if e.db == DB), None)) is not None and goes_solid(x, mine):
+            x.status = "filled"  # job 66: a dashed database copy that this database also gives goes solid
     added = len({x.id for x in pw.reactions} - old.keys())
     out = {"pathways": list(found), "reactions": len(rows), "added": added, "joined": len(rows) - added - skipped, "skipped": skipped}
     pw.run["plantcyc"] = out

@@ -58,3 +58,19 @@ def test_aracyc_parse_exact_name_first_then_named_like():
     assert list(plantcyc.parse(text, "Tocopherol biosynthesis")) == ["vitamin E biosynthesis (tocopherols)"]
     assert list(plantcyc.parse(text, "Phylloquinone biosynthesis")) == ["phylloquinone biosynthesis I"]  # the exact name wins
     assert plantcyc.parse(text, "Jasmonic acid biosynthesis") == {}
+
+
+def test_twin_same_main_molecules_by_id_with_a_redox_partner():
+    from t2pw_slim.model import Compound, Participant, Pathway, Reaction
+    pw = Pathway(name="x", organism="x")
+    for i, (n, chebi, side) in enumerate([("A", "CHEBI:1", False), ("A again", "CHEBI:1", False), ("B", "CHEBI:2", False),
+                                          ("B again", "CHEBI:2", False), ("C", "CHEBI:3", False), ("red", "CHEBI:9", False), ("ox", "CHEBI:8", False)]):
+        pw.compounds.append(Compound(id=f"c{i}", name=n, chebi=chebi, side=side))
+    step = lambda i, a, b, place: Reaction(id=i, inputs=[Participant(ref=x) for x in a], outputs=[Participant(ref=x) for x in b],  # noqa: E731
+                                            enzymes=[], place=place, reversible=None, status="possible", evidence=[], scope="core")
+    old = step("r1", ["c0", "c5"], ["c2", "c6"], "plastid")  # A + reduced partner -> B + oxidised partner
+    pw.reactions += [old, step("r2", ["c0"], ["c4"], "plastid")]
+    ident = lambda c: frozenset({c.chebi})  # noqa: E731
+    assert PM.twin(pw, step("r3", ["c1"], ["c3"], None), ident) is old  # the same molecules under other names, no place given
+    assert PM.twin(pw, step("r4", ["c1"], ["c3"], "cytosol"), ident) is old  # another place: still the same step
+    assert PM.twin(pw, step("r5", ["c3"], ["c1"], "plastid"), ident) is None  # the other direction

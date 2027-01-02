@@ -232,6 +232,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
     before, skipped = {x.id for x in pw.reactions + pw.transports}, 0
+    ident = PM.identity(f)
     for rid, r, ins, outs, coef, cats, why in rows:
         a, b = {e["name"] for e in ins.values()}, {e["name"] for e in outs.values()}
         if not (a and b and all(e["simple"] for e in {**ins, **outs}.values())):  # a protein, complex or gene is bound or modified
@@ -264,13 +265,9 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
             old = {x.id: x.status for x in pw.reactions + pw.transports}
             m.add_step(st, ev)
             new = next((x for x in pw.reactions if x.id not in old), None)
-            twin = next((x for x in pw.reactions if new and x is not new and x.place is None and new.place
-                         and m._main(x.inputs) == m._main(new.inputs) and m._main(x.outputs) == m._main(new.outputs)), None)
-            if twin is not None:  # the same step with no place (KEGG, or a paper that gave none): this one only adds place and evidence
-                twin.place, twin.place_inferred, twin.place_from = new.place, True, f"{site} {rid}"
-                twin.evidence += [e for e in new.evidence if e not in twin.evidence]
-                twin.enzymes += [e for e in new.enzymes if e not in twin.enzymes]
-                pw.reactions.remove(new)
+            twin = PM.twin(pw, new, ident) if new is not None else None
+            if twin is not None:  # job 440: the same step already in the pathway (by ids, a redox partner allowed): this one only adds
+                PM.fold(pw, new, twin, f"{site} {rid}")  # place and evidence
             elif new is not None and new.place:  # a new step whose place only the database gave
                 new.place_inferred, new.place_from = True, f"{site} {rid}"
             for x in pw.reactions + pw.transports:

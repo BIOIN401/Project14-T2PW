@@ -111,3 +111,50 @@ def holder(f: Any, base: str, run: str, taxon: int, human: bool) -> Optional[Cal
                                   if r.get("databaseName") == "ChEBI" for x in r.get("name") or [])
         return seen[n["stId"]]
     return holds
+
+
+def identity(f: Any) -> Callable[[Any], frozenset]:
+    """Compound -> the ids (ChEBI, KEGG) and name key that say which molecule it is. A compound with no id is read by its name from ChEBI
+    (one lookup per name, kept); a failed lookup leaves the name only."""
+    from ..build.merge import name_key
+    from . import sources as S
+    seen: dict[str, frozenset] = {}
+
+    def ident(c: Any) -> frozenset:
+        key = name_key(c.name)
+        if key not in seen:
+            ids = {x for x in (c.chebi, c.kegg) if x}
+            for h in [] if ids else _safe(lambda: S.chebi_by_name(f, c.name)[:2], []):
+                ids |= {"CHEBI:" + h["id"], *_safe(lambda: (S.chebi_compound(f, h["id"]) or {}).get("xrefs", {}).get("kegg_compound", []), [])}
+            seen[key] = frozenset(ids | {key})
+        return seen[key]
+    return ident
+
+
+def twin(pw: Any, r: Any, ident: Callable[[Any], frozenset]) -> Optional[Any]:
+    """Job 440: the step already in the pathway that ``r`` (just added) repeats: the same main molecules by id on both sides (currency left
+    out), or all of r's with one more on each side (a redox partner); or the same EC and one side the same. The place may differ:
+    the twin keeps its own. The twin, else None."""
+    main = lambda ps: [c for p in ps if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
+    covers = lambda a, b: all(any(ident(x) & ident(y) for y in b) for x in a)  # noqa: E731
+    ni, no = main(r.inputs), main(r.outputs)
+    if not ni and not no:
+        return None
+    for old in pw.reactions:
+        oi, oo = main(old.inputs), main(old.outputs)
+        if old is r or bool(oi) != bool(ni) or bool(oo) != bool(no):
+            continue
+        whole = covers(ni, oi) and covers(no, oo) and 0 <= len(oi) - len(ni) == len(oo) - len(no) <= 1
+        if whole or (set(r.ec) & set(old.ec) and (covers(ni, oi) or covers(no, oo))):  # the same EC and one side the same molecules
+            return old
+    return None
+
+
+def fold(pw: Any, r: Any, old: Any, tag: str) -> None:
+    """``r`` joins ``old``: its evidence, enzymes and EC are added, and the place when ``old`` has none."""
+    old.evidence += [e for e in r.evidence if e not in old.evidence]
+    old.enzymes += [e for e in r.enzymes if e not in old.enzymes]
+    old.ec += [e for e in r.ec if e not in old.ec]
+    if old.place is None and r.place:
+        old.place, old.place_inferred, old.place_from = r.place, True, tag
+    pw.reactions.remove(r)
