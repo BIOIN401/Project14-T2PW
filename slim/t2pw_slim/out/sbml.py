@@ -14,22 +14,13 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from ..build.rejoin import INSIDE
 from ..lookup.backbone import SOURCES
 from ..model import Compound, Pathway, Protein, Reaction, clean
 from . import sbo
+from .where import NOWHERE, Where, shown
 
 NS = "https://t2pw.wishartlab.com/slim"  # our own annotation namespace
-NOWHERE = "not_stated"
 RECORDS = (*SOURCES, "Rhea")  # the databases a step can come from
-# job 209: the parts that share their molecules with the organelle around them (not an outer membrane or an intermembrane space)
-PART_OF = {k: INSIDE[k] for k in ("chloroplast_stroma", "mitochondrial_inner_membrane", "er_membrane", "golgi_membrane", "lysosomal_lumen")}
-
-
-def shown(r: Reaction) -> bool:
-    """A step of the SBML and the drawing: not a summary of other steps, and it changes something (no empty side, not the same
-    compounds on both sides; pwml's reaction_sides leaves that out too)."""
-    return bool(not r.summary_of and r.inputs and r.outputs and {p.ref for p in r.inputs} != {p.ref for p in r.outputs})
 
 
 def _sid(s: str) -> str:
@@ -116,9 +107,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     for ck in pw.checks:
         checks_by.setdefault(ck.about, []).append(ck)
 
-    rx = [r for r in pw.reactions if r.status != "possible" and shown(r)]
-    tx = [t for t in pw.transports if t.status != "possible"]
-    used_places = {r.place or NOWHERE for r in rx}
+    w = Where(pw)  # where each molecule of a step is written (out/where.py)
+    rx, tx = w.rx, w.tx
+    used_places = {r.place or NOWHERE for r in rx} | {p or NOWHERE for p in w.cells.values()}  # a molecule may be written where its step is not
     for t in tx:
         used_places |= {t.from_place or NOWHERE, t.to_place or NOWHERE}
     comp_ids: dict[str, str] = {}
@@ -163,20 +154,18 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
 
     # a compound written both in an organelle and in a part of it is one species, under the organelle's name (no record says
     # otherwise; the steps keep their own place in pathway.json). Not a cargo of a transport between the two.
-    at = {(p.ref, r.place) for r in rx for p in r.inputs + r.outputs} | {(c, e) for t in tx for c in t.cargo for e in (t.from_place, t.to_place)}
-    moved = {c for t in tx for c in t.cargo if PART_OF.get(t.from_place) == t.to_place or PART_OF.get(t.to_place) == t.from_place}
-
-    def home(eid: str, place: Optional[str]) -> Optional[str]:
-        whole = PART_OF.get(place)
-        return whole if whole and isinstance(elements[eid], Compound) and eid not in moved and (eid, whole) in at else place
-
-    def widened(refs: list[str], place: Optional[str]) -> list[str]:
-        names = list(dict.fromkeys(clean(elements[x].name) for x in refs if home(x, place) != place))
-        return [f"This step is in: {pw.place(place).name}. Written in the organelle around it ({pw.place(PART_OF[place]).name}), where other "
-                f"steps have the same molecule: {', '.join(names)}. This is no movement between the two."] if names else []
+    def widened(pairs: list[tuple[str, Optional[str]]]) -> list[str]:
+        out = []
+        for place in dict.fromkeys(pl for _, pl in pairs):
+            cut = [x for x, pl in pairs if pl == place and w.home(x, place) != place]
+            if cut:
+                out.append(f"This step is in: {pw.place(place).name}. Written in the organelle around it ({pw.place(w.home(cut[0], place)).name}), "
+                           f"where other steps have the same molecule: {', '.join(dict.fromkeys(clean(elements[x].name) for x in cut))}. "
+                           "This is no movement between the two.")
+        return out
 
     def sp(eid: str, place: Optional[str]) -> str:
-        place = home(eid, place)
+        place = w.home(eid, place)
         key = (eid, place or NOWHERE)
         if key in species:
             return species[key]
@@ -229,12 +218,12 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         re_.setSBOTerm("SBO:0000176")
         for p in r.inputs:
             x = re_.createReactant()
-            x.setSpecies(sp(p.ref, r.place))
+            x.setSpecies(sp(p.ref, w.cell(r, p.ref)))
             x.setStoichiometry(coef(p.coef))
             x.setConstant(True)
         for p in r.outputs:
             x = re_.createProduct()
-            x.setSpecies(sp(p.ref, r.place))
+            x.setSpecies(sp(p.ref, w.cell(r, p.ref)))
             x.setStoichiometry(coef(p.coef))
             x.setConstant(True)
         for e in r.enzymes:
@@ -263,7 +252,10 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         elif r.place_inferred:
             lines.append("Place inferred: the paper gives no place for this step; its compartment is the one of the "
                          "stated steps next to it.")
-        lines += widened([p.ref for p in r.inputs + r.outputs], r.place)
+        if r.id in w.pointed:
+            lines.append("Place of this step not stated: " + ", ".join(dict.fromkeys(clean(elements[x].name) for x in w.pointed[r.id])) +
+                         " written where the steps with a stated place have the same molecule (one place).")
+        lines += widened([(p.ref, w.cell(r, p.ref)) for p in r.inputs + r.outputs])
         if any(p.coef is None for p in r.inputs + r.outputs):
             lines.append("Stoichiometry 1 is written where the paper and Rhea gave none.")
         if r.reversible is None:
@@ -300,7 +292,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         if t.inferred_side:
             lines.append(f"Place inferred: the paper names one side of this transport; the {t.inferred_side} side is the "
                          "other side of the membrane it crosses.")
-        lines += widened(t.cargo, t.from_place) + widened(t.cargo, t.to_place)
+        lines += widened([(c, t.from_place) for c in t.cargo]) + widened([(c, t.to_place) for c in t.cargo])
         _notes(re_, lines)
         _check_ann(libsbml, re_, checks_by.get(t.id, []), t.scope)
 

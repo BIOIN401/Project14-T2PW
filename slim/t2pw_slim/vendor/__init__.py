@@ -25,4 +25,6 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
 - diagram/render.py, legend_plan: where the drawing has a molecule drawn again only at dashed steps, the "also at" entry says that
   some repeats lack it; diagram/__init__.py _draw keeps the first drawing when the second one raises and marks the svg tag (data-kept),
   which out/drawing.py turns into a problem line (slim job 262).
+- diagram/render.py build(): a step's left or right participant may carry its own "biological_state_key"; the drawn node sits in that
+  place, else in the step's (slim job 433, so the drawing has the places the SBML writes).
 """

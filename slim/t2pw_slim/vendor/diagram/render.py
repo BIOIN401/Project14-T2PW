@@ -289,14 +289,15 @@ def build(ir):
     # chain when the step making it has nothing else on that side, or the step using it nothing else on its side: it
     # then stays one main drawing, never a stub on each step
     made, used = defaultdict(list), defaultdict(list)
+    def pk(x, r):  # slim job 433: a participant may be written in another place than its step ("biological_state_key" on it)
+        return cof(x.get("biological_state_key") or r.get("biological_state_key"))
     for i, r in enumerate(P.get("reactions", [])):
-        ck = cof(r.get("biological_state_key"))
         for x in r["right"]:
             if fam_of(x):
-                made[(x["entity_key"], ck)].append((i, all_side(r["right"])))
+                made[(x["entity_key"], pk(x, r))].append((i, all_side(r["right"])))
         for x in r["left"]:
             if fam_of(x):
-                used[(x["entity_key"], ck)].append((i, all_side(r["left"])))
+                used[(x["entity_key"], pk(x, r))].append((i, all_side(r["left"])))
     # only the steps that form the link stay main, and a step with other molecules on its side counts only when it is the
     # sole maker / user: catalase making water must not turn water into one hub for every step that uses it
     linked = set()
@@ -417,11 +418,11 @@ def build(ir):
         organic = {s: any(has_carbon(x) for x in r[s]) for s in ("left", "right")}
 
         def cur(x, side):
-            return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], ck) not in cargo
+            return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], pk(x, r)) not in cargo
                     and (fam_of(x) in INORGANIC and organic[side]
-                         or not sideall[side] and (x["entity_key"], ck, i) not in linked))
-        lx = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None)) for x in r["left"]]
-        px = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None)) for x in r["right"]]
+                         or not sideall[side] and (x["entity_key"], pk(x, r), i) not in linked))
+        lx = [(x, inst(x["entity_type"], x["entity_key"], pk(x, r), ("cur", r["key"]) if cur(x, "left") else None)) for x in r["left"]]
+        px = [(x, inst(x["entity_type"], x["entity_key"], pk(x, r), ("cur", r["key"]) if cur(x, "right") else None)) for x in r["right"]]
         for _, n in lx + px:
             if n is not None and len(n.id) == 4 and n.id[3][0] == "cur":
                 n.make_side(n.fam)
