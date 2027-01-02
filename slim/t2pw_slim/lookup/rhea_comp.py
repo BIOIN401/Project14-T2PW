@@ -44,3 +44,9 @@ def link(f: Any, pw: Pathway, r: Reaction, hit: dict, fam: dict, memo: dict) -> 
                     part, linked = {**part, "molid": f"chebi:{rid}"}, True
             sides[key].append(part)
     return ({**hit, **sides}, fam2) if linked else None
+
+
+def pair_tie(qs: list[str], tied: list[dict]) -> bool:
+    """Job 442d: several equal records, all found only by the extra ChEBI-pair ask (the step's enzyme queries gave none): different
+    reactions of one pair. Nothing is picked from them."""
+    return len(tied) > 1 and not any(q.startswith("chebi:") for q in qs) and all(x["query"].startswith("chebi:") for x in tied)

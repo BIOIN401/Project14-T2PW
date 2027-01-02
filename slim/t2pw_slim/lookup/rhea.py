@@ -34,7 +34,7 @@ from . import sources as S
 from .compounds import chebi_num
 from .http import FetchError
 from .rhea_class import _CLASSES, _fams, _side_ids, enzyme_clash, handles_ntp, makes_ntp  # noqa: F401
-from .rhea_comp import link
+from .rhea_comp import link, pair_tie
 from .rhea_id import left_over, write_left
 
 
@@ -352,6 +352,12 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
             continue
         top = max(x["score"] for x in fits)
         tied = sorted((x for x in fits if x["score"] == top), key=lambda x: x["extra"])  # fewest unstated parts first
+        if pair_tie(qs, tied):
+            # job 442d: the extra pair ask found several reactions for one pair (other co-substrates or ECs); none is picked,
+            # so the later checks (KEGG) still see the step
+            pw.note(r.id, "info", f"{len(tied)} Rhea records hold the step's compounds and only the compound pair found them; none was picked: "
+                                  + ", ".join(t["hit"]["rhea_id"] for t in tied[:6]))
+            continue
         by_pair = len(tied) == 1 and tied[0]["query"].startswith("chebi:")
         best = tied[0] if len(tied) == 1 and not by_pair else choose(pw, r, tied, llm)
         if best is None:

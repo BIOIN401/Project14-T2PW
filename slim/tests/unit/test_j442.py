@@ -65,3 +65,12 @@ def test_record_sharing_no_molecule_is_not_looked_up():
     pw = pw_sam()
     hit = {"left": [{"name": "reduced [x]", "molid": "rhea-comp:1"}, part("water", 15377)], "right": [part("oxygen", 15379)]}
     assert link(None, pw, pw.reactions[0], hit, {}, {}) is None  # f=None: a lookup would fail, so none was tried
+
+
+def test_two_pair_records_with_other_co_substrates_give_no_pick():
+    from t2pw_slim.lookup.rhea_comp import pair_tie
+    a, b = {"query": "chebi:1 chebi:2"}, {"query": "chebi:1 chebi:2"}
+    assert pair_tie(["ec:1.1.1.1"], [a, b])  # the enzyme asks found nothing, the pair found two reactions
+    assert not pair_tie(["ec:1.1.1.1"], [a])  # one record still goes to the confirm step
+    assert not pair_tie(["chebi:1 chebi:2"], [a, b])  # a step whose only query was the pair keeps its old path
+    assert not pair_tie(["ec:1.1.1.1"], [a, {"query": "ec:1.1.1.1"}])
