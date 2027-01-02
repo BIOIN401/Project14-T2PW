@@ -189,11 +189,14 @@ def _again(pw: Pathway, a, b, like: dict | None = None) -> str:
     a foreign enzyme EC, two KEGG molecules, or a molecule on both sides. ``like`` (job 290): ``b``'s molecules read as ``a``'s; then KEGG records may differ."""
     pair = lambda r: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))  # noqa: E731
                       and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")}
+    canon = lambda i: (like or {}).get(i, i)  # noqa: E731
+    # two forms read as one molecule are main in both when either is (job 446: cyanide is a side molecule, hydrogen cyanide is not)
+    mains = {canon(p.ref) for r in (a, b) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) is not None and not c.side}
     def sides(r, main: bool) -> list[frozenset]:  # a side of side molecules alone is read whole, but water and H+ tell no two reactions apart
         out = []
         for parts in (r.inputs, r.outputs):
             every = [p.ref for p in parts]
-            own = [i for i in every if (c := pw.compound(i)) is not None and not c.side]
+            own = [i for i in every if (c := pw.compound(i)) is not None and (not c.side or like and canon(i) in mains)]
             if not (main and own):
                 own = [i for i in every if not ((c := pw.compound(i)) and family(c.name, kegg=c.kegg) in ("h2o", "h+"))]
             out.append(frozenset(_mol(pw, (like or {}).get(i, i)) for i in own))
