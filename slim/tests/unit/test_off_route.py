@@ -46,3 +46,29 @@ def test_a_rhea_record_does_not_keep_a_step():
     pw = _pw(Reaction(id="r5", inputs=[Participant("c1")], outputs=[Participant("c3")], evidence=P))
     pw.reactions[2].evidence = P + [Evidence(kind="db", db="Rhea", accession="RHEA:1")]
     assert set(off_route(pw)) == {"r3", "r4"}
+
+
+def _goal_of(title, *names, **kw):  # job 445
+    from t2pw_slim.checks.off_route import _goal
+    pw = Pathway(name=title, organism="x", compounds=[Compound(id=f"c{i}", name=n, **kw) for i, n in enumerate(names)])
+    return _goal(pw)
+
+
+def test_goal_takes_the_forms_of_the_target_and_nothing_longer():
+    names = ("gamma-Tocopherol", "(R,R)-alpha-tocopherol", "tocopherolquinone", "UDP-tocopherol", "tocopherol")
+    assert _goal_of("Tocopherol biosynthesis", *names) == {"c0", "c1", "c4"}
+
+
+def test_a_bare_letter_prefix_is_no_form_and_a_class_is_no_form():
+    assert _goal_of("Glutathione biosynthesis", "R-S-Glutathione", "S-glutathione", "Glutathione") == {"c2"}
+    assert _goal_of("Tocopherol biosynthesis", "gamma-tocopherol", is_class=True) == set()
+
+
+def test_the_target_keeps_its_own_prefix():
+    assert _goal_of("beta-Alanine metabolism", "L-Alanine", "beta-alanine") == {"c1"}
+
+
+def test_a_synonym_is_no_form():
+    from t2pw_slim.checks.off_route import _goal
+    pw = Pathway(name="Cholesterol biosynthesis", organism="x", compounds=[Compound(id="c0", name="lathosterol", synonyms=["gamma-Cholesterol"])])
+    assert _goal(pw) == set()
