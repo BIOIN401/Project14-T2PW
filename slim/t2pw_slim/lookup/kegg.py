@@ -24,6 +24,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import also_named, between as between_modules, ortho_steps, other_isomer, with_subject
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
+from .kegg_mod import _t, modules  # noqa: F401  (moved out to keep this file under 400 lines)
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
 from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, reviewed, say_down, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
@@ -31,31 +32,6 @@ from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
 MAX_GENES = 3   # genes listed per EC number
-
-
-def _t(s: str) -> str:
-    return re.sub(r"^(l|d|dl) ", "", _norm(s))
-
-
-def modules(rows: list[list[str]], name: str):
-    """The modules whose name is about the target, in KEGG's order: a biosynthesis name needs a module that makes it (its
-    product is the target), a degradation name one that starts from it, any other name either, but by its product only a
-    biosynthesis module (job 79: "Histidine degradation ... => glutamate" is not glutamate metabolism). A module whose name
-    says neither (M00047 "Creatine pathway") also fits a biosynthesis or degradation name when its subject is the target."""
-    target = _t(target_of(name))
-    bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
-    later = []  # job 27: "Gibberellin A12 biosynthesis, plants, GAPP => GA12" is the biosynthesis of its subject, though the
-    for mid, mname in rows:  # product is written "GA12": taken after every module that fits as before, so no earlier pick changes
-        parts = [p.strip() for p in mname.split("=>")]
-        subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", parts[0].split(",")[0]))
-        made, uses = len(parts) > 1 and _t(parts[-1]) == target and "biosynthesis" in mname.lower(), subj == target
-        kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
-        plain = (bio or deg) and not re.search(r"(?i)synthesis|degradation|catabolism|anabolism", mname)
-        if (kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses)))) or (plain and uses):
-            yield mid, mname
-        elif bio and uses and kind_ok:
-            later.append((mid, mname))
-    yield from later
 
 
 def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> list[list[str]]:
@@ -205,7 +181,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if not mod or not route:  # job 67: the last try, KEGG's other names for the target compound
         if not (other or use_map or between) and (alt := other_names(_get(f, "find/compound/" + _q(target)), pw.name, target)):
             return _frame(pw, f, target, other=alt)
-        pw.note("pathway", "info", f'KEGG frame: took no module or map with reactions from KEGG for "{target}".')
+        if not use_map:  # job 438: the map pass after a module that was taken says nothing
+            pw.note("pathway", "info", f'KEGG frame: took no module or map with reactions from KEGG for "{target}".')
         return {}
     mid, mname = mod
     if other and not use_map:
