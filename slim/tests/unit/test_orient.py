@@ -202,3 +202,28 @@ def test_a_loop_step_whose_note_names_no_map_reads_the_maps_of_its_record():
     assert run({"00140": "irreversible", "01200": "reversible"}) == "c1"  # an overview map (012xx) counts like any other, only the global maps do not
     assert run({"00140": "irreversible", "00150": ""}) == "c1"  # one of its maps cannot be read: not judged
     assert run({"00140": "irreversible"}, ins="c2") == "c2"  # it runs as the arrow says
+
+
+def test_a_side_with_no_kegg_id_is_silent_and_the_other_side_says():
+    from t2pw_slim.build.orient import _say
+    assert _say(set(), {"C2"}, {"C1"}, {"C2"}) == {"same"}  # step ? -> C2, KEGG C1 -> C2
+    assert _say(set(), {"C1"}, {"C1"}, {"C2"}) == {"opposite"}
+    assert _say(set(), set(), {"C1"}, {"C2"}) == set()  # both silent
+    assert _say({"C1"}, {"C2"}, {"C1"}, {"C3"}) == set()  # both known: both must fit, as before
+
+
+def test_a_database_copy_runs_against_the_papers_kegg_step_is_dropped_with_its_cofactors_apart():
+    from t2pw_slim.build.orient import one_way
+    cs = [Compound(id="c1", name="phytyl-PP", kegg="C05427"), Compound(id="c2", name="GGPP", kegg="C00353"), Compound(id="c3", name="NADPH", kegg="C00005"),
+          Compound(id="c4", name="NADP+", kegg="C00006")]
+
+    def run(ec_db):
+        paper = Reaction(id="r1", ec=["1.3.1.83"], inputs=[Participant("c2")], outputs=[Participant("c1")], status="stated",
+                         evidence=[Evidence(kind="db", db="KEGG", accession="R02063")])
+        copy = Reaction(id="r2", ec=[ec_db], inputs=[Participant("c1"), Participant("c4")], outputs=[Participant("c2"), Participant("c3")], status="filled",
+                        evidence=[Evidence(kind="db", db="Rhea", accession="RHEA:26229")])
+        pw = Pathway(name="x", organism="o", compounds=cs, reactions=[paper, copy])
+        one_way(pw)
+        return pw.run["orient"]["mirrored"]
+    assert run("1.3.1.83") == ["r2"]
+    assert run("2.7.1.35") == []  # another enzyme class is another reaction (a kinase beside a phosphatase)
