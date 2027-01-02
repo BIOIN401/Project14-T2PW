@@ -44,3 +44,10 @@ Score as pairs: fix run, then a base run of current slim/loop on a COPY of that 
 - 421/422: only the KEGG organism map route passes (6 of 20, group A only, 0 wrong). Client not built: Angad orders it or not.
 - 426: second 30 rows keyed and run twice (share 73.0/72.9, largest gap 4). Branch slim/fetch-j426 holds list and key (docs only, not yet on slim/loop: merge needs Angad's go and a review).
 Open for Angad: review route for 424; the precision mark (427); client for route 1 (421); merging 426's list.
+
+## State at 2027-01-02 ~03:30Z (main session)
+- Merged: job 433 rule B with its fix (97bb4f36): out/where.py is the one place rule for SBML, drawing and page pieces. 820 unit tests pass.
+- Counted, not reviewed, nothing built: 434 (search ranking is not the short fall), 435 (5 of 46 dashed breaks closable, mark 10 not met),
+  436 (missing places: UniProt states none or several; no more UniProt place work), 437 (new-30 misses: single steps dashed, two rows lose whole stages).
+- Open for Angad: the next job. Angad's plan (2027-01-02) puts fresh untuned pathways after these counts.
+- Worktree wt423 holds slim/fetch-j433 (merged); reuse it. Usage about 7%.

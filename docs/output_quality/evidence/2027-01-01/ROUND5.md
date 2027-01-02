@@ -189,3 +189,10 @@ Small misses (1 or 2 in a row): 19 per run, 18 of 19 present but dashed (about h
 Whole stages: 22 and 23 steps, in two rows only (542 avermectin: all 16 steps dashed, abstract-only papers; 543 reductive acetyl-CoA: 6 or 7
 of 7, the only steps no paper names). Scorer misses: 0.
 Records: j434_RESULT.md, j436_RESULT.md, j437_RESULT.md (and their JOB files).
+### Job 435: can a source fill the breaks left by a dashed step? Mostly no; build mark not met (count only, not reviewed)
+46 breaks (45 dashed-step, 1 no-step) in b1/b2/w1/w2 under rule B. Cache KEGG only, 77 live Rhea and Reactome requests, no model call.
+Labels (AI reading of records): A closable today 5; B a record but no species evidence 21; C record and species evidence but the join rule
+rejects it 2; D no matching record 14 (9 are lumps of two or three steps); E the step looks wrong or from another pathway 4.
+Dashing rules: KEGG module step with no gene 17, KEGG map step not sure 8, paper-only with no record 16, join of two known compounds 2, other 2.
+lookup/rhea.py never asks Rhea about a dashed step; lifting that for "no gene" steps would close 2 of 46. Mark (A at least 10, E 0) not met: nothing built.
+Records: j435_JOB.md, j435_RESULT.md.
