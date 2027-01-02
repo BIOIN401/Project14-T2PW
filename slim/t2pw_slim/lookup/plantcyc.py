@@ -3,7 +3,8 @@
 The PMN web site and web services sit behind a bot challenge and want an account, so they are not used. PMN also
 publishes its data dumps in an open bucket (no login, no key). The compounds dump of AraCyc lists, for every compound,
 the reactions it is in: the reaction equation (names, in the pathway's direction), the EC number or reaction id, and
-the pathway name. Pathways named like the run (``choline biosynthesis I``, ``II`` for ``Choline biosynthesis``) are taken;
+the pathway name. Pathways named like the run (``choline biosynthesis I``, ``II`` for ``Choline biosynthesis``) are taken; when none is,
+those that say the run's words and a source or a gloss (pathway_match.named_like, job 440);
 their reactions are steps with db evidence "PlantCyc". Same shape as lookup/reactome.py: a new step is `filled` (AraCyc is
 Arabidopsis' own curated database), a step the paper already gave is joined (evidence added, the paper's status kept),
 nothing is ever `stated`. A reaction with a protein class on a side, or the same molecules on both sides, is left out.
@@ -19,6 +20,9 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from .cache import request_key
 from .http import FetchError
+from . import pathway_match as PM
+from .pathway_match import named_like
+from .reactome import goes_solid
 
 URL = "https://plantcyc-ftp.storage.googleapis.com/pmn/Pathways/Data_dumps/PMN17_December2025/compounds/aracyc_compounds.20261021"
 DB = "PlantCyc"
@@ -51,11 +55,12 @@ def _side(text: str) -> list[tuple[str, float | None]]:
 
 def parse(text: str, name: str) -> dict[str, list[tuple[list, list, str]]]:
     """{AraCyc pathway name: [(inputs, outputs, EC or reaction id)]} for the pathways named like ``name``, one entry per equation."""
-    want = pathway_key(name)
+    lines = [c for c in (l.split("\t") for l in text.splitlines()[1:]) if len(c) >= 10]
+    names = {c[9] for c in lines}
+    use = {n for n in names if pathway_key(n) == pathway_key(name)} or {n for n in names if named_like(n, name)}  # job 440
     out: dict[str, dict[str, tuple]] = {}
-    for line in text.splitlines()[1:]:
-        c = line.split("\t")
-        if len(c) < 10 or pathway_key(c[9]) != want:
+    for c in lines:
+        if c[9] not in use:
             continue
         sides = ARROW.split(c[8].strip(), maxsplit=1)
         if len(sides) == 2 and c[8] not in out.setdefault(c[9], {}):
@@ -92,7 +97,7 @@ def frame(pw: Pathway, f: Any) -> dict:
     for c in pw.compounds:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-    old, skipped = {x.id: x.status for x in pw.reactions}, 0
+    old, skipped, ident, dashed = {x.id: x.status for x in pw.reactions}, 0, PM.identity(f), set()
     for pname, (ins, outs, acc) in rows:
         if {n for n, _ in ins} == {n for n, _ in outs} or any("[" in n for n, _ in ins + outs):
             skipped += 1  # a transport, or a protein or other class in brackets: not a metabolic step
@@ -101,11 +106,16 @@ def frame(pw: Pathway, f: Any) -> dict:
                       f"{' + '.join(n for n, _ in ins)} -> {' + '.join(n for n, _ in outs)}")
         ecs = [acc] if re.fullmatch(r"\d+\.\d+\.\d+\.[\dn]+", acc) else []
         part = lambda xs: [Part(n, k) for n, k in xs]  # noqa: E731
-        m.add_step(Step(kind="reaction", inputs=part(ins), outputs=part(outs), enzymes=[Enzyme(f"EC {x}", None, x) for x in ecs],
+        before = {x.id for x in pw.reactions}
+        new = m.add_step(Step(kind="reaction", inputs=part(ins), outputs=part(outs), enzymes=[Enzyme(f"EC {x}", None, x) for x in ecs],
                         place=None, from_place=None, to_place=None, cargo=[], reversible=None, certainty="possible", quote="",
                         scope="core"), ev)
+        if new is not None and new.id not in before and PM.settle(pw, new, ident, f"{DB} {acc}") == "dashed":  # job 440: by ids, else by EC
+            dashed.add(new.id)
     for x in pw.reactions:
-        x.status = old.get(x.id, "filled")  # a new step is filled, never stated; a joined one keeps its status
+        x.status = old.get(x.id, "possible" if x.id in dashed else "filled")  # a new step is filled, never stated; a joined one keeps its status
+        if x.id in old and (mine := next((e for e in x.evidence if e.db == DB), None)) is not None and goes_solid(x, mine):
+            x.status = "filled"  # job 66: a dashed database copy that this database also gives goes solid
     added = len({x.id for x in pw.reactions} - old.keys())
     out = {"pathways": list(found), "reactions": len(rows), "added": added, "joined": len(rows) - added - skipped, "skipped": skipped}
     pw.run["plantcyc"] = out

@@ -23,13 +23,15 @@ from ..build.name_join import pairs
 from ..build import places as P
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway, Place
-from . import compounds as C, sources as S
+from . import compounds as C, pathway_match as PM, sources as S
 from .http import FetchError
 
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
 NAD = re.compile(r"C21H\d+N7O1[47]P[23]")  # NAD(P)(H): a record may leave one of the pair out
 MAX_STEPS = 60  # reactions of one pathway (job 29: the whole list of most pathways)
 HUMAN = 9606
+MAKE = re.compile(r"synthesis|formation|production")  # job 440: what a pathway that makes a molecule says (human also: metabolism)
+HUMAN_MAKE = re.compile(MAKE.pattern + "|metabolism")
 TURNS = ("Reaction", "BlackBoxEvent")  # the event types that turn or move molecules
 IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
 GLOSS = re.compile(r"(?<!\S)\([^()]*\)(?!\S)")  # a bracket that stands alone; "(R)-mevalonate" is no gloss
@@ -64,6 +66,17 @@ def find_pathway(tree: list, name: str) -> Optional[dict]:
         return exact
     near = {n["stId"]: n for n in paths if words(n["name"]) == words(name)}  # one pathway may sit under two parents
     return next(iter(near.values())) if len(near) == 1 else None
+
+
+def find_other(f: Any, base: str, tree: list, name: str, taxon: int, site: str) -> Optional[dict]:
+    """Job 440: the pathway under another name. One that says the run's words and a source ("from methionine"), else the one
+    that makes the run's target. Two fits, or none, is None."""
+    if (node := PM.find_like(tree, name, _walk)) is not None:
+        return node
+    if not PM.MAKE.intersection(PM.toks(name)):  # "X metabolism" is no making word: the content route reads only a name that makes
+        return None
+    holds = PM.holder(f, base, name, taxon, site == "Reactome")
+    return PM.by_content(tree, holds, HUMAN_MAKE if site == "Reactome" else MAKE, name) if holds else None
 
 
 def _get(f: Any, base: str, x: Any) -> dict:
@@ -182,7 +195,8 @@ def frame(pw: Pathway, f: Any) -> dict:
 
 def _frame(pw: Pathway, f: Any, site: str) -> dict:
     base = SITES[site]
-    node = find_pathway(f.get_json(base + f"data/eventsHierarchy/{pw.taxon}") or [], pw.name)
+    tree = f.get_json(base + f"data/eventsHierarchy/{pw.taxon}") or []
+    node = find_pathway(tree, pw.name) or find_other(f, base, tree, pw.name, pw.taxon, site)
     if node is None:
         pw.note("pathway", "info", f'{site} frame: {site} has no pathway named like "{pw.name}" for taxon {pw.taxon}.')
         return {}
@@ -218,6 +232,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
     before, skipped = {x.id for x in pw.reactions + pw.transports}, 0
+    ident = PM.identity(f)
     for rid, r, ins, outs, coef, cats, why in rows:
         a, b = {e["name"] for e in ins.values()}, {e["name"] for e in outs.values()}
         if not (a and b and all(e["simple"] for e in {**ins, **outs}.values())):  # a protein, complex or gene is bound or modified
@@ -249,19 +264,18 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         for st in steps:
             old = {x.id: x.status for x in pw.reactions + pw.transports}
             m.add_step(st, ev)
+            for e in list(ins.values()) + list(outs.values()):  # job 440: the record's own ChEBI id, so the step can be compared by id
+                if e["chebi"] and (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None and not c.chebi:
+                    c.chebi = e["chebi"]
             new = next((x for x in pw.reactions if x.id not in old), None)
-            twin = next((x for x in pw.reactions if new and x is not new and x.place is None and new.place
-                         and m._main(x.inputs) == m._main(new.inputs) and m._main(x.outputs) == m._main(new.outputs)), None)
-            if twin is not None:  # the same step with no place (KEGG, or a paper that gave none): this one only adds place and evidence
-                twin.place, twin.place_inferred, twin.place_from = new.place, True, f"{site} {rid}"
-                twin.evidence += [e for e in new.evidence if e not in twin.evidence]
-                twin.enzymes += [e for e in new.enzymes if e not in twin.enzymes]
-                pw.reactions.remove(new)
+            how = PM.settle(pw, new, ident, f"{site} {rid}") if new is not None else "none"  # job 440: the step the pathway has, by ids
+            if how in ("joined", "dropped"):
+                pass
             elif new is not None and new.place:  # a new step whose place only the database gave
                 new.place_inferred, new.place_from = True, f"{site} {rid}"
             for x in pw.reactions + pw.transports:
-                x.status = old.get(x.id, "possible" if why else "filled")  # a new step is never stated; a joined one keeps its status
-                if goes_solid(x, ev):
+                x.status = old.get(x.id, "possible" if why or (how == "dashed" and x is new) else "filled")  # a new step is never stated
+                if goes_solid(x, ev) and not (x is new and how == "dashed"):
                     x.status, x.reversible = "filled", None
                 if why and ev in x.evidence:
                     if x.status == "possible":
