@@ -264,6 +264,9 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         for st in steps:
             old = {x.id: x.status for x in pw.reactions + pw.transports}
             m.add_step(st, ev)
+            for e in list(ins.values()) + list(outs.values()):  # job 440: the record's own ChEBI id, so the step can be compared by id
+                if e["chebi"] and (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None and not c.chebi:
+                    c.chebi = e["chebi"]
             new = next((x for x in pw.reactions if x.id not in old), None)
             how = PM.settle(pw, new, ident, f"{site} {rid}") if new is not None else "none"  # job 440: the step the pathway has, by ids
             if how in ("joined", "dropped"):

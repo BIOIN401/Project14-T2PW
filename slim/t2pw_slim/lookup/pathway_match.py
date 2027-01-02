@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Optional
 
+from ..build.rejoin import _place_ok
 from .http import FetchError
 
 MAKE = {"biosynthesis", "synthesis", "formation", "production", "biosynthetic"}
@@ -162,21 +163,29 @@ def twin(pw: Any, r: Any, ident: Callable[[Any], frozenset]) -> Optional[Any]:
 
 
 def settle(pw: Any, r: Any, ident: Callable[[Any], frozenset], tag: str) -> str:
-    """Job 440: what a database frame's new step ``r`` becomes. "joined": one existing step has its molecules (the database's place name
-    is not a second step), or the one of several with its place. "dropped": several have them and none has its place. "dashed": none
-    has, but one has its full EC and a main molecule (id or name): it comes in possible, so it adds no solid repeat. Else "new"."""
-    hits = twins(pw, r, ident)
-    same = [o for o in hits if r.place is None or o.place in (None, r.place)]
-    if len(hits) == 1 or same:
-        fold(pw, r, hits[0] if len(hits) == 1 else same[0], tag)
+    """Job 440: what a database frame's new step ``r`` becomes. "joined": one existing step has its molecules and its place (or one place
+    holds the other, or one is missing; build/rejoin.py), or the one of several with its place. "dropped": several have them and none has
+    its place. Else the step is added: "new" (solid) only when every main molecule has a ChEBI or KEGG id and no existing step has the
+    same main ids in any place (extra partners allowed) and none has its full EC with a main molecule; "dashed" (possible) otherwise, so a step that cannot be shown not to repeat adds no solid repeat."""
+    every = twins(pw, r, ident)
+    hits = [o for o in every if _place_ok(r.place, o.place) or _place_ok(o.place, r.place)]
+    if len(hits) == 1:
+        fold(pw, r, hits[0], tag)
         return "joined"
     if hits:
+        if same := [o for o in hits if r.place in (None, o.place)]:
+            fold(pw, r, same[0], tag)
+            return "joined"
         pw.reactions.remove(r)
         pw.note("pathway", "info", f"{tag}: not added; it fits {len(hits)} steps of the pathway in other places than {r.place}.")
         return "dropped"
-    mains = lambda x: [ident(c) for p in x.inputs + x.outputs if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
-    mine = mains(r)
-    if r.ec and any(set(r.ec) & set(o.ec) and any(a & b for a in mine for b in mains(o)) for o in pw.reactions if o is not r):
+    mains = [c for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) is not None and not c.side]
+    ids = lambda x: [ident(c) for q in x.inputs + x.outputs if (c := pw.compound(q.ref)) is not None and not c.side]  # noqa: E731
+    shared = r.ec and any(set(r.ec) & set(o.ec) and any(a & b for a in ids(r) for b in ids(o)) for o in pw.reactions if o is not r)
+    side = lambda o, ps: [ident(c) for q in ps if (c := pw.compound(q.ref)) is not None and not c.side]  # noqa: E731
+    within = lambda a, b: bool(a) and all(any(x & y for y in b) for x in a)  # noqa: E731
+    like = any(within(side(r, r.inputs), side(o, o.inputs)) and within(side(r, r.outputs), side(o, o.outputs)) for o in pw.reactions if o is not r)
+    if shared or every or like or any(not any(re.fullmatch(r"CHEBI:\d+|C\d{5}", x) for x in ident(c)) for c in mains):
         return "dashed"
     return "new"
 
