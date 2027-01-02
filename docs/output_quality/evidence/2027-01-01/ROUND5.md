@@ -169,3 +169,23 @@ Fresh Opus review: APPROVE FOR MERGE; own recount matches; non-blocking: render.
 place (0 saved rows, two-line fix), a record naming only a place places.py does not know does not stop a pointer, w1 530 trichome_plastids not
 folded into plastid. Merged into slim/loop with the shared part; rule A not merged. 820 unit tests pass on the merged tree, 0 survivors.
 Records: j433_JOB2.md, j433_RESULT.md (Part 2), j433_VERDICT2.md. ERRORS A205 updated.
+
+## Jobs 434, 436, 437: retrieval, places and missed key steps, counted (Angad 2027-01-02: "get all those going", "try our search yourself"). Count only, not reviewed
+### Job 434: is search the short fall? No, not mainly
+Live PubMed and Europe PMC through slim's own code, 568 requests, no model call. Right paper = title and abstract name both molecules and an enzyme (script rule).
+- Name search, job 237's 28 rows: 0 of 28 right papers inside the judged 30 today, and not returned at all (other wording, or past 500 of
+  hundreds to tens of thousands of matches). PubMed's default order is newest first (35 of 39 lists). sort=relevance brings 2 of 28; organism as
+  ranking 0. No change meets the mark (5 rows).
+- Gap search, 45 dashed-step breaks under rule B: right paper inside the judged 5 for 14 (species query), 23 to 24 with today's any-species
+  fallback; 21 of 45 have no right paper anywhere. Keeping the source's rank and body-text search push right papers out. Organism as ranking
+  meets the mark on paper (+10) but today's fallback already covers most of it; not built (the gain needs a model-call measurement).
+### Job 436: what still has no place. UniProt states none or several
+Steps with no place (b1/b2/w1/w2 clean): 122/120/101/89; 75%/73%/61%/56% have an enzyme with no own UniProt id, and the EC's reviewed entries
+state no location or several. Link molecules still not stated after rule B: nearly all belong to an unplaced step with no placed step anywhere.
+Written places, 57 sampled: 33 of 34 decided agree, 1 part of, 0 disagree, 23 cannot tell (UniProt-sourced agreement is circular; 12 decided
+from independent sources). 12 closed place ideas listed. Suggests: no more UniProt place work; a new place source would be needed.
+### Job 437: key steps missed in the new 30 (w1 171, w2 170 of 212)
+Small misses (1 or 2 in a row): 19 per run, 18 of 19 present but dashed (about half dashed because only the KEGG pathway record lists them).
+Whole stages: 22 and 23 steps, in two rows only (542 avermectin: all 16 steps dashed, abstract-only papers; 543 reductive acetyl-CoA: 6 or 7
+of 7, the only steps no paper names). Scorer misses: 0.
+Records: j434_RESULT.md, j436_RESULT.md, j437_RESULT.md (and their JOB files).
