@@ -9,7 +9,9 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Optional
 
+from ..build.places import KNOWN
 from ..build.rejoin import INSIDE
+from ..lookup.db_place import _key
 from ..model import Compound, Pathway, Reaction
 
 NOWHERE = "not_stated"
@@ -41,15 +43,20 @@ class Where:
 
     def rule(self, own: dict[tuple[str, str], Optional[str]]) -> dict[tuple[str, str], Optional[str]]:
         """The one rule: {(step id, molecule): place} from the step's own place. B: a molecule of a step with no place is written where
-        the placed steps and transport ends have it when that is exactly one place (after ``home``); else it stays "not stated"."""
+        the placed steps and transport ends have it when that is exactly one place (after ``home``) and the step's
+        recorded places, if any, name it, a part of it or the organelle around it; else it stays "not stated"."""
         seen: dict[str, set] = {}
         for e, p in [(e, p) for (_, e), p in own.items()] + list(self.ends):
             if p:
                 seen.setdefault(e, set()).add(self.home(e, p))
+        rec = {r.id: {k for x in r.recorded_places for v in x["places"] if (k := _key(v)) in KNOWN} for r in self.rx}
         out = {}
         for (rid, e), p in own.items():
             one = seen.get(e, ())
-            out[rid, e] = p or (next(iter(one)) if len(one) == 1 else None)
+            to = next(iter(one)) if len(one) == 1 else None
+            if to and rec[rid] and not any(k == to or INSIDE.get(k) == to or INSIDE.get(to) == k for k in rec[rid]):
+                to = None  # the step's own enzyme record names places and not this one: not stated
+            out[rid, e] = p or to
             if out[rid, e] and not p and e not in self.pointed.setdefault(rid, []):
                 self.pointed[rid].append(e)
         self.pointed = {k: v for k, v in self.pointed.items() if v}

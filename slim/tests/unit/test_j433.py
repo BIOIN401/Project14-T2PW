@@ -66,3 +66,17 @@ def test_rule_b_counts_an_unplaced_step_between_two_real_places_as_a_break():
     ins = {r.id: {p.ref for p in r.inputs} for r in w.rx}
     outs = {r.id: {p.ref for p in r.outputs} for r in w.rx}
     assert (w.pieces(w.rx, ins, outs, cut=False), w.pieces(w.rx, ins, outs)) == (1, 2)
+
+
+def _rec(places, *values):
+    pw = _pw(places)
+    pw.reactions[1].recorded_places = [{"enzyme": "", "accession": "X", "source": "UniProt", "places": list(values)}]
+    return Where(pw)
+
+
+def test_rule_b_does_not_point_against_the_steps_own_record():
+    assert _rec(["cytosol", None, "cytosol"], "Cytoplasm, cytosol").pointed == {"r2": ["b", "c"]}  # the record names the place
+    w = _rec(["cytosol", None, "cytosol"], "Plastid")  # the record names another place
+    assert w.pointed == {} and w.of(w.rx[1], "b") is None
+    w = _rec(["er_membrane", None, "er_membrane"], "Endoplasmic reticulum")  # the record names the organelle around the place
+    assert w.pointed == {"r2": ["b", "c"]}
