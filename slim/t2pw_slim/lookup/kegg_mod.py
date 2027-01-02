@@ -24,9 +24,10 @@ def modules(rows: list[list[str]], name: str):
         bare = lambda x: _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", re.sub(r"\([^)]*\)", " ", x)))  # noqa: E731
         head = parts[0].split(",")
         subj = bare(head[0])  # job 438: a bracket is a gloss; a later clause ("C5 isoprenoid biosynthesis, non-mevalonate pathway") can be the subject
-        prods = [_t(x) for x in re.split(r"[/,]", parts[-1])] if len(parts) > 1 else []  # "cortisol/cortisone"; "fumitremorgin C/A"
+        prods = [_t(parts[-1]), *(_t(x) for x in re.split(r"[/,]", parts[-1]))] if len(parts) > 1 else []  # the whole product too: "3,6-dimethylsalicylyl-CoA"
         made = any(x == target or re.fullmatch(re.escape(target) + r" \w", x) for x in prods) and "biosynthesis" in mname.lower()
-        uses = target in {subj, *(bare(x) for x in head[1:])}
+        clauses = head[1:] if len(parts) == 1 and not bio and not deg else []  # a clause after the comma, only where no substrate clause can be read as one
+        uses = target in {subj, *(bare(x) for x in clauses)}
         kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
         plain = (bio or deg) and not re.search(r"(?i)synthesis|degradation|catabolism|anabolism", mname)
         if (kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses)))) or (plain and uses):

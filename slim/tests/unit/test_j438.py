@@ -15,3 +15,9 @@ def test_several_products_a_bracket_and_a_later_clause():
 def test_other_modules_stay_out():
     assert ids([["M5", "Synthesis, a => cortisol acetate/x"]], "Cortisol biosynthesis") == []
     assert ids([["M6", "Histidine degradation, histidine => glutamate"]], "Glutamate metabolism") == []
+
+
+def test_substrate_clause_is_no_subject_and_whole_product_kept():
+    assert ids([["M7", "UDP-ManNAcA biosynthesis, UDP-GlcNAc => UDP-ManNAcA"]], "UDP-GlcNAc biosynthesis") == []
+    assert ids([["M8", "Proline biosynthesis, glutamate => proline"]], "Glutamate metabolism") == []
+    assert ids([["M9", "3,6-Dimethylsalicylyl-CoA biosynthesis, malonyl-CoA => 3,6-dimethylsalicylyl-CoA"]], "3,6-Dimethylsalicylyl-CoA biosynthesis") == ["M9"]
