@@ -60,17 +60,27 @@ def test_aracyc_parse_exact_name_first_then_named_like():
     assert plantcyc.parse(text, "Jasmonic acid biosynthesis") == {}
 
 
-def test_twin_same_main_molecules_by_id_with_a_redox_partner():
+def test_twin_same_molecules_by_id_and_never_a_different_real_step():
     from t2pw_slim.model import Compound, Participant, Pathway, Reaction
     pw = Pathway(name="x", organism="x")
-    for i, (n, chebi, side) in enumerate([("A", "CHEBI:1", False), ("A again", "CHEBI:1", False), ("B", "CHEBI:2", False),
-                                          ("B again", "CHEBI:2", False), ("C", "CHEBI:3", False), ("red", "CHEBI:9", False), ("ox", "CHEBI:8", False)]):
-        pw.compounds.append(Compound(id=f"c{i}", name=n, chebi=chebi, side=side))
-    step = lambda i, a, b, place: Reaction(id=i, inputs=[Participant(ref=x) for x in a], outputs=[Participant(ref=x) for x in b],  # noqa: E731
-                                            enzymes=[], place=place, reversible=None, status="possible", evidence=[], scope="core")
-    old = step("r1", ["c0", "c5"], ["c2", "c6"], "plastid")  # A + reduced partner -> B + oxidised partner
-    pw.reactions += [old, step("r2", ["c0"], ["c4"], "plastid")]
+    names = [("A", "CHEBI:1"), ("A again", "CHEBI:1"), ("B", "CHEBI:2"), ("B again", "CHEBI:2"), ("C", "CHEBI:3"),
+             ("[red]", "CHEBI:9"), ("[ox]", "CHEBI:8"), ("maltose", "CHEBI:10"), ("sucrose", "CHEBI:11"), ("glucose", "CHEBI:12"),
+             ("fructose", "CHEBI:13"), ("serine", "CHEBI:14"), ("glycine", "CHEBI:15"), ("glyoxylate", "CHEBI:16"),
+             ("hydroxypyruvate", "CHEBI:17"), ("cytochrome", "CHEBI:18"), ("cytochrome red", "CHEBI:19")]
+    for i, (n, chebi) in enumerate(names):
+        pw.compounds.append(Compound(id=n, name=n, chebi=chebi, side=False))
+    step = lambda i, a, b, place=None: Reaction(id=i, inputs=[Participant(ref=x) for x in a], outputs=[Participant(ref=x) for x in b],  # noqa: E731
+                                                 enzymes=[], place=place, reversible=None, status="possible", evidence=[], scope="core")
+    old = step("r1", ["A", "[red]"], ["B", "[ox]"], "plastid")  # A + class partner -> B + class partner
+    sucrose = step("r2", ["sucrose"], ["glucose", "fructose"])
+    transam = step("r3", ["serine", "glyoxylate"], ["hydroxypyruvate", "glycine"], "cytosol")
+    cyt = step("r4", ["cytochrome", "A"], ["cytochrome red", "B"])
+    pw.reactions += [old, sucrose, transam, cyt]
     ident = lambda c: frozenset({c.chebi})  # noqa: E731
-    assert PM.twin(pw, step("r3", ["c1"], ["c3"], None), ident) is old  # the same molecules under other names, no place given
-    assert PM.twin(pw, step("r4", ["c1"], ["c3"], "cytosol"), ident) is old  # another place: still the same step
-    assert PM.twin(pw, step("r5", ["c3"], ["c1"], "plastid"), ident) is None  # the other direction
+    assert PM.twin(pw, step("n1", ["A again"], ["B again"]), ident) is old  # the same molecules under other names, a class partner left out
+    assert PM.twin(pw, step("n2", ["maltose"], ["glucose"]), ident) is None  # maltose to glucose is not sucrose to glucose and fructose
+    assert PM.twin(pw, step("n3", ["serine"], ["glycine"]), ident) is None  # a real molecule left over on each side is another step
+    assert PM.twin(pw, step("n4", ["A"], ["B"], "cytosol"), ident) is None  # another place (plastid against cytosol)
+    assert PM.twin(pw, step("n5", ["B"], ["A"], "plastid"), ident) is None  # the other direction
+    assert PM.twin(pw, step("n6", ["A"], ["C"]), ident) is None
+    assert PM.twin(pw, step("n7", ["A"], []), ident) is None  # an empty side is not the old step's side with a class partner

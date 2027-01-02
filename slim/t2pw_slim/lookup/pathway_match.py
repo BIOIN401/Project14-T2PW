@@ -132,20 +132,25 @@ def identity(f: Any) -> Callable[[Any], frozenset]:
 
 
 def twin(pw: Any, r: Any, ident: Callable[[Any], frozenset]) -> Optional[Any]:
-    """Job 440: the step already in the pathway that ``r`` (just added) repeats: the same main molecules by id on both sides (currency left
-    out), or all of r's with one more on each side (a redox partner); or the same EC and one side the same. The place may differ:
-    the twin keeps its own. The twin, else None."""
+    """Job 440: the step already in the pathway that ``r`` (just added) repeats: every main molecule of each side matches one of the old
+    step's by id (currency is not main) with nothing left over, except one class compound on each side of the old step (an enzyme-bound
+    partner in brackets, "[Reduced ...]"). The place is the same or missing on one side. The twin, else None."""
     main = lambda ps: [c for p in ps if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
-    covers = lambda a, b: all(any(ident(x) & ident(y) for y in b) for x in a)  # noqa: E731
+    has = lambda a, b: any(ident(a) & ident(y) for y in b)  # noqa: E731
     ni, no = main(r.inputs), main(r.outputs)
     if not ni and not no:
         return None
+
+    def left(new: list, old: list) -> Optional[int]:
+        """The old molecules the new side does not name, or None when a new one is not in the old or one left over is no class."""
+        rest = [y for y in old if not has(y, new)]
+        if not new and old:  # a side with no main molecule is the same only as another such side
+            return None
+        return len(rest) if all(has(x, old) for x in new) and all(y.name.startswith("[") for y in rest) and len(rest) <= 1 else None
+
     for old in pw.reactions:
-        oi, oo = main(old.inputs), main(old.outputs)
-        if old is r or bool(oi) != bool(ni) or bool(oo) != bool(no):
-            continue
-        whole = covers(ni, oi) and covers(no, oo) and 0 <= len(oi) - len(ni) == len(oo) - len(no) <= 1
-        if whole or (set(r.ec) & set(old.ec) and (covers(ni, oi) or covers(no, oo))):  # the same EC and one side the same molecules
+        li, lo = left(ni, main(old.inputs)), left(no, main(old.outputs))
+        if old is not r and li is not None and li == lo and (r.place is None or old.place in (None, r.place)):
             return old
     return None
 
