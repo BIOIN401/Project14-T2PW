@@ -256,3 +256,232 @@ Marks: A: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)FAIL (place share -0.544); 
   unchanged" for the drawing only.
 - A does not reach dashed steps in the drawing (their molecules keep the step's place): 316 placements.
 - Crossing tie rule: ties to the last key instead of the first gives b1 58 and b2 53 instead of 59 and 54. No mark changes.
+
+# Part 2: B2 (commit ac0dcbcb on slim/fetch-j433b), the reviewer's condition
+Cause (reviewer, finding 1): where.py rule() pointed from other steps only and never read the step's own recorded_places.
+Fix: in rule(), a molecule of an unplaced step is not pointed when the step's recorded_places name known places (keys in places.KNOWN via
+db_place._key) and none is the pointed place, a part of it or the organelle around it (INSIDE). No record: as before. +9 -2 in t2pw_slim, +14 -0 test
+(test_rule_b_does_not_point_against_the_steps_own_record: named place pointed, other place not pointed, organelle around pointed). Unit tests: 820 passed, 0 survivors.
+Scoring: rewrite B2 (rw.sh), then score B2, B (checkout ce496235) and today (8d0e9bc1) back to back with the same score433.py, each under its own code. score433 gained
+two fields (pointed, contradict; the check is written again in the scorer). Tables: tables2.md (summ2.py). Six marks pass for B2 in all seven groups; contradicting pointers B -> B2: 13->0, 21->0, 11->0, 9->0 (b1,b2,w1,w2).
+B2 undoes some of B's joins (pieces back up) in b1 rows 412, 502 (2), 509, 519; b2 412, 502 (3), 509, 519; w1 527 (3), 530; w2 527 (3), 554. Its cost: link molecule place share 0.719 -> 0.707, 0.727 -> 0.712, 0.590 -> 0.580, 0.649 -> 0.641 (still above today).
+### gemma@b1 old (29 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 95 | 59 | 64 |
+| SBML pieces, plain (file) | 95 | 55 | 60 |
+| pointed molecules | 0 | 139 | 126 |
+| pointed against the step record | 0 | 13 | 0 |
+| crossings alone | 0 | 4 | 4 |
+| link molecules with a place | 497/778 = 0.639 | 559/778 = 0.719 | 550/778 = 0.707 |
+| solid core steps with a place | 215/337 = 0.638 | 215/337 = 0.638 | 215/337 = 0.638 |
+| solid steps with a placed molecule | 215/337 | 265/337 | 258/337 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 29/29 | 29/29 | 29/29 |
+| rows: file = module | 29/29 | 29/29 | 29/29 |
+| (slim/loop page: joined, SBML split) | 14 ['403', '411', '502', '505', '506', '507', '508', '509', '511', '514', '519', '522', '523', '524'] | | |
+| B joins (pieces under today) / B2 undoes | 36 / 5 rows {'412': 1, '502': 2, '509': 1, '519': 1} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@b2 old (29 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 88 | 54 | 60 |
+| SBML pieces, plain (file) | 88 | 51 | 58 |
+| pointed molecules | 0 | 136 | 115 |
+| pointed against the step record | 0 | 21 | 0 |
+| crossings alone | 0 | 3 | 2 |
+| link molecules with a place | 506/779 = 0.650 | 566/779 = 0.727 | 555/779 = 0.712 |
+| solid core steps with a place | 220/340 = 0.647 | 220/340 = 0.647 | 220/340 = 0.647 |
+| solid steps with a placed molecule | 220/340 | 269/340 | 261/340 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 29/29 | 29/29 | 29/29 |
+| rows: file = module | 29/29 | 29/29 | 29/29 |
+| (slim/loop page: joined, SBML split) | 16 ['403', '411', '502', '503', '504', '505', '506', '507', '508', '509', '511', '514', '519', '522', '523', '524'] | | |
+| B joins (pieces under today) / B2 undoes | 34 / 6 rows {'412': 1, '502': 3, '509': 1, '519': 1} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@w1 all30 (30 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 90 | 62 | 66 |
+| SBML pieces, plain (file) | 90 | 61 | 66 |
+| pointed molecules | 0 | 168 | 157 |
+| pointed against the step record | 0 | 11 | 0 |
+| crossings alone | 0 | 1 | 0 |
+| link molecules with a place | 321/610 = 0.526 | 360/610 = 0.590 | 354/610 = 0.580 |
+| solid core steps with a place | 145/272 = 0.533 | 145/272 = 0.533 | 145/272 = 0.533 |
+| solid steps with a placed molecule | 145/272 | 179/272 | 174/272 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 30/30 | 30/30 | 30/30 |
+| rows: file = module | 30/30 | 30/30 | 30/30 |
+| (slim/loop page: joined, SBML split) | 6 ['531', '534', '536', '537', '545', '554'] | | |
+| B joins (pieces under today) / B2 undoes | 28 / 4 rows {'527': 3, '530': 1} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@w1 clean23 (23 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 54 | 38 | 39 |
+| SBML pieces, plain (file) | 54 | 38 | 39 |
+| pointed molecules | 0 | 101 | 95 |
+| pointed against the step record | 0 | 6 | 0 |
+| crossings alone | 0 | 0 | 0 |
+| link molecules with a place | 228/456 = 0.500 | 251/456 = 0.550 | 249/456 = 0.546 |
+| solid core steps with a place | 102/203 = 0.502 | 102/203 = 0.502 | 102/203 = 0.502 |
+| solid steps with a placed molecule | 102/203 | 122/203 | 120/203 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 23/23 | 23/23 | 23/23 |
+| rows: file = module | 23/23 | 23/23 | 23/23 |
+| (slim/loop page: joined, SBML split) | 4 ['531', '534', '536', '545'] | | |
+| B joins (pieces under today) / B2 undoes | 16 / 1 rows {'530': 1} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@w1 repeat7 (7 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 36 | 24 | 27 |
+| SBML pieces, plain (file) | 36 | 23 | 27 |
+| pointed molecules | 0 | 67 | 62 |
+| pointed against the step record | 0 | 5 | 0 |
+| crossings alone | 0 | 1 | 0 |
+| link molecules with a place | 93/154 = 0.604 | 109/154 = 0.708 | 105/154 = 0.682 |
+| solid core steps with a place | 43/69 = 0.623 | 43/69 = 0.623 | 43/69 = 0.623 |
+| solid steps with a placed molecule | 43/69 | 57/69 | 54/69 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 7/7 | 7/7 | 7/7 |
+| rows: file = module | 7/7 | 7/7 | 7/7 |
+| (slim/loop page: joined, SBML split) | 2 ['537', '554'] | | |
+| B joins (pieces under today) / B2 undoes | 12 / 3 rows {'527': 3} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@w2 all30 (30 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 92 | 62 | 66 |
+| SBML pieces, plain (file) | 92 | 60 | 65 |
+| pointed molecules | 0 | 140 | 131 |
+| pointed against the step record | 0 | 9 | 0 |
+| crossings alone | 0 | 2 | 1 |
+| link molecules with a place | 352/607 = 0.580 | 394/607 = 0.649 | 389/607 = 0.641 |
+| solid core steps with a place | 157/270 = 0.581 | 157/270 = 0.581 | 157/270 = 0.581 |
+| solid steps with a placed molecule | 157/270 | 191/270 | 187/270 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 30/30 | 30/30 | 30/30 |
+| rows: file = module | 30/30 | 30/30 | 30/30 |
+| (slim/loop page: joined, SBML split) | 7 ['529', '531', '534', '536', '537', '545', '551'] | | |
+| B joins (pieces under today) / B2 undoes | 30 / 4 rows {'527': 3, '554': 1} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@w2 clean23 (23 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 56 | 39 | 39 |
+| SBML pieces, plain (file) | 56 | 38 | 38 |
+| pointed molecules | 0 | 81 | 78 |
+| pointed against the step record | 0 | 3 | 0 |
+| crossings alone | 0 | 1 | 1 |
+| link molecules with a place | 262/460 = 0.570 | 286/460 = 0.622 | 286/460 = 0.622 |
+| solid core steps with a place | 117/206 = 0.568 | 117/206 = 0.568 | 117/206 = 0.568 |
+| solid steps with a placed molecule | 117/206 | 135/206 | 135/206 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 23/23 | 23/23 | 23/23 |
+| rows: file = module | 23/23 | 23/23 | 23/23 |
+| (slim/loop page: joined, SBML split) | 5 ['531', '534', '536', '545', '551'] | | |
+| B joins (pieces under today) / B2 undoes | 17 / 0 rows {} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### gemma@w2 repeat7 (7 rows)
+
+| measure | today | B | B2 |
+|---|---|---|---|
+| SBML pieces with crossings as breaks | 36 | 23 | 27 |
+| SBML pieces, plain (file) | 36 | 22 | 27 |
+| pointed molecules | 0 | 59 | 53 |
+| pointed against the step record | 0 | 6 | 0 |
+| crossings alone | 0 | 1 | 0 |
+| link molecules with a place | 90/147 = 0.612 | 108/147 = 0.735 | 103/147 = 0.701 |
+| solid core steps with a place | 40/64 = 0.625 | 40/64 = 0.625 | 40/64 = 0.625 |
+| solid steps with a placed molecule | 40/64 | 56/64 | 52/64 |
+| solid steps lost / gained (step id) | 0 / 0 | 0 / 0 | 0 / 0 |
+| SBML reactions lost / gained | 0 / 0 | 0 / 0 | 0 / 0 |
+| rows: page joined, SBML split | 0 [] | 0 [] | 0 [] |
+| rows: SBML and drawing disagree | 0 [] | 0 [] | 0 [] |
+| rows: invalid SBML | 0 [] | 0 [] | 0 [] |
+| rows: page pieces = counted pieces | 7/7 | 7/7 | 7/7 |
+| rows: file = module | 7/7 | 7/7 | 7/7 |
+| (slim/loop page: joined, SBML split) | 2 ['529', '537'] | | |
+| B joins (pieces under today) / B2 undoes | 13 / 4 rows {'527': 3, '554': 1} | | |
+
+Marks: B: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS; B2: (1)PASS (2)PASS (3)PASS (4)PASS (5)PASS (6)PASS
+
+### Breaks left by cause (sum over rows)
+
+| run group | version | crossing | dashed_transport | membrane | no_place | two_places | dashed_step | two_names | other | no_step |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gemma@b1 old | today | 0 | 3 | 2 | 46 | 5 | 9 | 0 | 1 | 0 |
+| gemma@b1 old | B | 4 | 3 | 1 | 7 | 5 | 9 | 0 | 1 | 0 |
+| gemma@b1 old | B2 | 4 | 3 | 1 | 12 | 5 | 9 | 0 | 1 | 0 |
+| gemma@b2 old | today | 0 | 2 | 3 | 42 | 5 | 7 | 0 | 0 | 0 |
+| gemma@b2 old | B | 3 | 1 | 3 | 6 | 5 | 7 | 0 | 0 | 0 |
+| gemma@b2 old | B2 | 2 | 2 | 3 | 12 | 5 | 7 | 0 | 0 | 0 |
+| gemma@w1 all30 | today | 0 | 0 | 7 | 31 | 4 | 15 | 0 | 3 | 0 |
+| gemma@w1 all30 | B | 1 | 0 | 7 | 2 | 4 | 15 | 0 | 3 | 0 |
+| gemma@w1 all30 | B2 | 0 | 0 | 7 | 7 | 4 | 15 | 0 | 3 | 0 |
+| gemma@w1 clean23 | today | 0 | 0 | 4 | 16 | 1 | 8 | 0 | 2 | 0 |
+| gemma@w1 clean23 | B | 0 | 0 | 4 | 0 | 1 | 8 | 0 | 2 | 0 |
+| gemma@w1 clean23 | B2 | 0 | 0 | 4 | 1 | 1 | 8 | 0 | 2 | 0 |
+| gemma@w1 repeat7 | today | 0 | 0 | 3 | 15 | 3 | 7 | 0 | 1 | 0 |
+| gemma@w1 repeat7 | B | 1 | 0 | 3 | 2 | 3 | 7 | 0 | 1 | 0 |
+| gemma@w1 repeat7 | B2 | 0 | 0 | 3 | 6 | 3 | 7 | 0 | 1 | 0 |
+| gemma@w2 all30 | today | 0 | 0 | 7 | 36 | 2 | 14 | 0 | 2 | 1 |
+| gemma@w2 all30 | B | 2 | 0 | 7 | 4 | 2 | 14 | 0 | 2 | 1 |
+| gemma@w2 all30 | B2 | 1 | 0 | 7 | 9 | 2 | 14 | 0 | 2 | 1 |
+| gemma@w2 clean23 | today | 0 | 0 | 4 | 18 | 1 | 7 | 0 | 2 | 1 |
+| gemma@w2 clean23 | B | 1 | 0 | 4 | 0 | 1 | 7 | 0 | 2 | 1 |
+| gemma@w2 clean23 | B2 | 1 | 0 | 4 | 0 | 1 | 7 | 0 | 2 | 1 |
+| gemma@w2 repeat7 | today | 0 | 0 | 3 | 18 | 1 | 7 | 0 | 0 | 0 |
+| gemma@w2 repeat7 | B | 1 | 0 | 3 | 4 | 1 | 7 | 0 | 0 | 0 |
+| gemma@w2 repeat7 | B2 | 0 | 0 | 3 | 9 | 1 | 7 | 0 | 0 | 0 |

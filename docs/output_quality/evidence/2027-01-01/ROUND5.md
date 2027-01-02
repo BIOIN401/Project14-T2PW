@@ -151,3 +151,21 @@ about 9, 11, 5, 5 molecules into a place a record contradicts (3 of 5 checked). 
 Breaks left under B (b1/b2/w1/w2): dashed step 9/7/15/14, no place 7/6/2/4, two real places 5/5/4/2, membrane 1/3/7/7, crossing 4/3/1/2,
 dashed transport 3/1/0/0, other 1/0/3/2, no step 0/0/0/1.
 Records: j433_JOB.md, j433_RESULT.md, j433_VERDICT.md.
+
+## Job 433 part 2: rule B with the reviewer's fix, MERGED (97bb4f36, Angad approved 2027-01-02)
+Fix (ac0dcbcb, t2pw_slim +9 -2, tests +14): B no longer points a molecule when the step's own recorded_places name known places and none is
+that place, a part of it or the organelle around it. Rescored today, B and B2 in one pass on the saved b1, b2, w1, w2.
+| run | SBML pieces with crossings, today / B / B2 | crossings B2 | link molecules with a place, today / B2 |
+|---|---|---|---|
+| b1 | 95 / 59 / 64 | 4 | 64% / 71% |
+| b2 | 88 / 54 / 60 | 2 | 65% / 71% |
+| w1 (clean 23; 7 repeats) | 90 / 62 / 66 (54/38/39; 36/24/27) | 0 | 53% / 58% |
+| w2 (clean 23; 7 repeats) | 92 / 62 / 66 (56/39/39; 36/23/27) | 1 | 58% / 64% |
+All six marks pass in all four runs: 0 solid steps lost or gained, 0 rows page joined but SBML split, 0 rows SBML and drawing disagree, 0 invalid
+SBML. Pointers against the step's record: 0 (B had 9, 11, 6, 5 on link pairs). B2 undoes 4 to 6 of B's joins a run (rows 412, 502, 509, 519; 527, 530, 554).
+Breaks left under B2 (b1/b2/w1/w2): dashed step 9/7/15/14, no place 12/12/7/9, membrane 1/3/7/7, two real places 5/5/4/2, crossing 4/2/0/1,
+dashed transport 3/2/0/0, other 1/0/3/2, no step 0/0/0/1.
+Fresh Opus review: APPROVE FOR MERGE; own recount matches; non-blocking: render.py merges identical steps by a key that ignores each molecule's
+place (0 saved rows, two-line fix), a record naming only a place places.py does not know does not stop a pointer, w1 530 trichome_plastids not
+folded into plastid. Merged into slim/loop with the shared part; rule A not merged. 820 unit tests pass on the merged tree, 0 survivors.
+Records: j433_JOB2.md, j433_RESULT.md (Part 2), j433_VERDICT2.md. ERRORS A205 updated.
