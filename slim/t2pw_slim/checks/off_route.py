@@ -22,15 +22,18 @@ from ..vendor.currency import is_currency
 from .shape import HUB
 
 
-_FORM = re.compile(r"^(?:(?:l|d|dl|rac|alpha|beta|gamma|delta|epsilon|α|β|γ|δ|ε|cis|trans|[rsez]|\((?:\d+)?[rsez,+\-]*(?:\d+[rsez],?)*\)|\d+[a-z]?(?:,\d+[a-z]?)*)-)+")
+_FORM = re.compile(r"^(?:(?:l|d|dl|rac|alpha|beta|gamma|delta|epsilon|α|β|γ|δ|ε|cis|trans|\((?:\d+)?[rsez,+\-]*(?:\d+[rsez],?)*\)|\d+[a-z]?(?:,\d+[a-z]?)*)-)+")
 
 
 def _goal(pw: Pathway) -> set[str]:
-    """Job 445: the compound named as the target, and its forms: the same word behind stereo, Greek or position prefixes only
-    (gamma-tocopherol for tocopherol). A longer name (tocopherolquinone, UDP-glucose) is not a form."""
-    strip = lambda s: name_key(_FORM.sub("", s.strip().casefold()))  # noqa: E731
-    wanted = {strip(t) for t in target_of(pw.name).split(" and ") if t.strip()}
-    return {c.id for c in pw.compounds if wanted & {strip(x) for x in [c.name, *c.synonyms]}}
+    """The compound named as the target; job 445: and its forms, a compound's primary name that is the target behind stereo, Greek
+    or position prefixes only (gamma-tocopherol for tocopherol). The target keeps its own prefix (beta-alanine is not alanine);
+    a class, a longer name (tocopherolquinone, UDP-glucose) or a synonym is not a form."""
+    key = lambda s: name_key(s.strip().casefold())  # noqa: E731
+    plain = lambda s: key(re.sub(r"^(l|d|dl)-", "", s.strip().casefold()))  # noqa: E731
+    wanted = {plain(t) for t in target_of(pw.name).split(" and ") if t.strip()}
+    return {c.id for c in pw.compounds if wanted & {plain(x) for x in [c.name, *c.synonyms]}
+            or not c.is_class and wanted & {key(_FORM.sub("", c.name.strip().casefold()))}}
 
 
 def main_compounds(pw: Pathway, r, goal: set, uses: dict) -> set[str]:
