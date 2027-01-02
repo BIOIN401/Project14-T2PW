@@ -52,3 +52,16 @@ def test_a_step_of_side_compounds_only_does_not_fit():
         Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], status="filled")])
     rec = [part("3'-dephospho-CoA", 57328), ATP], [part("ADP", 456216), part("CoA", 57287)]
     assert rhea._fit(pw, pw.reactions[0], *rec, {}) is None
+
+
+def test_polymer_label_drops_brackets_only():
+    from t2pw_slim.lookup.rhea_comp import _label
+    assert _label("reduced [adrenodoxin]") == "reduced adrenodoxin"
+    assert _label("a  [2Fe-2S]-[ferredoxin]") == "a 2Fe-2S-ferredoxin"
+
+
+def test_record_sharing_no_molecule_is_not_looked_up():
+    from t2pw_slim.lookup.rhea_comp import link
+    pw = pw_sam()
+    hit = {"left": [{"name": "reduced [x]", "molid": "rhea-comp:1"}, part("water", 15377)], "right": [part("oxygen", 15379)]}
+    assert link(None, pw, pw.reactions[0], hit, {}, {}) is None  # f=None: a lookup would fail, so none was tried

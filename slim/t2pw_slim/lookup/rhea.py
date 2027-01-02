@@ -33,6 +33,8 @@ from ..vendor.currency import is_currency
 from . import sources as S
 from .compounds import chebi_num
 from .http import FetchError
+from .rhea_class import _CLASSES, _fams, _side_ids, enzyme_clash, handles_ntp, makes_ntp  # noqa: F401
+from .rhea_comp import link
 from .rhea_id import left_over, write_left
 
 
@@ -41,48 +43,6 @@ def _ids(c: Optional[Compound], families: dict[str, list[str]]) -> set[str]:
     if not n:
         return set()
     return {n} | set(families.get(n, []))
-
-
-def _side_ids(side: list[dict]) -> list[Optional[str]]:
-    return [m.group(1) if (m := re.match(r"chebi:(\d+)", p.get("molid", ""), re.I)) else None for p in side]
-
-
-_CLASSES = {"hydrolase": re.compile(r"esterase|hydrolase|lipase|phosphatase|peptidase|protease|amidase|glucosidase|"
-                                    r"galactosidase", re.I),
-            "ligase": re.compile(r"ligase|synthetase", re.I),
-            "kinase": re.compile(r"kinase|atp synthase", re.I)}
-_NTP = {"atp", "gtp", "utp", "ctp"}
-
-
-def _fams(side: list[dict]) -> list[Optional[str]]:
-    return [CUR.family(p.get("name"), i) for p, i in zip(side, _side_ids(side))]
-
-
-def makes_ntp(ins: list[dict], outs: list[dict]) -> bool:
-    """The record, read with ``ins`` as inputs, makes a nucleoside triphosphate it does not use."""
-    return bool(set(_fams(outs)) & _NTP) and not set(_fams(ins)) & _NTP
-
-
-def handles_ntp(names: list[str]) -> bool:
-    """A named enzyme makes or uses ATP and its kin (a kinase, a ligase or synthetase, ATP synthase)."""
-    return any(_CLASSES["ligase"].search(n) or _CLASSES["kinase"].search(n) for n in names)
-
-
-def enzyme_clash(names: list[str], ins: list[dict], outs: list[dict]) -> Optional[str]:
-    """Why the record cannot be the named enzymes' reaction, or None. A name's class fits when the record holds water
-    (hydrolase) or a nucleoside triphosphate (ligase, kinase) on either side, so direction is left to the LLM and the
-    rhea_direction check (succinyl-CoA synthetase makes GTP in the TCA cycle; a cyclohydrolase can release water). The
-    record is refused only when every named enzyme has a class and none of them fits: a thioesterase is never matched
-    to a CoA ligase record, which holds no water."""
-    fams = set(_fams(ins)) | set(_fams(outs))
-    fits = {"hydrolase": "h2o" in fams, "ligase": bool(fams & _NTP), "kinase": bool(fams & _NTP)}
-    bad = []
-    for n in names:
-        classes = [k for k, rx in _CLASSES.items() if rx.search(n)]
-        if not classes or any(fits[k] for k in classes):
-            return None
-        bad.append(f'"{n}" ({" or ".join(classes)})')
-    return ("the record does not fit the enzyme class of " + ", ".join(bad)) if bad else None
 
 
 def orient(pw: Pathway, r: Reaction, left: list[dict], right: list[dict], families: dict,
@@ -338,7 +298,7 @@ def not_reached(pw: Pathway, what: str, missed: list[str], e: str) -> None:
 def fill(pw: Pathway, f: Any, llm: Any) -> None:
     families = pw.run.get("chebi_families") or {}
     db = pw.run.setdefault("databases", {})
-    missed, err = [], ""
+    missed, err, memo = [], "", {}
     for r in pw.reactions:
         if r.status == "possible" or r.rhea or r.summary_of:
             continue
@@ -374,6 +334,16 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
                             fits.append({**o, "hit": h, "query": pq[0]})
             except FetchError as e:
                 pw.note(r.id, "info", f"Rhea could not be asked by the compound pair ({e}).")
+        fam = families
+        if not fits:  # job 442c: a polymer part ("reduced [adrenodoxin]") that is one direct is_a from the step's own carrier
+            try:
+                for h, q in list(found.values()):
+                    if any(x.get("molid", "").lower().startswith("rhea-comp") for x in h["left"] + h["right"]) and (ln := link(f, pw, r, h, fam, memo)):
+                        if o := orient(pw, r, ln[0]["left"], ln[0]["right"], ln[1], why_not):
+                            fits.append({**o, "hit": ln[0], "query": q})
+                            fam = ln[1]
+            except FetchError as e:
+                pw.note(r.id, "info", f"Rhea polymer parts could not be looked up in ChEBI ({e}).")
         if not fits:
             pw.note(r.id, "info", f"No Rhea record fits this step ({len(found)} records looked at)."
                     + (f" {len(why_not)} matched the compounds but were refused: {why_not[0]}." if why_not else ""))
@@ -393,7 +363,7 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
         if len(tied) > 1:
             pw.note(r.id, "info", f"{best['hit']['rhea_id']} was picked from {len(tied)} equal Rhea records; the others: "
                                   + ", ".join(t["hit"]["rhea_id"] for t in tied if t is not best)[:300])
-        apply(pw, r, best, families, best["query"], sure=len(tied) == 1 and not by_pair, picked=len(tied) > 1)
+        apply(pw, r, best, fam, best["query"], sure=len(tied) == 1 and not by_pair, picked=len(tied) > 1)
     write_left(pw, f)
     not_reached(pw, "step(s), which say unknown", missed, err)
     pw.run["rhea_added"] = {k: v for k, v in (pw.run.get("rhea_added") or {}).items() if v}
