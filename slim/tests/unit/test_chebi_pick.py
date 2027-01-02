@@ -134,6 +134,17 @@ def test_fallback_takes_the_one_hit_whose_label_is_the_name():  # job 137
     assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing 3")], records)[0]["id"] == "2"
 
 
+def test_fallback_takes_the_entry_the_kegg_record_links():  # job 443
+    rs = {"1": rec(1, "singlet x", 0, "AAAAAAAAAAAAAA-UHFFFAOYSA-N"), "2": rec(2, "x atom", 0, "BBBBBBBBBBBBBB-UHFFFAOYSA-N"),
+          "3": rec(3, "dix", 0, "CCCCCCCCCCCCCC-UHFFFAOYSA-N")}
+    hs = [hit(1, "singlet x"), hit(2, "x atom"), hit(3, "dix")]
+    assert chebi_pick.fallback("x", hs, rs.get, frozenset({"3"}))[0]["id"] == "3"
+    assert chebi_pick.fallback("x", hs, rs.get)[0]["id"] == "1"  # no link: the old first
+    assert chebi_pick.fallback("x", hs, rs.get, frozenset({"2", "3"}))[0]["id"] == "1"  # two linked: the old rules decide
+    assert chebi_pick.fallback("x", hs, rs.get, frozenset({"9"}))[0]["id"] == "1"
+    assert chebi_pick.kegg_chebi(None, "not an id", rs.get) == frozenset()
+
+
 def test_respelled_is_chebis_spelling_and_keeps_every_mark():  # job 137
     from t2pw_slim.lookup.sources import respelled
     for name, want in (("N₂", "N2"), ("γ-butyrobetaine", "gamma-butyrobetaine"), ("Δ12-x", "delta12-x"),

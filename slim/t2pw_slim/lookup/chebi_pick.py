@@ -19,6 +19,7 @@ from ..model import Evidence, Pathway
 from ..vendor.currency import family, is_currency
 from . import abbrev, pathbank_local
 from . import sources as S
+from .http import FetchError
 
 MAX_HITS = 8
 IK = re.compile(r"[A-Z]{14}-[A-Z]{10}-[A-Z]")
@@ -115,12 +116,32 @@ def pick(hits: list[dict[str, Any]], infos: dict[str, dict[str, Any]],
     return cands[0]["id"], ", ".join(reasons)
 
 
-def fallback(name: str, real: list[dict[str, Any]], record: Callable[[str], dict[str, Any]]) -> tuple[dict[str, Any], str]:
+def kegg_chebi(f: Any, kegg: Optional[str], record: Callable[[str], dict[str, Any]]) -> frozenset[str]:
+    """ChEBI numbers the KEGG compound record links (its DBLINKS line), cut to those whose formula is the record's FORMULA
+    when some are (C00007 links dioxygen and the oxygen atom). Empty with no id or when KEGG does not answer."""
+    if not re.fullmatch(r"C\d{5}", kegg or ""):
+        return frozenset()
+    try:
+        text = f.get_text(f"https://rest.kegg.jp/get/cpd:{kegg}") or ""
+    except FetchError:
+        return frozenset()  # one lookup lost costs only this compound's link
+    ids = set(m[1].split() if (m := re.search(r"ChEBI: ((?:\d+ ?)+)", text)) else [])
+    skeleton = lambda s: re.sub(r"H(?![a-z])\d*", "", s or "?")  # noqa: E731  # protonation differs between KEGG and ChEBI
+    formula = skeleton((re.search(r"(?m)^FORMULA +(\S+)", text) or [None, None])[1])
+    return frozenset({n for n in ids if skeleton(record(n).get("formula")) == formula} or ids)
+
+
+def fallback(name: str, real: list[dict[str, Any]], record: Callable[[str], dict[str, Any]],
+             linked: frozenset[str] = frozenset()) -> tuple[dict[str, Any], str]:
     """(hit, why) among structured exact hits that are not provably one molecule (PO rule). The one hit whose own label is
-    the name; else one whose label carries no charge, else the first. ``record``: ChEBI number -> its record."""
+    the name; else the one the compound's KEGG record links (job 443); else one whose label carries no charge, else the
+    first. ``record``: ChEBI number -> its record. ``linked``: the ChEBI numbers of that KEGG record (``kegg_chebi``)."""
     own = [x for x in real if x["match_type"] == "exact_label"]
     if len(own) == 1:  # job 137: "coproporphyrin III" is that entry, not the entry that only lists it as a synonym
         return own[0], "the name is this entry's own label"
+    kin = [x for x in real if x["id"] in linked]
+    if len(kin) == 1:  # "oxygen" is three entries; KEGG's C00007 links two, of which only dioxygen has its atoms; two linked: no pick by the link
+        return kin[0], "the compound's KEGG record links this entry"
     plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
     # job 27: a name that states no stereo ("lactic acid") does not get a stereo-specific form while an entry without one
     # exists: ChEBI "(R)-lactic acid" is not "lactic acid"
