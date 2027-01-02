@@ -114,6 +114,9 @@ def _fits(pw: Pathway, p: Protein, e: dict[str, Any], via: str, long: Optional[s
     names = [e.get("protein_name")] + (e.get("synonyms") or [])
     if long:
         ok = abbrev.fit(long, names) >= abbrev.FIT
+    elif EC_NAME.match(p.name):  # a protein named by its EC number fits an entry that holds it
+        ecs = [x for x in p.ec if FULL_EC.match(x)]
+        ok = bool(ecs) and all(x in (e.get("ec_numbers") or []) for x in ecs)
     else:
         keys = {abbrev.key(via), abbrev.key(abbrev.bare(via))}
         own = (e.get("gene_names") or []) + [e.get("protein_name")]  # not aliases: aliases are where collisions live

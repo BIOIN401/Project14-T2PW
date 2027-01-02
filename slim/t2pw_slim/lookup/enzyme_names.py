@@ -46,7 +46,9 @@ def wanted(p: Protein) -> tuple[str, bool]:
     bare = re.fullmatch(f"EC ({COMPLETE})", p.name)
     if bare:
         return bare[1], True
-    title = ":" in p.name and len(p.ec) == 1 and re.fullmatch(COMPLETE, p.ec[0]) and all(e.db == "KEGG" for e in p.evidence)
+    named_by = [e for e in p.evidence if e.db != "UniProt"]  # a UniProt match adds its own evidence and numbers after the name is set
+    title = (":" in p.name and p.ec and re.fullmatch(COMPLETE, p.ec[0]) and all(e.db == "KEGG" for e in named_by)
+             and (len(p.ec) == 1 or len(named_by) < len(p.evidence)))
     return (p.ec[0] if title else ""), False
 
 
