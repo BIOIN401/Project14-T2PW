@@ -73,6 +73,8 @@ def find_other(f: Any, base: str, tree: list, name: str, taxon: int, site: str) 
     that makes the run's target. Two fits, or none, is None."""
     if (node := PM.find_like(tree, name, _walk)) is not None:
         return node
+    if not PM.MAKE.intersection(PM.toks(name)):  # "X metabolism" is no making word: the content route reads only a name that makes
+        return None
     holds = PM.holder(f, base, name, taxon, site == "Reactome")
     return PM.by_content(tree, holds, HUMAN_MAKE if site == "Reactome" else MAKE, name) if holds else None
 

@@ -40,7 +40,7 @@ def named_like(cand: str, run: str) -> bool:
     """Does the database pathway name ``cand`` say the run's pathway ``run`` ("X biosynthesis")?"""
     want = [t for t in toks(run) if not _plain(t)]
     body = [t for t in toks(GLOSS.sub(" ", cand)) if not _plain(t)]
-    gloss = [t for g in GLOSS.findall(cand) for t in toks(g)]
+    gloss = [t for g in GLOSS.findall(cand) if toks(g)[:1] not in (["from"], ["via"]) for t in toks(g)]  # "(from X)" is a source, not the target
     things = [t for t in want if t not in MAKE]
     if not things or not any(t in MAKE for t in want) or not any(t in MAKE for t in body) or DONE.search(cand.casefold()):
         return False

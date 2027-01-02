@@ -18,6 +18,19 @@ def test_named_like_says_the_words_and_a_source_only():
     assert not PM.named_like("Sterol biosynthesis", "Phytosterol biosynthesis")  # a shorter word is another molecule
 
 
+def test_gloss_from_or_via_is_a_source_not_the_target():
+    assert not PM.named_like("L-proline biosynthesis I (from L-glutamate)", "Glutamate biosynthesis")
+    assert not PM.named_like("arginine biosynthesis II (via L-ornithine)", "Ornithine biosynthesis")
+    assert not PM.named_like("GDP-L-fucose biosynthesis I (from GDP-D-mannose)", "GDP-mannose biosynthesis")
+
+
+def test_content_route_needs_a_making_word_in_the_run_name():
+    from t2pw_slim.lookup.reactome import find_other
+    tree = [{"stId": "R-1", "name": "Aspartate and asparagine metabolism", "type": "Pathway"}]
+    assert find_other(None, "", tree, "beta-Alanine Metabolism", 9606, "Reactome") is None  # no fetcher is needed: no route runs
+    assert find_other(None, "", tree, "Butyrate Metabolism", 9606, "Reactome") is None
+
+
 def test_find_like_takes_one_or_none():
     a = {"stId": "R-1", "name": "Ethylene biosynthesis from methionine", "type": "Pathway"}
     b = {"stId": "R-2", "name": "Ethylene biosynthesis from ACC", "type": "Pathway"}
