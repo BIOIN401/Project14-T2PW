@@ -1,0 +1,47 @@
+"""Job 440: a database pathway that holds the run's pathway under another name (lookup/pathway_match.py). Literal inputs only."""
+
+from t2pw_slim.lookup import pathway_match as PM
+from t2pw_slim.lookup import plantcyc
+from t2pw_slim.lookup.reactome import HUMAN_MAKE, MAKE, _walk
+
+
+def test_named_like_says_the_words_and_a_source_only():
+    assert PM.named_like("Ethylene biosynthesis from methionine", "Ethylene biosynthesis")
+    assert PM.named_like("Glycogen synthesis", "Glycogen biosynthesis")
+    assert PM.named_like("plastoquinol-9 biosynthesis I", "Plastoquinone biosynthesis")  # the reduced form is the same stem
+    assert PM.named_like("vitamin E biosynthesis (tocopherols)", "Tocopherol biosynthesis")  # the gloss holds the target
+    assert not PM.named_like("Ethylene biosynthesis and signaling", "Ethylene biosynthesis")
+    assert not PM.named_like("Regulation of cholesterol biosynthesis by SREBP", "Cholesterol biosynthesis")
+    assert not PM.named_like("Glutathione conjugation", "Glutathione biosynthesis")
+    assert not PM.named_like("Cholesterol degradation", "Cholesterol biosynthesis")
+    assert not PM.named_like("Glycogen metabolism", "Glycogen biosynthesis")  # no making verb
+    assert not PM.named_like("Sterol biosynthesis", "Phytosterol biosynthesis")  # a shorter word is another molecule
+
+
+def test_find_like_takes_one_or_none():
+    a = {"stId": "R-1", "name": "Ethylene biosynthesis from methionine", "type": "Pathway"}
+    b = {"stId": "R-2", "name": "Ethylene biosynthesis from ACC", "type": "Pathway"}
+    assert PM.find_like([a], "Ethylene biosynthesis", _walk) == a
+    assert PM.find_like([a, b], "Ethylene biosynthesis", _walk) is None
+
+
+def test_by_content_leaf_that_makes_the_target_and_tie_break_by_name():
+    leaf = lambda i, n: {"stId": i, "name": n, "type": "Pathway"}  # noqa: E731
+    cortisol = leaf("R-3", "Glucocorticoid biosynthesis")
+    proteins = {"stId": "R-4", "name": "Metabolism of proteins", "type": "Pathway", "children": [leaf("R-5", "Phosphorylation")]}
+    tree = [{"stId": "R-0", "name": "Metabolism", "type": "TopLevelPathway", "children": [cortisol, proteins]}]
+    holds = lambda n: n["stId"] in {"R-0", "R-3", "R-4", "R-5"}  # noqa: E731
+    assert PM.by_content(tree, holds, HUMAN_MAKE, "Cortisol biosynthesis") == cortisol  # a pathway that only has it below is not one
+    bh4, other = leaf("R-6", "Tetrahydrobiopterin (BH4) synthesis, recycling"), leaf("R-7", "Catecholamine biosynthesis")
+    tree = [{"stId": "R-0", "name": "Metabolism", "type": "TopLevelPathway", "children": [bh4, other]}]
+    assert PM.by_content(tree, lambda n: True, MAKE, "Tetrahydrobiopterin biosynthesis") == bh4
+    assert PM.by_content(tree, lambda n: True, MAKE, "Serotonin biosynthesis") is None  # two fit and neither says it: none
+
+
+def test_aracyc_parse_exact_name_first_then_named_like():
+    row = lambda p, eq: "\t".join(["C1", "", "", "", "", "", "", "EC-2.1.1.95", eq, p])  # noqa: E731
+    text = "Compound_id\t\n" + "\n".join([row("vitamin E biosynthesis (tocopherols)", "a -> b"), row("abscisic acid biosynthesis", "c -> d"),
+                                         row("phylloquinol biosynthesis", "e -> f"), row("phylloquinone biosynthesis I", "g -> h")])
+    assert list(plantcyc.parse(text, "Tocopherol biosynthesis")) == ["vitamin E biosynthesis (tocopherols)"]
+    assert list(plantcyc.parse(text, "Phylloquinone biosynthesis")) == ["phylloquinone biosynthesis I"]  # the exact name wins
+    assert plantcyc.parse(text, "Jasmonic acid biosynthesis") == {}

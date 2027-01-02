@@ -23,13 +23,15 @@ from ..build.name_join import pairs
 from ..build import places as P
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway, Place
-from . import compounds as C, sources as S
+from . import compounds as C, pathway_match as PM, sources as S
 from .http import FetchError
 
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
 NAD = re.compile(r"C21H\d+N7O1[47]P[23]")  # NAD(P)(H): a record may leave one of the pair out
 MAX_STEPS = 60  # reactions of one pathway (job 29: the whole list of most pathways)
 HUMAN = 9606
+MAKE = re.compile(r"synthesis|formation|production")  # job 440: what a pathway that makes a molecule says (human also: metabolism)
+HUMAN_MAKE = re.compile(MAKE.pattern + "|metabolism")
 TURNS = ("Reaction", "BlackBoxEvent")  # the event types that turn or move molecules
 IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
 GLOSS = re.compile(r"(?<!\S)\([^()]*\)(?!\S)")  # a bracket that stands alone; "(R)-mevalonate" is no gloss
@@ -64,6 +66,15 @@ def find_pathway(tree: list, name: str) -> Optional[dict]:
         return exact
     near = {n["stId"]: n for n in paths if words(n["name"]) == words(name)}  # one pathway may sit under two parents
     return next(iter(near.values())) if len(near) == 1 else None
+
+
+def find_other(f: Any, base: str, tree: list, name: str, taxon: int, site: str) -> Optional[dict]:
+    """Job 440: the pathway under another name. One that says the run's words and a source ("from methionine"), else the one
+    that makes the run's target. Two fits, or none, is None."""
+    if (node := PM.find_like(tree, name, _walk)) is not None:
+        return node
+    holds = PM.holder(f, base, name, taxon, site == "Reactome")
+    return PM.by_content(tree, holds, HUMAN_MAKE if site == "Reactome" else MAKE, name) if holds else None
 
 
 def _get(f: Any, base: str, x: Any) -> dict:
@@ -182,7 +193,8 @@ def frame(pw: Pathway, f: Any) -> dict:
 
 def _frame(pw: Pathway, f: Any, site: str) -> dict:
     base = SITES[site]
-    node = find_pathway(f.get_json(base + f"data/eventsHierarchy/{pw.taxon}") or [], pw.name)
+    tree = f.get_json(base + f"data/eventsHierarchy/{pw.taxon}") or []
+    node = find_pathway(tree, pw.name) or find_other(f, base, tree, pw.name, pw.taxon, site)
     if node is None:
         pw.note("pathway", "info", f'{site} frame: {site} has no pathway named like "{pw.name}" for taxon {pw.taxon}.')
         return {}

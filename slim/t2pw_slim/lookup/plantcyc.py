@@ -3,7 +3,8 @@
 The PMN web site and web services sit behind a bot challenge and want an account, so they are not used. PMN also
 publishes its data dumps in an open bucket (no login, no key). The compounds dump of AraCyc lists, for every compound,
 the reactions it is in: the reaction equation (names, in the pathway's direction), the EC number or reaction id, and
-the pathway name. Pathways named like the run (``choline biosynthesis I``, ``II`` for ``Choline biosynthesis``) are taken;
+the pathway name. Pathways named like the run (``choline biosynthesis I``, ``II`` for ``Choline biosynthesis``) are taken; when none is,
+those that say the run's words and a source or a gloss (pathway_match.named_like, job 440);
 their reactions are steps with db evidence "PlantCyc". Same shape as lookup/reactome.py: a new step is `filled` (AraCyc is
 Arabidopsis' own curated database), a step the paper already gave is joined (evidence added, the paper's status kept),
 nothing is ever `stated`. A reaction with a protein class on a side, or the same molecules on both sides, is left out.
@@ -19,6 +20,7 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from .cache import request_key
 from .http import FetchError
+from .pathway_match import named_like
 
 URL = "https://plantcyc-ftp.storage.googleapis.com/pmn/Pathways/Data_dumps/PMN17_December2025/compounds/aracyc_compounds.20261021"
 DB = "PlantCyc"
@@ -51,11 +53,12 @@ def _side(text: str) -> list[tuple[str, float | None]]:
 
 def parse(text: str, name: str) -> dict[str, list[tuple[list, list, str]]]:
     """{AraCyc pathway name: [(inputs, outputs, EC or reaction id)]} for the pathways named like ``name``, one entry per equation."""
-    want = pathway_key(name)
+    lines = [c for c in (l.split("\t") for l in text.splitlines()[1:]) if len(c) >= 10]
+    names = {c[9] for c in lines}
+    use = {n for n in names if pathway_key(n) == pathway_key(name)} or {n for n in names if named_like(n, name)}  # job 440
     out: dict[str, dict[str, tuple]] = {}
-    for line in text.splitlines()[1:]:
-        c = line.split("\t")
-        if len(c) < 10 or pathway_key(c[9]) != want:
+    for c in lines:
+        if c[9] not in use:
             continue
         sides = ARROW.split(c[8].strip(), maxsplit=1)
         if len(sides) == 2 and c[8] not in out.setdefault(c[9], {}):
