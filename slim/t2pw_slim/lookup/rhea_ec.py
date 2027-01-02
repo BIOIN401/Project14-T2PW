@@ -18,11 +18,12 @@ from ..vendor.currency import is_currency
 def ec_source(p: Protein) -> Optional[str]:
     """Where the protein's EC numbers can be trusted from, or None. An orphan protein's EC comes from the paper (no
     UniProt match) or from UniProt. A UniProt match counts only when it is exact: a given accession, a gene symbol in the
-    organism, or a name search with score 1.0. A fuzzy name match once gave "pyruvate dehydrogenase" the EC of its kinase."""
+    organism, its EC in the organism (one reviewed entry), or a name search with score 1.0. A fuzzy name match once gave "pyruvate dehydrogenase" the EC of its kinase."""
     ups = [e for e in p.evidence if e.db == "UniProt" and not (e.note or "").startswith("also called")]
     if not ups:
         return "the paper"
-    exact = [e for e in ups if e.note in ("accession", "gene symbol in organism", "name search, score 1.0")]
+    exact = [e for e in ups if e.note in ("accession", "gene symbol in organism", "name search, score 1.0",
+                                   "its EC in organism")]
     return f"UniProt {exact[0].accession} ({exact[0].note})" if exact else None
 
 
