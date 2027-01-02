@@ -105,7 +105,9 @@ def unchanged(pw: Pathway, r: Reaction) -> bool:
     carrier, a growing chain or a catalyst beside a real conversion does not count. The one on both sides must have a formula (ChEBI
     gives a polymer such as starch none). ATP + water -> ADP + phosphate with a molecule
     on both sides is a pump written as a reaction: it is a transport and stays."""
-    ins, outs = ({p.ref for p in side} for side in (r.inputs, r.outputs))
+    first: dict = {}
+    same = {c.id: first.setdefault(c.kegg or c.id, c.id) for c in pw.compounds}  # job 445: two ids with one KEGG id are one molecule
+    ins, outs = ({same.get(p.ref, p.ref) for p in side} for side in (r.inputs, r.outputs))
     mols = {c.id for c in map(pw.compound, ins | outs) if c and (c.kegg or c.chebi or c.pubchem or c.inchikey)
             and not (c.side or c.is_class or is_currency(c.name, kegg=c.kegg) or GENERIC.search(c.formula or ""))}
     fams = lambda ids: {family(c.name, c.chebi, c.kegg) for c in map(pw.compound, ids) if c}  # noqa: E731
