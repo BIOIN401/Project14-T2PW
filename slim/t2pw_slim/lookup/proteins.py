@@ -136,8 +136,13 @@ def _ec_hits(pw: Pathway, p: Protein, f: Any) -> list[dict[str, Any]]:
 
 
 def find_one(pw: Pathway, p: Protein, f: Any, table: Optional[dict[str, str]] = None) -> None:
-    """One reviewed entry for the EC is the enzyme. Several are paralogs: none is picked, they become suggestions
-    when the gene and name routes find nothing."""
+    """A protein with a gene symbol goes through the gene and name routes first; the EC route runs when they leave no
+    accession. One reviewed entry for the EC is the enzyme. Several are paralogs: none is picked, they become
+    suggestions."""
+    if p.gene:
+        _find(pw, p, f, table)
+        if p.uniprot:
+            return
     hits = [] if p.uniprot or p.members or CLASSY.search(p.name) else _ec_hits(pw, p, f)
     if len(hits) == 1:
         e = S.uniprot_entry(f, hits[0]["accession"])
@@ -145,7 +150,8 @@ def find_one(pw: Pathway, p: Protein, f: Any, table: Optional[dict[str, str]] = 
             _apply_entry(pw, p, e, "its EC in organism")
             _xrefs(f, p)
             return
-    _find(pw, p, f, table)
+    if not p.gene:
+        _find(pw, p, f, table)
     if len(hits) > 1 and not p.uniprot:
         p.suggestions = list(dict.fromkeys(p.suggestions + [h["accession"] for h in hits[:5]]))
         pw.note(p.id, "info", f"UniProt has {len(hits)} reviewed entries with the EC; none is picked.")
