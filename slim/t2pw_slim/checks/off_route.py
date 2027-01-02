@@ -22,8 +22,13 @@ from ..vendor.currency import is_currency
 from .shape import HUB
 
 
+_FORM = re.compile(r"^(?:(?:l|d|dl|rac|alpha|beta|gamma|delta|epsilon|α|β|γ|δ|ε|cis|trans|[rsez]|\((?:\d+)?[rsez,+\-]*(?:\d+[rsez],?)*\)|\d+[a-z]?(?:,\d+[a-z]?)*)-)+")
+
+
 def _goal(pw: Pathway) -> set[str]:
-    strip = lambda s: name_key(re.sub(r"^(l|d|dl)-", "", s.strip().casefold()))  # noqa: E731
+    """Job 445: the compound named as the target, and its forms: the same word behind stereo, Greek or position prefixes only
+    (gamma-tocopherol for tocopherol). A longer name (tocopherolquinone, UDP-glucose) is not a form."""
+    strip = lambda s: name_key(_FORM.sub("", s.strip().casefold()))  # noqa: E731
     wanted = {strip(t) for t in target_of(pw.name).split(" and ") if t.strip()}
     return {c.id for c in pw.compounds if wanted & {strip(x) for x in [c.name, *c.synonyms]}}
 

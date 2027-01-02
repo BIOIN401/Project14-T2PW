@@ -46,3 +46,12 @@ def test_a_rhea_record_does_not_keep_a_step():
     pw = _pw(Reaction(id="r5", inputs=[Participant("c1")], outputs=[Participant("c3")], evidence=P))
     pw.reactions[2].evidence = P + [Evidence(kind="db", db="Rhea", accession="RHEA:1")]
     assert set(off_route(pw)) == {"r3", "r4"}
+
+
+def test_goal_takes_the_forms_of_the_target_and_nothing_longer():  # job 445
+    from t2pw_slim.checks.off_route import _goal
+    names = ["gamma-Tocopherol", "(R,R)-alpha-tocopherol", "2-tocopherol", "tocopherolquinone", "UDP-tocopherol", "beta-alanine"]
+    pw = Pathway(name="Tocopherol biosynthesis", organism="x", compounds=[Compound(id=f"c{i}", name=n) for i, n in enumerate(names)])
+    assert _goal(pw) == {"c0", "c1", "c2"}  # a longer name is not a form
+    pw.name = "Alanine biosynthesis"
+    assert _goal(pw) == {"c5"}  # known limit: beta-alanine counts as a form of alanine
