@@ -35,3 +35,24 @@ def modules(rows: list[list[str]], name: str):
         elif bio and uses and kind_ok:
             later.append((mid, mname))
     yield from later
+
+
+def by_substrate(rows: list[list[str]], process: str, found: str):
+    """Job 439: modules of ``rows`` (find/module of the process word) whose substrate clause, the part before "=>", names the compound
+    a pathway name "<process> from <compound>" gives. ``found`` is KEGG find/compound text for that compound: its names
+    ("CO2; Carbon dioxide") are the spellings to read."""
+    names = {_t(n) for ln in found.splitlines() for n in ln.partition("\t")[2].split(";")}
+    for mid, mname in rows:
+        left, arrow, _ = mname.partition("=>")
+        head, _, rest = left.partition(",")
+        if arrow and _t(process) in _t(head) and {_t(x) for x in re.split(r"[/,]", rest)} & names - {""}:
+            yield mid, mname
+
+
+def from_substrate(f, name: str):
+    """The modules of a name "<process> from <compound>" (the name has no molecule of its own to search: "Methanogenesis from carbon dioxide")."""
+    from .kegg_parse import _get, _q, search
+    if not (m := re.fullmatch(r"(?i)(.+?) from (.+)", name.strip())):
+        return []
+    found = _get(f, "find/compound/" + _q(m[2]))
+    return list(by_substrate(search(f, "module", m[1]), m[1], found)) if found else []

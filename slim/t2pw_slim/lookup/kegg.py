@@ -24,7 +24,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import also_named, between as between_modules, ortho_steps, other_isomer, with_subject
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
-from .kegg_mod import _t, modules  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_mod import _t, from_substrate, modules  # noqa: F401  (moved out to keep this file under 400 lines)
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
 from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, reviewed, say_down, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
@@ -144,14 +144,15 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or (same_way(pw.name, n) and m not in skip))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in (list(modules(search(f, "module", t), name)) or from_substrate(f, name)) if not loose or (same_way(pw.name, n) and m not in skip))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in with_subject(pw, f, [given] if given else named, between):
         if not between and other_isomer(f, pw.name, "get/" + cand[0]):  # job 102: gaps between our own steps cannot be another isomer's
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: it is about another stereoisomer than the name writes.")
             continue
-        if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
+        # job 18: no gene in the organism: skipped; job 439: KEGG answers a partial EC (1.14.-.-) with nothing, so the KOs count too
+        if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs) and not any(ortho_steps(f, code, cand[0]).values()):
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
         mod = cand[:2]
