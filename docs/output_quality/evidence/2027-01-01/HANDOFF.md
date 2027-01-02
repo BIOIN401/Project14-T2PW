@@ -51,3 +51,4 @@ Open for Angad: review route for 424; the precision mark (427); client for route
   436 (missing places: UniProt states none or several; no more UniProt place work), 437 (new-30 misses: single steps dashed, two rows lose whole stages).
 - Open for Angad: the next job. Angad's plan (2027-01-02) puts fresh untuned pathways after these counts.
 - Worktree wt423 holds slim/fetch-j433 (merged); reuse it. Usage about 7%.
+- Angad 2027-01-02 03:05Z: wait on the fresh-pathway run; do not set it up or start it. Next job not decided.
