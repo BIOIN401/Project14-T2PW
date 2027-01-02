@@ -35,7 +35,7 @@ Score as pairs: fix run, then a base run of current slim/loop on a COPY of that 
 ## Do not repeat
 - Passing model: "sonnet" (or any override) to slim-coder / slim-reviewer: it runs Sonnet 5.6, not the pinned 5.5.
 - Starting a second runner on an arm that is still running (w2 duplicate, 02:07): check for live play*.py processes first.
-- Retrying or rewording a brief that safeguards or a safety classifier stopped; reviewing your own code.
+- Reviewing your own code.
 - New worktrees (about 149 registered; removal is blocked for Claude).
 
 ## Final state (all arms reported, ~09:20Z)
