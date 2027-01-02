@@ -131,28 +131,54 @@ def identity(f: Any) -> Callable[[Any], frozenset]:
     return ident
 
 
-def twin(pw: Any, r: Any, ident: Callable[[Any], frozenset]) -> Optional[Any]:
-    """Job 440: the step already in the pathway that ``r`` (just added) repeats: every main molecule of each side matches one of the old
+def twins(pw: Any, r: Any, ident: Callable[[Any], frozenset]) -> list:
+    """Job 440: the steps already in the pathway that ``r`` (just added) repeats: every main molecule of each side matches one of the old
     step's by id (currency is not main) with nothing left over, except one class compound on each side of the old step (an enzyme-bound
-    partner in brackets, "[Reduced ...]"). The place is the same or missing on one side. The twin, else None."""
+    partner in brackets, "[Reduced ...]"). A side with no main molecule matches only another such side. The place is not looked at."""
     main = lambda ps: [c for p in ps if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
     has = lambda a, b: any(ident(a) & ident(y) for y in b)  # noqa: E731
     ni, no = main(r.inputs), main(r.outputs)
     if not ni and not no:
-        return None
+        return []
 
     def left(new: list, old: list) -> Optional[int]:
         """The old molecules the new side does not name, or None when a new one is not in the old or one left over is no class."""
         rest = [y for y in old if not has(y, new)]
-        if not new and old:  # a side with no main molecule is the same only as another such side
+        if not new and old:
             return None
         return len(rest) if all(has(x, old) for x in new) and all(y.name.startswith("[") for y in rest) and len(rest) <= 1 else None
 
+    out = []
     for old in pw.reactions:
         li, lo = left(ni, main(old.inputs)), left(no, main(old.outputs))
-        if old is not r and li is not None and li == lo and (r.place is None or old.place in (None, r.place)):
-            return old
-    return None
+        if old is not r and li is not None and li == lo:
+            out.append(old)
+    return out
+
+
+def twin(pw: Any, r: Any, ident: Callable[[Any], frozenset]) -> Optional[Any]:
+    """The first of ``twins`` whose place is the same or missing on one side, else None."""
+    return next((o for o in twins(pw, r, ident) if r.place is None or o.place in (None, r.place)), None)
+
+
+def settle(pw: Any, r: Any, ident: Callable[[Any], frozenset], tag: str) -> str:
+    """Job 440: what a database frame's new step ``r`` becomes. "joined": one existing step has its molecules (the database's place name
+    is not a second step), or the one of several with its place. "dropped": several have them and none has its place. "dashed": none
+    has, but one has its full EC and a main molecule (id or name): it comes in possible, so it adds no solid repeat. Else "new"."""
+    hits = twins(pw, r, ident)
+    same = [o for o in hits if r.place is None or o.place in (None, r.place)]
+    if len(hits) == 1 or same:
+        fold(pw, r, hits[0] if len(hits) == 1 else same[0], tag)
+        return "joined"
+    if hits:
+        pw.reactions.remove(r)
+        pw.note("pathway", "info", f"{tag}: not added; it fits {len(hits)} steps of the pathway in other places than {r.place}.")
+        return "dropped"
+    mains = lambda x: [ident(c) for p in x.inputs + x.outputs if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
+    mine = mains(r)
+    if r.ec and any(set(r.ec) & set(o.ec) and any(a & b for a in mine for b in mains(o)) for o in pw.reactions if o is not r):
+        return "dashed"
+    return "new"
 
 
 def fold(pw: Any, r: Any, old: Any, tag: str) -> None:

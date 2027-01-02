@@ -84,3 +84,33 @@ def test_twin_same_molecules_by_id_and_never_a_different_real_step():
     assert PM.twin(pw, step("n5", ["B"], ["A"], "plastid"), ident) is None  # the other direction
     assert PM.twin(pw, step("n6", ["A"], ["C"]), ident) is None
     assert PM.twin(pw, step("n7", ["A"], []), ident) is None  # an empty side is not the old step's side with a class partner
+
+
+def test_settle_frame_step_joins_across_places_only_when_unique_and_dashes_an_ec_neighbour():
+    from t2pw_slim.model import Compound, Participant, Pathway, Reaction
+    pw = Pathway(name="x", organism="x")
+    for n, chebi in (("A", "CHEBI:1"), ("B", "CHEBI:2"), ("maltose", "CHEBI:3"), ("sucrose", "CHEBI:4"), ("glucose", "CHEBI:5"), ("fructose", "CHEBI:6")):
+        pw.compounds.append(Compound(id=n, name=n, chebi=chebi, side=False))
+    step = lambda i, a, b, place=None, ec=(): Reaction(id=i, inputs=[Participant(ref=x) for x in a], outputs=[Participant(ref=x) for x in b],  # noqa: E731
+                                                       enzymes=[], place=place, reversible=None, status="possible", evidence=[], scope="core", ec=list(ec))
+    ident = lambda c: frozenset({c.chebi})  # noqa: E731
+    one = step("r1", ["A"], ["B"], "er_membrane")
+    pw.reactions.append(one)
+    new = step("n1", ["A"], ["B"], "cytosol")
+    pw.reactions.append(new)
+    assert PM.settle(pw, new, ident, "t") == "joined" and one in pw.reactions and new not in pw.reactions  # a unique match, another place name
+    two = step("r2", ["A"], ["B"], "peroxisome")
+    pw.reactions.append(two)
+    new = step("n2", ["A"], ["B"], "cytosol")
+    pw.reactions.append(new)
+    assert PM.settle(pw, new, ident, "t") == "dropped" and new not in pw.reactions  # two matches, none in its place
+    new = step("n3", ["A"], ["B"], "peroxisome")
+    pw.reactions.append(new)
+    assert PM.settle(pw, new, ident, "t") == "joined" and len(pw.reactions) == 2  # two matches, one in its place
+    pw.reactions.append(step("r3", ["sucrose"], ["glucose", "fructose"], None, ["3.2.1.26"]))
+    new = step("n4", ["maltose"], ["glucose"], None, ["3.2.1.26"])
+    pw.reactions.append(new)
+    assert PM.settle(pw, new, ident, "t") == "dashed" and new in pw.reactions  # the full EC and glucose: kept, but only possible
+    new = step("n5", ["A"], ["fructose"], None, ["3.2.1.20"])
+    pw.reactions.append(new)
+    assert PM.settle(pw, new, ident, "t") == "new"

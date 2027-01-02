@@ -265,14 +265,14 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
             old = {x.id: x.status for x in pw.reactions + pw.transports}
             m.add_step(st, ev)
             new = next((x for x in pw.reactions if x.id not in old), None)
-            twin = PM.twin(pw, new, ident) if new is not None else None
-            if twin is not None:  # job 440: the same step already in the pathway (by ids, a redox partner allowed): this one only adds
-                PM.fold(pw, new, twin, f"{site} {rid}")  # place and evidence
+            how = PM.settle(pw, new, ident, f"{site} {rid}") if new is not None else "none"  # job 440: the step the pathway has, by ids
+            if how in ("joined", "dropped"):
+                pass
             elif new is not None and new.place:  # a new step whose place only the database gave
                 new.place_inferred, new.place_from = True, f"{site} {rid}"
             for x in pw.reactions + pw.transports:
-                x.status = old.get(x.id, "possible" if why else "filled")  # a new step is never stated; a joined one keeps its status
-                if goes_solid(x, ev):
+                x.status = old.get(x.id, "possible" if why or (how == "dashed" and x is new) else "filled")  # a new step is never stated
+                if goes_solid(x, ev) and not (x is new and how == "dashed"):
                     x.status, x.reversible = "filled", None
                 if why and ev in x.evidence:
                     if x.status == "possible":

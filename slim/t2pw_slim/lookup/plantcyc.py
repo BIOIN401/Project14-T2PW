@@ -97,7 +97,7 @@ def frame(pw: Pathway, f: Any) -> dict:
     for c in pw.compounds:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-    old, skipped, ident = {x.id: x.status for x in pw.reactions}, 0, PM.identity(f)
+    old, skipped, ident, dashed = {x.id: x.status for x in pw.reactions}, 0, PM.identity(f), set()
     for pname, (ins, outs, acc) in rows:
         if {n for n, _ in ins} == {n for n, _ in outs} or any("[" in n for n, _ in ins + outs):
             skipped += 1  # a transport, or a protein or other class in brackets: not a metabolic step
@@ -106,13 +106,14 @@ def frame(pw: Pathway, f: Any) -> dict:
                       f"{' + '.join(n for n, _ in ins)} -> {' + '.join(n for n, _ in outs)}")
         ecs = [acc] if re.fullmatch(r"\d+\.\d+\.\d+\.[\dn]+", acc) else []
         part = lambda xs: [Part(n, k) for n, k in xs]  # noqa: E731
+        before = {x.id for x in pw.reactions}
         new = m.add_step(Step(kind="reaction", inputs=part(ins), outputs=part(outs), enzymes=[Enzyme(f"EC {x}", None, x) for x in ecs],
                         place=None, from_place=None, to_place=None, cargo=[], reversible=None, certainty="possible", quote="",
                         scope="core"), ev)
-        if new is not None and new.id not in old and (t := PM.twin(pw, new, ident)) is not None:  # job 440: a step the run has, by ids
-            PM.fold(pw, new, t, f"{DB} {acc}")
+        if new is not None and new.id not in before and PM.settle(pw, new, ident, f"{DB} {acc}") == "dashed":  # job 440: by ids, else by EC
+            dashed.add(new.id)
     for x in pw.reactions:
-        x.status = old.get(x.id, "filled")  # a new step is filled, never stated; a joined one keeps its status
+        x.status = old.get(x.id, "possible" if x.id in dashed else "filled")  # a new step is filled, never stated; a joined one keeps its status
         if x.id in old and (mine := next((e for e in x.evidence if e.db == DB), None)) is not None and goes_solid(x, mine):
             x.status = "filled"  # job 66: a dashed database copy that this database also gives goes solid
     added = len({x.id for x in pw.reactions} - old.keys())
