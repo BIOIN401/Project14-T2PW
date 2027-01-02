@@ -17,7 +17,7 @@ def test_every_step_with_orthologs_needs_a_gene():
 
 
 def test_a_line_that_cannot_be_read_means_not_whole():
-    assert not whole(module("R00001  C00001 -> C00002", "R00002+R00003,R00005  C00002 -> C00003"), {"R00001": True})
+    assert not whole(module("R00001  C00001 -> C00002", "R00002+R00003  C00002 -> C00003"), {"R00001": True})
 
 
 def test_no_steps_or_no_ortholog_listed_is_not_known_to_be_whole():
