@@ -21,3 +21,20 @@ def test_substrate_clause_is_no_subject_and_whole_product_kept():
     assert ids([["M7", "UDP-ManNAcA biosynthesis, UDP-GlcNAc => UDP-ManNAcA"]], "UDP-GlcNAc biosynthesis") == []
     assert ids([["M8", "Proline biosynthesis, glutamate => proline"]], "Glutamate metabolism") == []
     assert ids([["M9", "3,6-Dimethylsalicylyl-CoA biosynthesis, malonyl-CoA => 3,6-dimethylsalicylyl-CoA"]], "3,6-Dimethylsalicylyl-CoA biosynthesis") == ["M9"]
+
+
+def test_job_438_fix_loose_product_only_as_fallback():
+    rows = [["M1", "Heme A biosynthesis, x => heme A"], ["M2", "Heme biosynthesis, y => heme"]]
+    assert ids(rows, "Heme biosynthesis") == ["M2"]
+    assert ids(rows[:1], "Heme biosynthesis") == ["M1"]
+
+
+def test_job_438_fix_stereo_bracket_kept_in_subject():
+    assert ids([["M3", "(S)-Reticuline biosynthesis, a => b"]], "(S)-Reticuline biosynthesis") == ["M3"]
+    assert ids([["M4", "Reductive acetyl-CoA pathway (Wood-Ljungdahl pathway)"]], "Reductive acetyl-CoA pathway") == ["M4"]
+
+
+def test_job_438_fix_comma_inside_digits_no_split():
+    assert ids([["M5", "Z biosynthesis, a => 3,6-dimethylsalicylyl-CoA"]], "6-dimethylsalicylyl-CoA biosynthesis") == []
+    assert ids([["M6", "Z biosynthesis, a => 3-chloro-4,5-x/ADP,ATP"]], "ATP biosynthesis") == ["M6"]
+    assert ids([["M6", "Z biosynthesis, a => 3-chloro-4,5-x"]], "3-chloro-4 biosynthesis") == []
