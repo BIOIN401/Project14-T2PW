@@ -130,3 +130,24 @@ biggest place cause is a step with no place (74% to 82% of place breaks), and th
 must not invent places. Reviewer's note, for Angad: if a place that comes only from an enzyme annotation were kept on the enzyme and not on its
 molecules, pieces would fall near the molecule floor (b1 46, b2 39, w1 51, w2 50). Not built.
 Records: j432_JOB.md, j432_RESULT.md, j432_VERDICT.md.
+
+## Job 433: two location rules for molecules, scored against today. B supported, with a condition (reviewed; not merged)
+Branches (pushed, not merged): slim/fetch-j433 8d0e9bc1 (shared: one rule in out/where.py for SBML, drawing and the page's pieces; t2pw_slim
++119 -49, tests +46), slim/fetch-j433a f0ed05be (+5 -2, tests +19), slim/fetch-j433b ce496235 (+17 -2, tests +26 -4). Unit tests 816, 818, 819 pass.
+Outputs rewritten from the saved pathway.json of b1, b2, w1, w2; no model call. The shared commit writes byte-identical SBML to slim/loop in 120 of 120 rows.
+A: a molecule keeps its step's place only from a paper or a Reactome record's molecules. B: a molecule of an unplaced step points to the one
+place the placed steps have it; crossings count as breaks.
+| run | SBML pieces today / A / B | crossings B | link molecules with a place today / A / B |
+|---|---|---|---|
+| b1 | 95 / 51 / 59 | 4 | 64% / 11% / 72% |
+| b2 | 88 / 44 / 54 | 3 | 65% / 9% / 73% |
+| w1 (clean 23; 7 repeats) | 90 / 54 / 62 (54/37/38; 36/17/24) | 1 (0; 1) | 53% / 3% / 59% |
+| w2 (clean 23; 7 repeats) | 92 / 53 / 62 (56/36/39; 36/17/23) | 2 (1; 1) | 58% / 3% / 65% |
+Both: 0 solid steps lost or gained, 0 rows page joined but SBML split (slim/loop: 14, 16, 6, 7), 0 rows SBML and drawing disagree, 0 invalid SBML.
+A fails the molecule-place mark in every run (about 10% of steps have a paper or Reactome place). B passes all six marks in all four runs.
+Review (fresh Opus): shared APPROVE; A correct, not supported; B APPROVE WITH CONDITIONS: B ignores the step's own enzyme records and points
+about 9, 11, 5, 5 molecules into a place a record contradicts (3 of 5 checked). Fix proposed, not built. The shared commit also changes 6 of
+120 drawings (a membrane part drawn in its organelle, as the SBML already does).
+Breaks left under B (b1/b2/w1/w2): dashed step 9/7/15/14, no place 7/6/2/4, two real places 5/5/4/2, membrane 1/3/7/7, crossing 4/3/1/2,
+dashed transport 3/1/0/0, other 1/0/3/2, no step 0/0/0/1.
+Records: j433_JOB.md, j433_RESULT.md, j433_VERDICT.md.
