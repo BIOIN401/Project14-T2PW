@@ -1,0 +1,46 @@
+"""Job 442: a step whose only molecule on a side is a side compound by name still fits a record; the ChEBI pair query."""
+from t2pw_slim.lookup import rhea
+from t2pw_slim.model import Compound, Participant, Pathway, Reaction
+
+
+def pw_sam() -> Pathway:
+    cs = [Compound(id="c1", name="L-methionine", chebi="CHEBI:57844"), Compound(id="c2", name="ATP", chebi="CHEBI:30616", side=True),
+          Compound(id="c3", name="S-adenosyl-L-methionine", chebi="CHEBI:59789", side=True)]
+    r = Reaction(id="r1", inputs=[Participant("c1"), Participant("c2")], outputs=[Participant("c3")], status="filled")
+    return Pathway(name="x", organism="o", compounds=cs, reactions=[r])
+
+
+def part(name, num):
+    return {"name": name, "molid": f"CHEBI:{num}"}
+
+
+MET, ATP, SAM = part("L-methionine", 57844), part("ATP", 30616), part("S-adenosyl-L-methionine", 59789)
+PPI = part("triphosphate", 18036)
+
+
+def test_side_only_product_fits_when_it_matches():
+    pw = pw_sam()
+    assert rhea._fit(pw, pw.reactions[0], [MET, ATP], [SAM, PPI], {})["score"] >= 2
+
+
+def test_side_only_product_missing_from_record_is_refused():
+    pw = pw_sam()
+    assert rhea._fit(pw, pw.reactions[0], [MET, ATP], [part("S-methyl-5'-thioadenosine", 17509), PPI], {}) is None
+
+
+def test_a_main_compound_missing_still_refuses():
+    pw = pw_sam()
+    assert rhea._fit(pw, pw.reactions[0], [part("L-cysteine", 35235), ATP], [SAM, PPI], {}) is None
+
+
+def test_a_side_of_side_compounds_needs_every_stated_molecule_matched():
+    pw = pw_sam()
+    pw.compounds[0].side = True
+    assert rhea._fit(pw, pw.reactions[0], [part("L-cysteine", 35235), ATP], [SAM, PPI], {}) is None
+
+
+def test_pair_query_needs_main_ids_on_both_sides():
+    pw = pw_sam()
+    assert rhea.pair_query(pw, pw.reactions[0]) == []
+    pw.compounds[2].side = False
+    assert rhea.pair_query(pw, pw.reactions[0]) == ["chebi:57844 chebi:59789"]

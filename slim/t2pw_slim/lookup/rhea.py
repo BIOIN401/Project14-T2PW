@@ -129,8 +129,10 @@ def _fit(pw: Pathway, r: Reaction, ins: list[dict], outs: list[dict], families: 
             if main:
                 mains_with_id[side_name] += 1
         extra += sum(1 for i in range(len(rec)) if i not in used and not rec_fams[i])
-    if not mains_with_id["in"] or not mains_with_id["out"]:
-        return None
+    for s, parts in (("in", r.inputs), ("out", r.outputs)):
+        # a side of side compounds only (SAM, or SAM with its phosphates) counts when every molecule the step names there matched
+        if not mains_with_id[s] and not (parts and sum(1 for k in matched if k[0] == s) == len(parts)):
+            return None
     return {"score": len(matched) - missing, "extra": extra, "matched": matched}
 
 
@@ -140,6 +142,11 @@ def queries(pw: Pathway, r: Reaction) -> list[str]:
     ecs = [e for e in ecs if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", e)]
     if accs or ecs:
         return [f"uniprot:{a}" for a in accs[:4]] + [f"ec:{e}" for e in ecs[:4]]
+    return pair_query(pw, r)
+
+
+def pair_query(pw: Pathway, r: Reaction) -> list[str]:
+    """The ChEBI pair of a main input and a main output, for records that carry no EC or enzyme id."""
     a = next((chebi_num(c.chebi) for p in r.inputs if (c := pw.compound(p.ref)) and c.chebi and not c.side), None)
     b = next((chebi_num(c.chebi) for p in r.outputs if (c := pw.compound(p.ref)) and c.chebi and not c.side), None)
     return [f"chebi:{a} chebi:{b}"] if a and b else []
@@ -355,6 +362,16 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
             o = orient(pw, r, h["left"], h["right"], families, why_not)
             if o:
                 fits.append({**o, "hit": h, "query": q})
+        pq = pair_query(pw, r)
+        if not fits and pq and pq != qs:  # job 442: some records carry no EC; ask by the compounds
+            try:
+                for h in S.rhea_all(f, pq[0]) or []:
+                    if h.get("left") and h.get("right") and h["rhea_id"] not in found:
+                        found[h["rhea_id"]] = (h, pq[0])
+                        if o := orient(pw, r, h["left"], h["right"], families, why_not):
+                            fits.append({**o, "hit": h, "query": pq[0]})
+            except FetchError:
+                pass  # the enzyme answer stands; only this extra ask is lost
         if not fits:
             pw.note(r.id, "info", f"No Rhea record fits this step ({len(found)} records looked at)."
                     + (f" {len(why_not)} matched the compounds but were refused: {why_not[0]}." if why_not else ""))
